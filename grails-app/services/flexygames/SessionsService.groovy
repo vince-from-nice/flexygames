@@ -113,17 +113,22 @@ class SessionsService {
 				maxDate += 60.minutes
 			}
 
-			// Find other participations of the player where he is available
+			// Find other participations of the player where he is available or in waiting list
 			def otherParticipations = Participation.findAll("""from Participation where 
 			id != :id and 
 			player = :player and 
-			statusCode = 'AVAILABLE' and
+			(statusCode = 'AVAILABLE' or statusCode = 'WAITING_LIST') and
 			session.date >= :minDate and
 			session.date <= :maxDate """,
 					[id: participation.id, player: participation.player, minDate: minDate, maxDate: maxDate])
 
 			// Update them to declined
 			otherParticipations.each { p ->
+				// Stats matter
+				if (p.statusCode == Participation.Status.WAITING_LIST.code) {
+					p.player.waitingListLastDate = null
+					p.player.waitingListCounter -= 1
+				}
 				p.statusCode = Participation.Status.DECLINED
 				p.userLog = "Status has been automatically set to declined because the player has been approved on " +
 						"<a href=\"" + grailsApplication.config.grails.serverURL + '/sessions/show/' +
@@ -207,19 +212,19 @@ class SessionsService {
 		}
 		if (oldStatusCode == Participation.Status.UNDONE.code) {
 			updatedUser.absenceLastDate = null
-			updatedUser.absenceCounter += 1
+			updatedUser.absenceCounter -= 1
 		}
 		if (oldStatusCode == Participation.Status.DONE_LATE.code) {
 			updatedUser.delayLastDate = null
-			updatedUser.delayCounter += 1
+			updatedUser.delayCounter -= 1
 		}
 		if (oldStatusCode == Participation.Status.DONE_BAD.code) {
 			updatedUser.gateCrashLastDate = null
-			updatedUser.gateCrashCounter += 1
+			updatedUser.gateCrashCounter -= 1
 		}
 		if (oldStatusCode == Participation.Status.WAITING_LIST.code) {
 			updatedUser.waitingListLastDate = null
-			updatedUser.waitingListCounter += 1
+			updatedUser.waitingListCounter -= 1
 		}
 
 		if (!updatedUser) {
