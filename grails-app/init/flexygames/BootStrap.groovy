@@ -39,6 +39,17 @@ class BootStrap {
         println "***** FlexyGames: ApplicationBootStrap.destroy() returned..."                   
     }
     
+    // Sample sessions sit around today, so the home page and the session list show past and coming sessions.
+    private static Date at21h(int daysFromToday) {
+        Calendar c = Calendar.instance
+        c.add(Calendar.DAY_OF_MONTH, daysFromToday)
+        c.set(Calendar.HOUR_OF_DAY, 21)
+        c.set(Calendar.MINUTE, 0)
+        c.set(Calendar.SECOND, 0)
+        c.set(Calendar.MILLISECOND, 0)
+        c.time
+    }
+
     def private createObjects() {
         println "Creating objects..."
         
@@ -75,37 +86,31 @@ class BootStrap {
         turman.addToRoles(playerRole)
         turman.addToRoles(adminRole)
         turman.addToMemberships(new Membership(user: turman, team: t1, manager: true, regularForTraining: true, regularForCompetition: false))
-        turman.initCounters()
         turman.save()
         
         User user1 = new User(username:"user1", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email:"user1@example.com")
         user1.addToRoles(playerRole)
         user1.addToMemberships(new Membership(user: user1, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
-        user1.initCounters()
         user1.save()
         
         User user2 = new User(username:"user2", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email:"user2@example.com")
         user2.addToRoles(playerRole)
         user2.addToMemberships(new Membership(user: user2, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
-        user2.initCounters()
         user2.save()
         
         User user3 = new User(username:"user3", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email:"user3@example.com")
         user3.addToRoles(playerRole)
         user3.addToMemberships(new Membership(user: user3, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
-        user3.initCounters()
         user3.save()
         
         User user4 = new User(username:"user4", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email:"user4@example.com")
         user4.addToRoles(playerRole)
         user4.addToMemberships(new Membership(user: user4, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
-        user4.initCounters()
         user4.save()
         
         User user5 = new User(username:"user5", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email:"user5@example.com")
         user5.addToRoles(playerRole)
         user5.addToMemberships(new Membership(user: user5, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
-        user5.initCounters()
         user5.save()
        
         GameType foot
@@ -124,10 +129,10 @@ class BootStrap {
         volley.addToSkills(new GameSkill(code: "Hitter", type: volley))
         volley.save()
         
-        Playground bonneuil = new Playground(name:"UrbanFoot de Bonneuil").save()
-        Playground meudon = new Playground(name:"DreamFoot de Meudon").save()
-        Playground turgot = new Playground(name:"Lycée Turgot").save()
-        Playground pv = new Playground(name:"Lycée Paul-Valérie").save()
+        Playground bonneuil = new Playground(name:"UrbanFoot de Bonneuil", zip: "94380", city: "Bonneuil-sur-Marne", latitude: 48.7712f, longitude: 2.4870f).save()
+        Playground meudon = new Playground(name:"DreamFoot de Meudon", zip: "92190", city: "Meudon", latitude: 48.8127f, longitude: 2.2364f).save()
+        Playground turgot = new Playground(name:"Lycée Turgot", street: "69 rue de Turbigo", zip: "75003", city: "Paris", latitude: 48.8662f, longitude: 2.3578f).save()
+        Playground pv = new Playground(name:"Lycée Paul-Valérie", street: "38 boulevard Soult", zip: "75012", city: "Paris", latitude: 48.8402f, longitude: 2.4094f).save()
         
         SessionGroup sgFoot = new SessionGroup(name:"Entraînements de foot à 5 d'ASAS (2011-2012)", defaultType: foot, defaultPlayground:bonneuil, defaultMinPlayerNbr: 8, defaultMaxPlayerNbr: 10, defaultPreferredPlayerNbr: 10, defaultDuration: 60, defaultLockingTime: 0)
         sgFoot.addToDefaultTeams(t1)
@@ -139,15 +144,15 @@ class BootStrap {
         
         SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm")
         
-        Session s1 = new Session(date: df.parse("2011-11-29 21:00"), type: foot, playground: bonneuil, group:sgFoot)
+        Session s1 = new Session(date: at21h(-14), type: foot, playground: bonneuil, group:sgFoot)
         s1.save()
-        Session s2 = new Session(date: df.parse("2011-12-06 21:00"), type: foot, playground: meudon, group:sgFoot)
+        Session s2 = new Session(date: at21h(-7), type: foot, playground: meudon, group:sgFoot)
         s2.save()
-        Session s3 = new Session(date: df.parse("2011-12-13 21:00"), type: foot, playground: bonneuil, group:sgFoot)
+        Session s3 = new Session(date: at21h(-1), type: foot, playground: bonneuil, group:sgFoot)
         s3.save()
-        Session s4 = new Session(date: df.parse("2011-12-20 21:00"), type: foot, playground: bonneuil, group:sgFoot)
+        Session s4 = new Session(date: at21h(2), type: foot, playground: bonneuil, group:sgFoot)
         s4.save()
-        Session s5 = new Session(date: df.parse("2011-12-27 21:00"), type: foot, playground: bonneuil, group:sgFoot)
+        Session s5 = new Session(date: at21h(5), type: foot, playground: bonneuil, group:sgFoot)
         s5.save()
        
         df = new SimpleDateFormat("yyyy-MM-dd HH:mm")
