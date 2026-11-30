@@ -737,9 +737,9 @@ td.value {
 
 .hero {
 	display: grid;
-	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr);
 	gap: 32px;
-	align-items: center;
+	align-items: start;
 	padding: 32px;
 	margin-bottom: 28px;
 	border-radius: 16px;
@@ -774,15 +774,15 @@ td.value {
 }
 
 .hero .btn-primary {
-	background: var(--surface);
-	border-color: var(--surface);
-	color: var(--text-strong);
+	background: #ffffff;
+	border-color: #ffffff;
+	color: #10285c;
 }
 
 .hero .btn-primary:hover {
-	background: var(--sky-100);
-	border-color: var(--sky-100);
-	color: var(--text-strong);
+	background: #e8f3fd;
+	border-color: #e8f3fd;
+	color: #10285c;
 }
 
 .hero .btn-ghost {
@@ -807,6 +807,28 @@ td.value {
 .hero-card ul {
 	margin: 0;
 	padding-left: 1.1rem;
+}
+
+.hero-card .user-list {
+	padding-left: 0;
+}
+
+.hero-card .user-list li {
+	border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+.hero-card .user-list .who a.name {
+	color: var(--white);
+	overflow-wrap: anywhere;
+}
+
+.hero-card .user-list .teams,
+.hero-card .user-list .when {
+	color: rgba(255, 255, 255, 0.72);
+}
+
+.hero-card .user-list .teams a {
+	color: var(--sky-300);
 }
 
 .home-grid {

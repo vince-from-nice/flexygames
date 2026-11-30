@@ -36,7 +36,7 @@
 							</td>
 							<td class="clickable" onclick="document.location='${sessionLink}'">
 								<span class="count-pill ${available >= minimum ? 'ok' : 'low'}">${available} / ${sessionInstance.participations.size()}</span>
-								<span class="count-min">min ${minimum}</span>
+								<!--span class="count-min">min ${minimum}</span-->
 							</td>
 							<g:render template="/common/status" model="['sessionInstance': sessionInstance, 'username': request.currentUser?.username]" />
 							<td class="small">

@@ -38,7 +38,6 @@
             <g:link controller="player" action="list" class="${controllerName == 'player' ? 'active' : ''}"><g:message code="mainMenu.players" /></g:link>
             <g:link controller="playgrounds" action="list" class="${controllerName == 'playgrounds' ? 'active' : ''}"><g:message code="mainMenu.playgrounds" /></g:link>
             <g:link controller="site" action="stats" class="${controllerName == 'site' && actionName == 'stats' ? 'active' : ''}"><g:message code="mainMenu.stats" /></g:link>
-            <g:link controller="site" action="tutorial" class="${controllerName == 'site' && actionName == 'tutorial' ? 'active' : ''}"><g:message code="mainMenu.tutorial" /></g:link>
             <g:link controller="site" action="about" class="${controllerName == 'site' && actionName == 'about' ? 'active' : ''}"><g:message code="mainMenu.about" /></g:link>
             <g:link controller="site" action="contact" class="${controllerName == 'site' && actionName == 'contact' ? 'active' : ''}"><g:message code="mainMenu.contact" /></g:link>
         </nav>
