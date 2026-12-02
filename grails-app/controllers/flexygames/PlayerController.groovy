@@ -95,25 +95,37 @@ class PlayerController {
 	@Transactional
 	def save () {
 		User user = new User(params)
+		println "params.botChalenge: " + params.botChalenge
+		if (params.botChalenge != "21") {
+			println "gluar2"
+			flash.error = "Sorry Mr Bot, your response to the chalenge is incorrect :)"
+			return render(view: "register", model: [user: user])
+		}
 		User similarUser = User.findByUsernameIlike(params.username.toLowerCase())
 		if (similarUser) {
-			flash.message = "${message(code:'register.similarUserAlreadyExists', args: [similarUser.username])}"
-			return render(view: "register", model: [user: similarUser])
+			flash.error = "${message(code:'register.similarUsernameAlreadyExists', args: [similarUser.username])}"
+			return render(view: "register", model: [user: user])
 		}
+		similarUser = User.findByEmailIlike(params.email.toLowerCase())
+		if (similarUser) {
+			flash.error = "${message(code:'register.similarEmailAlreadyExists', args: [similarUser.email])}"
+			return render(view: "register", model: [user: user])
+		}
+		
 		Matcher m = User.USERNAME_VALID_CHARS.matcher(params.username)
 		if (!m.matches()) {
-			flash.message = "${message(code: 'register.invalidUsername')}"
+			flash.error = "${message(code: 'register.invalidUsername')}"
 			return render(view: "register", model: [user: user])
 		}
 		if (!params.password || params.password.length() < 4) {
-			flash.message = "${message(code: 'register.invalidPassword')}"
+			flash.error = "${message(code: 'register.invalidPassword')}"
 			return render(view: "register", model: [user: user])
 		}
 		Team team = null
 		if (params.teamId) {
 			team = Team.get(params.teamId)
 			if (!team) {
-				flash.message = "Team with id [$params.teamId] doesn't exist !"
+				flash.error = "Team with id [$params.teamId] doesn't exist !"
 				return render(view: "register", model: [user: user])
 			}
 		}
@@ -129,11 +141,11 @@ class PlayerController {
 			user.addToMemberships(ms)
 		}
 		if (!user.save()) {
-			flash.message = "${message(code: 'register.failed')}"
+			flash.error = "${message(code: 'register.failed')}"
 			return render(view: "register", model: [user: user])
 		}
 		flash.message = "${message(code: 'register.success')}"
-		redirect(controller:"site", action: "home")
+		redirect(controller:"auth", action: "login")
 	}
 
 	def remindPassword() {}

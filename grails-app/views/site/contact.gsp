@@ -31,8 +31,9 @@
 				<g:textArea name="body" value="${contactForm?.body}" rows="8" required="" />
 			</div>
 			<div class="field field-short ${hasErrors(bean: contactForm, field: 'botChalenge', 'error')}">
-				<label for="botChalenge"><g:message code="contact.botChalenge" /></label>
+				<label for="botChalenge">CAPTCHA</label>
 				<g:textField name="botChalenge" inputmode="numeric" />
+				<p class="field-help"><g:message code="contact.botChalenge" /></p>
 			</div>
 			<g:actionSubmit name="contact" action="contact" value="${message(code:'send')}"/>
 		</g:form>

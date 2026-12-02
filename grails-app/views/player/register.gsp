@@ -10,6 +10,9 @@
 		<g:if test="${flash.message}">
 			<div class="message">${flash.message}</div>
 		</g:if>
+		<g:if test="${flash.error}">
+			<div class="errors">${flash.error}</div>
+		</g:if>
 		<g:hasErrors bean="${user}">
 			<div class="errors">
 				<g:renderErrors bean="${user}" as="list" />
@@ -44,6 +47,11 @@
 				<label for="teamId"><g:message code="team"/></label>
 				<g:select name="teamId" from="${flexygames.Team.list(sort:'name', order:'asc')}" noSelection="['':'']" optionKey="id" />
 				<p class="field-help"><g:message code="register.team.desc"/></p>
+			</div>
+			<div class="field field-short ${hasErrors(bean: user, field: 'botChalenge', 'error')}">
+				<label for="botChalenge">CAPTCHA <span class="required-mark">*</span></label>
+				<g:textField name="botChalenge" inputmode="numeric" />
+				<p class="field-help"><g:message code="contact.botChalenge" /></p>
 			</div>
 			<script type="text/javascript">
 				function checkForm() {
