@@ -27,14 +27,14 @@
 			<tr>
 				<th></th>
 				<g:sortableColumn property="username" title="${message(code: 'username', default: 'Username')}" />
-				<g:sortableColumn property="firstName" class="col-optional" title="${message(code: 'firstName', default: 'First Name')}" />
+				<%-- <g:sortableColumn property="firstName" class="col-optional" title="${message(code: 'firstName', default: 'First Name')}" />
 				<g:sortableColumn property="lastName" class="col-optional" title="${message(code: 'lastName', default: 'Last Name')}" />
 				<g:sortableColumn property="company" class="col-optional" title="${message(code: 'company', default: 'Company')}" />
-				<g:sortableColumn property="city" class="col-optional" title="${message(code: 'city', default: 'City')}" />
+				<g:sortableColumn property="city" class="col-optional" title="${message(code: 'city', default: 'City')}" /> --%>
 				<th><g:message code="teams" /></th>
-				<g:sortableColumn property="participationCounter" class="number" title="${message(code: 'participations', default: 'Participations')}" />
+				<g:sortableColumn property="participationCounter" class="number" title="${message(code: 'sessions', default: 'Sessions')}" />
 				<g:sortableColumn property="votingScoreCounter" class="number" title="${message(code: 'votes', default: 'Votes')}" />
-				<g:sortableColumn property="commentCounter" class="number" title="${message(code: 'comments', default: 'Comments')}" />
+				<g:sortableColumn property="commentCounter" class="number" title="${message(code: 'posts', default: 'Posts')}" />
 				<g:sortableColumn property="registrationDate" class="col-optional" title="${message(code: 'registration', default: 'Registration Date')}" />
 				<g:sortableColumn property="lastLogin" class="col-optional" title="${message(code: 'lastLogin', default: 'Last login')}" />
 			</tr>
@@ -45,10 +45,10 @@
 				<tr class="${(i % 2) == 0 ? 'odd' : 'even'} clickable" onclick="document.location='${playerLink}'">
 					<td class="avatar-cell"><g:render template="/common/avatar" model="[player: playerInstance]" /></td>
 					<td><g:link action="show" id="${playerInstance.id}" class="player-name">${fieldValue(bean: playerInstance, field: "username")}</g:link></td>
-					<td class="col-optional small">${fieldValue(bean: playerInstance, field: "firstName")}</td>
+					<%-- <td class="col-optional small">${fieldValue(bean: playerInstance, field: "firstName")}</td>
 					<td class="col-optional small">${fieldValue(bean: playerInstance, field: "lastName")}</td>
 					<td class="col-optional small">${fieldValue(bean: playerInstance, field: "company")}</td>
-					<td class="col-optional small">${fieldValue(bean: playerInstance, field: "city")}</td>
+					<td class="col-optional small">${fieldValue(bean: playerInstance, field: "city")}</td> --%>
 					<td class="small">
 						<g:each in="${playerInstance.allSubscribedTeams}" var="t" status="j">${j > 0 ? ', ' : ''}<g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
 					</td>
