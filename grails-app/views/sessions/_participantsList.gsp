@@ -5,7 +5,7 @@
                     <g:if test="${sessionIsManagedByCurrentUser}"><th></th></g:if>
                     <th style="vertical-align: top; text-align: center;" colspan="2"><g:message code="player"/></th>
                     <th>&nbsp;</th>
-                    <th><g:message code="teams"/></th>
+                    <%-- <th><g:message code="teams"/></th> --%>
                     <th style="vertical-align: top; text-align: center;"><g:message code="status"/></th>
                     <th style="vertical-align: top; min-width: 200px;"><g:message code="log"/></th>
                 </tr>
@@ -73,7 +73,7 @@
                                     </span>
                                 </nobr>
                                 <nobr>
-                                    <span style="color: #cecc4e">
+                                    <span style="color: ${flexygames.Participation.Status.DONE_LATE.color}">
                                         <g:set var="count" value="${p.player.delayCounter}"/>
                                         <g:if test="${count > 1}"><b>${count}</b> <g:message code="delays"/></g:if>
                                         <g:if test="${count == 1}"><b>1</b> <g:message code="delay"/></g:if>
@@ -112,11 +112,13 @@
                                     </span>
                                 </nobr>
                             </td>
-                            <td class="small">
+                            <%-- <td class="small">
                                 <g:each in="${p.player.teamsInCurrentSession}" var="t">
-                                    <g:link controller="teams" action="show" id="${t.id}">${t}</g:link><br/>
+                                    <span style="font-size: 10px;">
+                                        <g:link controller="teams" action="show" id="${t.id}">${t}</g:link><br/>
+                                    </span>
                                 </g:each>
-                            </td>
+                            </td> --%>
                             <g:render template="/common/status" model="['part': p, 'allStatusesArePossible':sessionIsManagedByCurrentUser]"/>
                             <td class="log-cell" style="--status-color: ${flexygames.Participation.Status.color(p.statusCode)};">
                                 <g:if test="${p.lastUpdate}">

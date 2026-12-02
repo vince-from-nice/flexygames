@@ -40,7 +40,8 @@
             <tr>
                 <td>
                     <g:set var="hidePendingPlayersByDefault" value="${true}" />
-                    <div class="participants-layout">
+                    <g:render template="participantsList" />
+                    <%-- <div class="participants-layout">                        
                         <div class="participants-main">
                             <g:render template="participantsList" />
                         </div>
@@ -54,7 +55,7 @@
                             <h3><g:message code="session.show.participants.legend"/></h3>
                             <g:render template="participantsLegend" />
                         </aside>
-                    </div>
+                    </div> --%>
                 </td>
             </tr>
             <g:if test="${sessionIsManagedByCurrentUser}">
