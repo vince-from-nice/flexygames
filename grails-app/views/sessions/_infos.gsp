@@ -23,15 +23,16 @@
 							<strong class="capitalize"><g:formatDate date="${sessionInstance?.date}" format="EEEE dd MMMM yyyy" /></strong>
 							<ol class="timeline">
 								<li>
-									<span><g:message code="session.show.date.locking" /></span>
-									<strong><g:formatDate date="${sessionInstance.lockingDate}" format="HH:mm" /></strong>
-									<span class="tooltip"><g:message code="session.show.date.locking.whatisit" />
-										<span class="tooltiptext"><g:message code="session.show.date.locking.infos" /></span>
+									<span><g:message code="session.show.date.locking" />
+									<span class="tooltip" style="display: inline;"><%--<g:message code="session.show.date.locking.whatisit" /> --%>
+										ℹ️<span class="tooltiptext"><g:message code="session.show.date.locking.infos" /></span>
 									</span>
+									</span>
+									<strong><g:formatDate date="${sessionInstance.lockingDate}" format="HH:mm" /></strong>									
 								</li>
 								<li><span><g:message code="session.show.date.rdv" /></span> <strong><g:formatDate date="${sessionInstance.rdvDate}" format="HH:mm" /></strong></li>
 								<li><span><g:message code="session.show.date.start" /></span> <strong><g:formatDate date="${sessionInstance?.date}" format="HH:mm" /></strong></li>
-								<li><span><g:message code="session.show.date.end" /></span> <strong><g:formatDate date="${sessionInstance.endDate}" format="HH:mm" /></strong></li>
+								<li><span><g:message code="session.show.date.end" />&nbsp;&nbsp;&nbsp;</span> <strong><g:formatDate date="${sessionInstance.endDate}" format="HH:mm" /></strong></li>
 							</ol>
 						</dd>
 					</div>
