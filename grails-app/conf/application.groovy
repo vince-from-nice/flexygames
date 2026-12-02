@@ -4,7 +4,11 @@
 
 environments {
     development {
-        grails.serverURL="http://localhost:8080"
+        // In order to test the website from a mobile on the same Wifi network there is no need to 
+        // define grails.serverURL (it can be defined by default from the HTTP request).
+        // There is also no need to add -Dgrails.server.host=0.0.0.0 to "grails run-app".
+        //grails.serverURL="http://localhost:8080"
+        //grails.serverURL="http://192.168.1.97:8080"
         server.servlet.session.timeout = "600s"
     }
     production {
