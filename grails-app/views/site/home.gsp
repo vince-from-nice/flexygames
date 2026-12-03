@@ -24,9 +24,13 @@
                     <li>
                         <span class="avatar"><g:render template="/common/avatar" model="[player: playerInstance]" /></span>
                         <span class="who">
-                            <g:link controller="player" action="show" id="${playerInstance.id}" class="name">${fieldValue(bean: playerInstance, field: "username")}</g:link>
+                            <g:link controller="player" action="show" id="${playerInstance.id}" class="name">
+                                ${fieldValue(bean: playerInstance, field: "username")}
+                            </g:link>
                             <span class="teams">
-                                <g:each in="${playerInstance.allSubscribedTeams}" var="t" status="i">${i > 0 ? ', ' : ''}<g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
+                                <g:each in="${playerInstance.allSubscribedTeams}" var="t" status="i">${i > 0 ? ', ' : ''}
+                                    <g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link>
+                                </g:each>
                             </span>
                         </span>
                         <span class="when"><flexy:humanDate date="${playerInstance.registrationDate.time}" /></span>

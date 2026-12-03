@@ -878,6 +878,7 @@ td.value {
 .user-list .who a.name {
 	font-weight: 650;
 	color: var(--gray-900);
+	white-space: nowrap;
 }
 
 .user-list .teams {
@@ -888,7 +889,6 @@ td.value {
 .user-list .when {
 	font-size: 0.8rem;
 	color: var(--gray-500);
-	white-space: nowrap;
 }
 
 @media (max-width: 900px) {
