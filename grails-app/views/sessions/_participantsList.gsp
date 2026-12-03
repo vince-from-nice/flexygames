@@ -27,31 +27,31 @@
                                     <input type="checkbox" name="selectParticipation${p.id}" form="managementForm"/>
                                 </td>
                             </g:if>
-                            <td style="text-align: center; height: 50px; padding-left: 0px">
+                            <td style="text-align: center; height: 50px; padding-left: 0px; background-color: ${flexygames.Participation.Status.color(p.statusCode)};">
                                 <g:render template="/common/avatar" model="[player: p.player]"/>
                             </td>
-                            <td style="text-align: left; padding-left: 0px; border: solid grey 0px">
+                            <td style="text-align: left; padding-left: 7px; border: solid grey 0px;">
                                 <g:link controller="player" action="show" id="${p.player.id}">
                                     ${p.player}
                                 </g:link>
                                 <br/>
                                 <nobr>
                                     <g:if test="${p.player.membershipInCurrentSession?.feesUpToDate}">
-                                        <span class="small score-plus"><g:message code="team.show.membership.feesUpToDate"/></span>
+                                        <span class="small score-plus" style="font-size: 12px;""><g:message code="team.show.membership.feesUpToDate"/></span>
                                     </g:if>
                                     <g:else>
-                                        <span class="small score-minus"><g:message code="team.show.membership.feesNotUpToDate"/></span>
+                                        <span class="small score-minus" style="font-size: 12px;""><g:message code="team.show.membership.feesNotUpToDate"/></span>
                                     </g:else>
                                 </nobr>
                                 <br/>
                                 <nobr>
-                                    <span style="font-size: 10px;"><g:message code="player.show.scores.votes"/>: <b>${p.player.votingScoreCounter}</b></span>
+                                    <span style="font-size: 12px;"><g:message code="player.show.scores.votes"/>: <b>${p.player.votingScoreCounter}</b></span>
                                 </nobr>
                             </td>
-                            <td class="small">
+                            <td class="small" style="font-size: 12px;">
                                 <g:set var="amnestyTime" value="${java.lang.System.currentTimeMillis() - Integer.valueOf(grailsApplication.config.flexygames.amnestyDaysNbr) * 24 * 60 * 60 * 1000}" />
                                 <nobr>
-                                    <span style="font-size: 12px;">
+                                    <span>
                                         <g:set var="count" value="${p.player.participationCounter}"/>
                                         <b>${count}</b>
                                         <g:if test="${count > 1}"><g:message code="participations"/></g:if>
