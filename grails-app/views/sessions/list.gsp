@@ -1,9 +1,7 @@
-<%@ page import="flexygames.SessionsController; flexygames.Session"%>
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<g:render template="/common/layout" />
-	<g:set var="entityName" value="${message(code: 'session.label', default: 'Session')}" />
 </head>
 <body>
 	<div class="page-header">
@@ -16,43 +14,51 @@
 		<div class="errors">${flash.error}</div>
 	</g:if>
 
-	<div class="filters card">
-		<g:form name="teamFilterForm" action="list" class="filter">
-			<label for="filteredTeam"><g:message code="session.list.chooseTeam" /></label>
-			<g:select name="filteredTeam" from="${flexygames.Team.list(sort: 'name')}"
-				optionKey="id" value="${session.filteredTeam}" noSelection="[0: message(code:'session.list.filter.allTeams')]"
-				onChange="document.getElementById('teamFilterForm').submit();" />
-		</g:form>
-		<g:form name="groupFilterForm" action="list" class="filter">
-			<label for="filteredSessionGroup"><g:message code="session.list.chooseSessionGroup" /></label>
-			<g:select name="filteredSessionGroup" from="${sessionGroups}"
-				optionKey="id" value="${currentSessionGroup?.id}" noSelection="['0': message(code:'session.list.filter.allSessionGroups')]"
-				onChange="document.getElementById('groupFilterForm').submit();" />
-		</g:form>
+	<%-- To come / past, then the teams, then the session group --%>
+	<div class="fx-list-filters">
+		<nav class="fx-segmented" aria-label="${message(code: 'fx.sessions.period')}">
+			<g:link action="list" params="[period: 'up']" aria-current="${period == 'up' ? 'page' : 'false'}"><g:message code="fx.sessions.upcoming" /></g:link>
+			<g:link action="list" params="[period: 'past']" aria-current="${period == 'past' ? 'page' : 'false'}"><g:message code="fx.sessions.past" /></g:link>
+		</nav>
+
+		<nav class="fx-chips" aria-label="${message(code: 'fx.sessions.teams')}">
+			<shiro:user>
+				<g:link action="list" params="[team: 'mine']" class="fx-chip-link" aria-current="${team == 'mine' ? 'true' : 'false'}"><g:message code="fx.sessions.mine" /></g:link>
+			</shiro:user>
+			<g:link action="list" params="[team: 'all']" class="fx-chip-link" aria-current="${team == 'all' ? 'true' : 'false'}"><g:message code="fx.sessions.all" /></g:link>
+			<g:each in="${myTeams}" var="t">
+				<g:link action="list" params="[team: t.id]" class="fx-chip-link" aria-current="${selectedTeam?.id == t.id ? 'true' : 'false'}">${t.name.encodeAsHTML()}</g:link>
+			</g:each>
+			<g:if test="${selectedTeam && !(selectedTeam in myTeams)}">
+				<g:link action="list" params="[team: selectedTeam.id]" class="fx-chip-link" aria-current="true">${selectedTeam.name.encodeAsHTML()}</g:link>
+			</g:if>
+		</nav>
+
+		<g:if test="${groups}">
+			<g:form action="list" method="get" class="fx-group-filter">
+				<label for="fxGroup"><g:message code="fx.sessions.group" /></label>
+				<select id="fxGroup" name="group" onchange="this.form.submit()">
+					<option value=""><g:message code="fx.sessions.allGroups" /></option>
+					<g:each in="${groups}" var="g">
+						<option value="${g.id}" ${currentSessionGroup?.id == g.id ? 'selected' : ''}>${g.name.encodeAsHTML()}</option>
+					</g:each>
+				</select>
+				<noscript><button type="submit" class="btn"><g:message code="fx.sessions.apply" /></button></noscript>
+			</g:form>
+		</g:if>
 	</div>
 
-	<div class="table-wrap">
-	<table class="flexyTab session-table">
-		<thead>
-			<tr>
-				<g:sortableColumn property="date" title="${message(code: 'date', default: 'Date')}" />
-				<th><g:message code="teams" default="Teams" /></th>
-				<th><g:message code="players" default="Players" /></th>
-				<th class="status-head"><g:message code="myStatus" default="My Status" /></th>
-				<th class="col-optional"><g:message code="playground" default="Playground" /></th>
-				<th class="col-optional number"><g:message code="rounds" default="Sets" /></th>
-				<th class="col-optional number"><g:message code="votes" default="Votes" /></th>
-				<th class="col-optional number"><g:message code="posts" default="Posts" /></th>
-				<th class="col-optional"><g:message code="home.lastComment" /></th>
-			</tr>
-		</thead>
-		<tbody>
-			<g:render template="/common/sessionFullList" model="['sessionInstanceList': sessionInstanceList]" />
-		</tbody>
-	</table>
-	</div>
-	<div class="pagination">
-		<g:paginate total="${sessionListSize}" />
-	</div>
+	<g:if test="${sessionInstanceList}">
+		<g:render template="/common/sessionCards" model="[sessionInstanceList: sessionInstanceList, collapsePast: false, showActions: true]" />
+	</g:if>
+	<g:else>
+		<p class="fx-empty"><g:message code="fx.sessions.none" /></p>
+	</g:else>
+
+	<g:if test="${sessionListSize > params.max}">
+		<div class="pagination">
+			<g:paginate total="${sessionListSize}" />
+		</div>
+	</g:if>
 </body>
 </html>

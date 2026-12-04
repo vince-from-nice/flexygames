@@ -19,6 +19,7 @@
 				<g:textField name="title" value="${blogEntry?.title}" />
 			</div>
 			<div class="field">
+				<label for="body"><g:message code="fx.blog.body" /></label>
 				<textarea id="body" name="body" rows="20">${blogEntry?.body?.encodeAsHTML()}</textarea>
 			</div>
 			<script>
@@ -37,13 +38,13 @@
 			<label class="check-row"><g:checkBox name="sticky" value="${blogEntry?.sticky}" /> <g:message code="management.blogEntry.sticky" /></label>
 			<g:if test="${blogEntry}">
 				<div class="form-actions">
-					<g:actionSubmit class="create" action="saveBlogEntry" value="${message(code:'update')}" />
+					<g:actionSubmit class="btn btn-primary" action="saveBlogEntry" value="${message(code:'update')}" />
 				</div>
 			</g:if>
 			<g:else>
 				<label class="check-row"><g:checkBox name="mailAllMembers" checked="false" /> <g:message code="management.blogEntry.mailAllMembers" /></label>
 				<div class="form-actions">
-					<g:actionSubmit class="create" action="saveBlogEntry" value="${message(code:'create')}" />
+					<g:actionSubmit class="btn btn-primary" action="saveBlogEntry" value="${message(code:'create')}" />
 				</div>
 			</g:else>
 		</g:form>

@@ -1,0 +1,192 @@
+package flexygames
+
+import flexygames.Participation.Status
+
+/**
+ * Building blocks of the responsive design: places gauge, status chips and the player's Disponible / Forfait buttons.
+ */
+class FxTagLib {
+
+	static namespace = "fx"
+
+	/** Statuses that take one of the session's places. */
+	static final List<String> ACCEPTED_CODES = [Status.APPROVED.code, Status.APPROVED_EXTRA.code,
+			Status.DONE_GOOD.code, Status.DONE_LATE.code, Status.DONE_BAD.code]
+
+	/**
+	 * Gauge of the session's places: accepted players in green, available ones in yellow, waiting list in blue,
+	 * measured against the group's maximum, with a tick at the group's minimum.
+	 * "Complet" only shows when the accepted players fill the places, since managers choose whom they accept.
+	 *
+	 * @attr session REQUIRED the session
+	 * @attr compact true for the session lists (smaller text)
+	 */
+	/**
+	 * Short "time ago", for the small message bubbles: "il y a 10 min", "il y a 2 h", "il y a 3 j", then the day.
+	 *
+	 * @attr date REQUIRED the date
+	 */
+	def shortAgo = { attrs ->
+		Date date = attrs.date
+		if (!date) return
+		long minutes = Math.max(0L, (System.currentTimeMillis() - date.time).intdiv(60000L) as long)
+		String text
+		if (minutes < 1) text = message(code: 'fx.ago.now')
+		else if (minutes < 60) text = message(code: 'fx.ago.minutes', args: [minutes.toString()])
+		else if (minutes < 60 * 24) text = message(code: 'fx.ago.hours', args: [minutes.intdiv(60).toString()])
+		else if (minutes < 60 * 24 * 7) text = message(code: 'fx.ago.days', args: [minutes.intdiv(60 * 24).toString()])
+		else text = message(code: 'fx.ago.date', args: [date.format('dd/MM')])
+		out << "<time datetime=\"${date.format("yyyy-MM-dd'T'HH:mm")}\" title=\"${date.format('dd/MM/yyyy HH:mm')}\">${text.encodeAsHTML()}</time>"
+	}
+
+	def gauge = { attrs ->
+		Session s = attrs.session
+		boolean compact = attrs.compact as boolean
+		int max = Math.max(1, s.group.defaultMaxPlayerNbr ?: 1)
+		int min = Math.min(max, s.group.defaultMinPlayerNbr ?: 0)
+		int acc = 0, pen = 0, wl = 0
+		s.participations.each { p ->
+			if (p.statusCode in ACCEPTED_CODES) acc++
+			else if (p.statusCode == Status.AVAILABLE.code) pen++
+			else if (p.statusCode == Status.WAITING_LIST.code) wl++
+		}
+		int total = acc + pen + wl
+		int accShown = Math.min(acc, max)
+		int penShown = Math.max(0, Math.min(pen, max - accShown))
+		int wlShown = Math.max(0, Math.min(wl, max - accShown - penShown))
+		boolean past = s.date < new Date()
+
+		String need, kind
+		if (s.canceled) { need = message(code: 'fx.gauge.canceled'); kind = 'canceled' }
+		else if (past) { need = message(code: 'fx.gauge.past'); kind = 'past' }
+		else if (acc >= max) { need = message(code: 'fx.gauge.full'); kind = 'full' }
+		else if (total >= min) { need = message(code: 'fx.gauge.free', args: [max - acc]); kind = 'ok' }
+		else { need = message(code: 'fx.gauge.missing', args: [min - total]); kind = 'low' }
+
+		def pct = { int n -> String.format(Locale.ROOT, '%.2f%%', n * 100.0 / max) }
+		String accLabel = message(code: 'fx.gauge.accepted', args: [acc])
+		String penLabel = message(code: 'fx.gauge.available', args: [pen])
+		String wlLabel = message(code: 'fx.gauge.waitingList', args: [wl])
+		String minLabel = message(code: 'fx.gauge.min', args: [min])
+		String aria = [accLabel, penLabel, wlLabel, message(code: 'fx.gauge.maxPlaces', args: [max]), minLabel].join(', ')
+
+		out << "<div class=\"fx-gauge${compact ? ' fx-gauge--compact' : ''}${(past || s.canceled) ? ' is-muted' : ''}\">"
+		out << "<div class=\"fx-gauge-head\"><span class=\"fx-gauge-count\"><strong>${total}</strong> / ${max} <span class=\"fx-gauge-unit\">${message(code: 'fx.gauge.places')}</span></span>"
+		out << "<span class=\"fx-gauge-need fx-need--${kind}\">${need.encodeAsHTML()}</span></div>"
+		out << "<div class=\"fx-gauge-bar\" role=\"img\" aria-label=\"${aria.encodeAsHTML()}\">"
+		out << "<span class=\"fx-seg fx-seg--acc\" style=\"width: ${pct(accShown)}\"></span>"
+		out << "<span class=\"fx-seg fx-seg--pen\" style=\"width: ${pct(penShown)}\"></span>"
+		out << "<span class=\"fx-seg fx-seg--wl\" style=\"width: ${pct(wlShown)}\"></span>"
+		if (min > 0 && min < max) {
+			out << "<span class=\"fx-gauge-min\" style=\"left: calc(${pct(min)} - 1px)\"></span>"
+		}
+		out << "</div><div class=\"fx-gauge-legend\" aria-hidden=\"true\">"
+		out << "<span class=\"fx-key fx-key--acc\">${accLabel.encodeAsHTML()}</span>"
+		if (pen > 0) out << "<span class=\"fx-key fx-key--pen\">${penLabel.encodeAsHTML()}</span>"
+		if (wl > 0) out << "<span class=\"fx-key fx-key--wl\">${wlLabel.encodeAsHTML()}</span>"
+		out << "<span class=\"fx-key-min\">${minLabel.encodeAsHTML()}</span>"
+		out << "</div></div>"
+	}
+
+	/**
+	 * Colored chip with the name of a participation status, or "Non rejoint" without one.
+	 *
+	 * @attr code the status code
+	 */
+	def statusChip = { attrs ->
+		String code = attrs.code
+		if (code) {
+			out << "<span class=\"fx-chip fx-st-${code}\">${message(code: 'participation.status.' + code).encodeAsHTML()}</span>"
+		} else {
+			out << "<span class=\"fx-chip fx-st-NONE\">${message(code: 'notJoined').encodeAsHTML()}</span>"
+		}
+	}
+
+	/** Statuses a player may give himself from his current one, as the service allows them. */
+	static List<String> targetsFor(Participation part) {
+		List<String> targets = []
+		switch (part.statusCode) {
+			case Status.REQUESTED.code: targets = [Status.AVAILABLE.code, Status.DECLINED.code]; break
+			case Status.AVAILABLE.code: targets = [Status.DECLINED.code]; break
+			case Status.DECLINED.code: targets = [Status.AVAILABLE.code]; break
+			case [Status.APPROVED.code, Status.APPROVED_EXTRA.code, Status.WAITING_LIST.code]: targets = [Status.DECLINED.code]; break
+		}
+		// After the locking time the service refuses Forfait
+		if (part.session.lockingDate < new Date()) targets -= Status.DECLINED.code
+		return targets
+	}
+
+	/** Opening tag of the GET form that changes a participation status; Forfait asks for a message first. */
+	private String statusFormStart(Participation part, String css) {
+		String action = g.createLink(controller: 'sessions', action: 'update')
+		return "<form class=\"fx-status-form ${css}\" method=\"get\" action=\"${action}\" data-fx-status>" +
+				"<input type=\"hidden\" name=\"id\" value=\"${part.id}\" /><input type=\"hidden\" name=\"userLog\" value=\"\" />"
+	}
+
+	/**
+	 * The player's own status. A player who has not answered yet gets the Disponible / Forfait buttons (see
+	 * statusActions); otherwise his status chip opens a small menu with the statuses he may switch to, so that a
+	 * "Forfait" button never sits next to "Accepté".
+	 *
+	 * @attr participation the current user's participation, or none for "Non rejoint"
+	 * @attr editable false to show the chip only (past or canceled session)
+	 * @attr size 'large' on the session page
+	 */
+	def statusMenu = { attrs ->
+		Participation part = attrs.participation
+		boolean large = attrs.size == 'large'
+		if (!part) {
+			out << "<span class=\"fx-chip fx-st-NONE${large ? ' fx-chip--large' : ''}\">${message(code: 'notJoined').encodeAsHTML()}</span>"
+			return
+		}
+		List<String> targets = (attrs.editable == false || part.statusCode == Status.REQUESTED.code) ? [] : targetsFor(part)
+		String label = message(code: 'participation.status.' + part.statusCode).encodeAsHTML()
+		if (!targets) {
+			out << "<span class=\"fx-chip fx-st-${part.statusCode}${large ? ' fx-chip--large' : ''}\">${label}</span>"
+			return
+		}
+		String change = message(code: 'fx.status.change')
+		out << "<details class=\"fx-status-menu${large ? ' fx-status-menu--large' : ''}\">"
+		out << "<summary class=\"fx-chip fx-st-${part.statusCode}\" title=\"${change.encodeAsHTML()}\">${label}"
+		out << "<span class=\"fx-visually-hidden\"> · ${change.encodeAsHTML()}</span>"
+		out << "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary>"
+		out << "<div class=\"fx-status-pop\"><p class=\"fx-status-pop-title\">${change.encodeAsHTML()}</p>"
+		out << statusFormStart(part, 'fx-status-options')
+		targets.each { code ->
+			out << "<button type=\"submit\" name=\"statusCode\" value=\"${code}\" class=\"fx-status-option\">"
+			out << "<span class=\"fx-dot\" data-status=\"${code}\"></span><span><strong>${message(code: 'participation.status.' + code).encodeAsHTML()}</strong>"
+			out << "<small>${message(code: 'fx.status.action.' + code).encodeAsHTML()}</small></span></button>"
+		}
+		out << "</form></div></details>"
+	}
+
+	/**
+	 * The Disponible / Forfait buttons of a player who has not answered the invitation yet.
+	 *
+	 * @attr participation REQUIRED the current user's participation
+	 * @attr size 'large' on the session page
+	 */
+	def statusActions = { attrs ->
+		Participation part = attrs.participation
+		if (!part || part.statusCode != Status.REQUESTED.code) return
+		List<String> targets = targetsFor(part)
+		if (!targets) return
+		out << statusFormStart(part, attrs.size == 'large' ? 'fx-status-form--large' : '')
+		targets.each { code ->
+			String kind = code == Status.AVAILABLE.code ? 'available' : 'declined'
+			out << "<button type=\"submit\" name=\"statusCode\" value=\"${code}\" class=\"fx-btn fx-btn--${kind}\">${message(code: 'participation.status.' + code).encodeAsHTML()}</button>"
+		}
+		out << "</form>"
+	}
+
+	/**
+	 * Last modification time of a file of the web application, appended to its URL so that browsers fetch it
+	 * again after a change instead of keeping an old copy.
+	 *
+	 * @attr path REQUIRED path in the web application, such as /js/flexygames-v2.js
+	 */
+	def fileVersion = { attrs ->
+		URL url = servletContext.getResource(attrs.path as String)
+		out << (url ? url.openConnection().lastModified : 0)
+	}
+}

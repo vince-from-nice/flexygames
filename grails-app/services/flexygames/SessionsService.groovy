@@ -6,6 +6,7 @@ import org.apache.shiro.SecurityUtils
 import org.jsoup.Jsoup
 import org.jsoup.safety.Safelist
 import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder
 
 @Transactional
 class SessionsService {
@@ -20,12 +21,12 @@ class SessionsService {
 	def join(User user, Session session) throws Exception {
 		// Check if the session is not in the past
 		if (session.date < new Date()) {
-			throw new Exception("Sorry, it's too late to join the session, it has already started !!")
+			throw new Exception(text('fx.error.tooLateToJoin'))
 		}
 		// Check if the user is not already a participant
 		Participation oldParticipation = Participation.findByPlayerAndSession(user, session)
 		if (oldParticipation) {
-			throw new Exception("Hey you're already a participant to the session")
+			throw new Exception(text('fx.error.alreadyParticipant'))
 		}
 		// Create and save a new participation
 		def newParticipation = new Participation(player: user, session:session,
@@ -49,19 +50,19 @@ class SessionsService {
 			if (newStatus != Participation.Status.REQUESTED.code &&
 			newStatus != Participation.Status.AVAILABLE.code  &&
 			newStatus != Participation.Status.DECLINED.code) {
-				throw new Exception("Hey you're not a manager, you cannot set such status !!")
+				throw new Exception(text('fx.error.managerStatusOnly'))
 			}
 			// Check if the session is not in the past
 			if (participation.session.date < new Date()) {
-				throw new Exception("Sorry, it's too late to join the session, it has already started !!")
+				throw new Exception(text('fx.error.tooLateToJoin'))
 			}
 			// Check that session isn't entered into locking mode if the new status is DECLINED
 			if (newStatus == Participation.Status.DECLINED.code && participation.session.lockingDate < new Date()) {
-				throw new Exception("Sorry, it's too late to update your status because the locking time of that session is " + participation.session.lockingDate)
+				throw new Exception(text('fx.error.statusLocked', participation.session.lockingDate))
 			}
 			// Check user is changing his own status
 			if (updater != participation.player) {
-				throw new Exception("Hey you cannot change status for others participants !!")
+				throw new Exception(text('fx.error.othersStatus'))
 			}
 		}
 
@@ -73,7 +74,7 @@ class SessionsService {
 			newStatus == Participation.Status.DONE_LATE.code  ||
 			newStatus == Participation.Status.DONE_BAD.code  ||
 			newStatus == Participation.Status.UNDONE.code )) {
-				throw new Exception("Hey you cannot set a reporting status if the session has not begun yet !!")
+				throw new Exception(text('fx.error.reportBeforeStart'))
 			}
 		}
 
@@ -231,6 +232,22 @@ class SessionsService {
 			throw new Exception("Error on updating user : " + participation.player.errors)
 		}
 
-		println "Ok participation and user has been updated after a status change"
+		// A player who is no longer accepted for a pitch leaves its compositions (Forfait, waiting list, other pitch...)
+		participation.session.compositions?.each { Composition composition ->
+			if (!(newStatus in Composition.eligibleStatusesFor(composition.field))) {
+				CompositionItem item = composition.items?.find { it.player == updatedUser }
+				if (item) {
+					composition.removeFromItems(item)
+					item.delete()
+				}
+			}
+		}
+
+				println "Ok participation and user has been updated after a status change"
+	}
+
+	// A message for the player, in the language of the current request
+	private String text(String code, Object... args) {
+		messageSource.getMessage(code, args, LocaleContextHolder.locale)
 	}
 }

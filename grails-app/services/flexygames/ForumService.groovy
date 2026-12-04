@@ -27,7 +27,7 @@ class ForumService {
 
     def SessionComment postSessionComment(User user, Session session, String text) throws Exception  {
 		def comment = new SessionComment(user: user, session: session, date: new Date(), text: text)
-		if (!text) throw new Exception("message is empty")
+		if (!text) throw new Exception(text('fx.error.emptyMessage'))
 		// clean the input before insert it into DB
 		comment.text = comment.text.replace(System.getProperty("line.separator"), "<br>" + System.getProperty("line.separator"))
 		comment.text = Jsoup.clean(comment.text, Safelist.basicWithImages())
@@ -57,7 +57,7 @@ class ForumService {
 		def alreadyWatched = user.isWatchingSession(session)
 		if (wantToWatch) {
 				if (alreadyWatched) {
-					throw new Exception("Hey you're already watching that session")
+					throw new Exception(text('fx.error.alreadyWatching'))
 				} else {
 					SessionWatcher watch = new SessionWatcher(user: user, session: session)
 					if (!watch.save()) {
@@ -69,14 +69,14 @@ class ForumService {
 				SessionWatcher watch = SessionWatcher.findByUserAndSession(user, session)
 				watch.delete()
 			} else {
-				throw new Exception("Hey you cannot unwatch that session because you're not watching it ! :)")
+				throw new Exception(text('fx.error.notWatching'))
 			}
 		}
 	}
 
 	def BlogComment postBlogComment(User user, BlogEntry blogEntry, String text) throws Exception {
 		def comment = new BlogComment(user: user, blogEntry: blogEntry, date: new Date(), text: text)
-		if (!text) throw new Exception("message is empty")
+		if (!text) throw new Exception(text('fx.error.emptyMessage'))
 		// clean the input before insert it into DB
 		comment.text = comment.text.replace(System.getProperty("line.separator"), "<br>" + System.getProperty("line.separator"))
 		comment.text = Jsoup.clean(comment.text, Safelist.basicWithImages())
@@ -114,5 +114,10 @@ class ForumService {
 			}
 		}
 		comment.enhancedText = text
+	}
+
+	// A message for the player, in the language of the current request
+	private String text(String code, Object... args) {
+		messageSource.getMessage(code, args, LocaleContextHolder.locale)
 	}
 }

@@ -3,12 +3,15 @@ package flexygames.interceptor
 import java.text.SimpleDateFormat
 
 import org.apache.shiro.SecurityUtils
+import org.springframework.web.servlet.support.RequestContextUtils
 
 import flexygames.User
 
 class ShiroSecurityInterceptor {
 
     int order = HIGHEST_PRECEDENCE+100
+
+    def messageSource
 
     ShiroSecurityInterceptor() {
         matchAll()
@@ -50,7 +53,7 @@ class ShiroSecurityInterceptor {
 
         // Access control by convention.
         if (!accessControl()) {
-            flash.message = "You need to be authenticated in order to do that action."
+            flash.message = messageSource.getMessage('fx.flash.loginNeeded', null, RequestContextUtils.getLocale(request))
             return false
         }
         true

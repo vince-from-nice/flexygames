@@ -174,7 +174,65 @@ class BootStrap {
         new Participation(lastUpdate: new Date(), player: user3, session:s5, statusCode: Participation.Status.REQUESTED.code, activityLog: activityLogRequest).save()
         new Participation(lastUpdate: new Date(), player: user4, session:s5, statusCode: Participation.Status.REQUESTED.code, activityLog: activityLogRequest).save()
         new Participation(lastUpdate: new Date(), player: user5, session:s5, statusCode: Participation.Status.REQUESTED.code, activityLog: activityLogRequest).save()
-        
+        // Past sessions already played, so that the stats and the "did not play last time" mention have something to show
+        [[s2, [turman, user1, user3, user4], [user2]], [s3, [turman, user1, user4, user5], [user3]]].each { played ->
+            played[1].each { player ->
+                new Participation(lastUpdate: new Date(), player: player, session: played[0], statusCode: Participation.Status.DONE_GOOD.code, activityLog: activityLogApproved).save()
+            }
+            played[2].each { player ->
+                new Participation(lastUpdate: new Date(), player: player, session: played[0], statusCode: Participation.Status.UNDONE.code, activityLog: activityLogApproved).save()
+            }
+        }
+
+        // Task types offered under "Je peux aider", and one ball already promised for the next session
+        Map<String, TaskType> taskTypes = ["BALLS", "BEERS", "CAMERAMAN", "COACHING", "JERSEY", "REFEREE"].collectEntries { code ->
+            [code, new TaskType(code: code).save()]
+        }
+        new Task(type: taskTypes.BALLS, session: s4, user: user1).save()
+
+        // "joueur": a plain player, member of the foot team but neither manager nor administrator
+        User joueur = new User(username: "joueur", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email: "joueur@example.com")
+        joueur.addToRoles(playerRole)
+        joueur.addToMemberships(new Membership(user: joueur, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
+        joueur.save()
+
+        // A match of 8 against 8 with 16 accepted players, to try the compositions
+        List<User> sixteen = [turman, joueur, user1, user2, user3, user4, user5]
+        (6..14).each { i ->
+            User extra = new User(username: "user${i}", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email: "user${i}@example.com")
+            extra.addToRoles(playerRole)
+            extra.addToMemberships(new Membership(user: extra, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
+            extra.save()
+            sixteen << extra
+        }
+        SessionGroup sgMatch = new SessionGroup(name: "Matchs à 8 contre 8 d'ASAS", defaultType: foot, defaultPlayground: meudon, defaultMinPlayerNbr: 14, defaultMaxPlayerNbr: 16, defaultPreferredPlayerNbr: 16, defaultDuration: 90, defaultLockingTime: 0)
+        sgMatch.addToDefaultTeams(t1)
+        sgMatch.save()
+        Session match = new Session(date: at21h(3), type: foot, playground: meudon, group: sgMatch)
+        match.save()
+        sixteen.each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: match, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
+        }
+
+        // Two pitches: the same 16 accepted on the main pitch and 10 more accepted on the 2nd pitch
+        List<User> secondPitch = (15..24).collect { i ->
+            User extra = new User(username: "user${i}", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email: "user${i}@example.com")
+            extra.addToRoles(playerRole)
+            extra.addToMemberships(new Membership(user: extra, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
+            extra.save()
+        }
+        SessionGroup sgTwoPitches = new SessionGroup(name: "Tournoi d'ASAS sur 2 terrains", defaultType: foot, defaultPlayground: bonneuil, defaultMinPlayerNbr: 20, defaultMaxPlayerNbr: 26, defaultPreferredPlayerNbr: 26, defaultDuration: 120, defaultLockingTime: 0)
+        sgTwoPitches.addToDefaultTeams(t1)
+        sgTwoPitches.save()
+        Session tournament = new Session(date: at21h(8), type: foot, playground: bonneuil, group: sgTwoPitches)
+        tournament.save()
+        sixteen.each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: tournament, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
+        }
+        secondPitch.each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: tournament, statusCode: Participation.Status.APPROVED_EXTRA.code, activityLog: activityLogApproved).save()
+        }
+
 //        SessionRound sr11 = new SessionRound(session:s1/*, index: 1*/, playersForTeamA: [turman, user1, user5], playersForTeamB: [user2, user4, user3])
 //        sr11.save()
 //        SessionRound sr12 = new SessionRound(session:s1/*, index: 2*/, playersForTeamA: [turman, user1, user3], playersForTeamB: [user2, user4, user5])

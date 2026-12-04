@@ -1,60 +1,47 @@
-<g:set var="style" value="trainingBlogEntry" />
-<g:set var="code" value="nextTraining" />
-<g:if test="${competition}">
-    <g:set var="style" value="competitionBlogEntry" />
-    <g:set var="code" value="nextCompetition" />
-</g:if>
+<%-- The team's next training or next match, as a card opening the session --%>
+<g:set var="code" value="${competition ? 'nextCompetition' : 'nextTraining'}" />
 <g:if test="${blogEntry}">
-    <g:set var="sessionLink" value="${createLink(controller: 'sessions', action: 'show', id: blogEntry.id, absolute: true)}" />
-    <div class="${style}" style="cursor: pointer" onclick="document.location='${sessionLink}'">
-        <h2 style="margin-top: 0.1em;">
-            <g:message code="team.show.blog.${code}"/>:
-            <g:formatDate date="${blogEntry.date}" format="EEEE dd MMMM yyyy (HH:mm)" />
-        </h2>
-        <hr>
-        <g:if test="${blogEntry.name}">
-            <b>${blogEntry.name}</b><br>
-        </g:if>
-        <g:message code="session.show.participants"/>:
-        <span class="count-pill ${blogEntry.availableParticipants.size() >= blogEntry.group.defaultMinPlayerNbr ? 'ok' : 'low'}">${blogEntry.availableParticipants.size()} / ${blogEntry.participations.size()}</span>
-        <br />
-        <g:message code="playground"/>: <g:link controller="playgrounds" action="show" id="${blogEntry.playground.id}">${blogEntry.playground}</g:link>
-        <br />
-        <g:if test="${blogEntry.comments}">
-            <g:set var="lastComment" value="${blogEntry.comments.first()}"/>
-            <g:message code="lastComment"/>
-            <g:link uri="/sessions/show/${blogEntry.id}#comment${lastComment.id}">
-                <flexy:humanDate date="${lastComment.date.time}"/>
+    <article class="fx-card fx-upcoming fx-linkcard ${competition ? 'is-competition' : ''}">
+        <p class="fx-eyebrow"><g:message code="team.show.blog.${code}"/></p>
+        <h3>
+            <g:link controller="sessions" action="show" id="${blogEntry.id}" class="fx-stretch">
+                <g:formatDate date="${blogEntry.date}" format="EEEE dd MMMM · HH:mm" />
             </g:link>
-            <g:message code="by"/>
-            <g:link controller="player" action="show" id="${lastComment.user.id}">
-                ${lastComment.user}
-            </g:link>:
-            <g:set var="text" value="${lastComment.text.replaceAll('<br />', '')}"/>
-            <g:if test="${text.size() > 100}">
-                <g:set var="text" value="${text.substring(0, 100)}..."/>
-            </g:if>
-            <span style="font-style: italic; font-size: small">${text}</span>
+        </h3>
+        <g:if test="${blogEntry.name}">
+            <p class="fx-upcoming-name">${blogEntry.name.encodeAsHTML()}</p>
         </g:if>
-        <g:else>
-            <g:message code="noComment"/>
-        </g:else>
-        <br />
-        <g:message code="group" default="Group" />:
-        <g:set var="mode" value="training" />
-        <g:if test="${blogEntry.group.competition}">
-            <g:set var="mode" value="competition" />
-        </g:if>
-        <g:link controller="teams" action="show" id="${blogEntry.group.defaultTeams?.first().id}" params="${['mode':mode, 'group':blogEntry.group.id]}">
-            ${blogEntry?.group?.encodeAsHTML()}
-        </g:link>
-    </div>
+        <fx:gauge session="${blogEntry}" compact="${true}" />
+        <ul class="fx-upcoming-meta">
+            <li>
+                <span><g:message code="playground"/></span>
+                <g:link controller="playgrounds" action="show" id="${blogEntry.playground.id}">${blogEntry.playground.encodeAsHTML()}</g:link>
+            </li>
+            <li>
+                <span><g:message code="group" default="Group" /></span>
+                <g:link controller="teams" action="show" id="${blogEntry.group.defaultTeams?.first().id}" params="${['mode': blogEntry.group.competition ? 'competition' : 'training', 'group': blogEntry.group.id]}">${blogEntry.group?.encodeAsHTML()}</g:link>
+            </li>
+            <li>
+                <span><g:message code="lastComment"/></span>
+                <g:if test="${blogEntry.comments}">
+                    <g:set var="lastComment" value="${blogEntry.comments.first()}"/>
+                    <g:set var="text" value="${lastComment.text.replaceAll('<br />', '')}"/>
+                    <span class="fx-upcoming-comment">
+                        <g:link controller="player" action="show" id="${lastComment.user.id}">${lastComment.user.encodeAsHTML()}</g:link>,
+                        <g:link uri="/sessions/show/${blogEntry.id}#comment${lastComment.id}"><flexy:humanDate date="${lastComment.date.time}"/></g:link> :
+                        <q>${text.size() > 100 ? text.substring(0, 100) + '…' : text}</q>
+                    </span>
+                </g:if>
+                <g:else>
+                    <span class="fx-hint"><g:message code="noComment"/></span>
+                </g:else>
+            </li>
+        </ul>
+    </article>
 </g:if>
 <g:else>
-    <div class="${style}">
-        <h2 style="margin-top: 0.1em"><g:message code="team.show.blog.${code}"/></h2>
-        <hr>
-        <g:message code="team.show.blog.${code}.nothing" />
-    </div>
+    <article class="fx-card fx-upcoming is-empty">
+        <p class="fx-eyebrow"><g:message code="team.show.blog.${code}"/></p>
+        <p class="fx-hint"><g:message code="team.show.blog.${code}.nothing" /></p>
+    </article>
 </g:else>
-

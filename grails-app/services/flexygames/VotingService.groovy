@@ -1,13 +1,17 @@
 package flexygames
 
 import grails.gorm.transactions.Transactional
+import org.springframework.context.MessageSource
+import org.springframework.context.i18n.LocaleContextHolder
 
 @Transactional
 class VotingService {
 
+	MessageSource messageSource
+
 	def vote(Session session, User voter, params) throws Exception  {
 		if (!session.effectiveParticipants.contains(voter)) {
-			throw new Exception("you cannot vote if you don't have participated to the session")
+			throw new Exception(text('fx.error.voteNotParticipant'))
 		}
 		def existingVotes = Vote.findAllBySessionAndUser(session, voter)
 		vote(session, voter, params.firstChoiceBestPlayer, 3, existingVotes)
@@ -24,7 +28,7 @@ class VotingService {
 			player = User.findByUsername(playerName)
 		}
 		if (voter == player) {
-			throw new Exception("you cannot vote for yourself, it would be too easy ;p")
+			throw new Exception(text('fx.error.voteForYourself'))
 		}
 		Vote existingVote = existingVotes.find{it.user == voter && it.score == score}
 		if (existingVote && existingVote.player != player) {
@@ -41,11 +45,11 @@ class VotingService {
 
     def voteOld(User voter, User player, Session session, String voteString) throws Exception  {
 		if (voter == player) {
-			throw new Exception("you cannot vote for yourself, it would be too easy ;p")
+			throw new Exception(text('fx.error.voteForYourself'))
 		}
 		
 		if (!session.effectiveParticipants.contains(voter)) {
-			throw new Exception("you cannot vote if you don't have participated to the session")
+			throw new Exception(text('fx.error.voteNotParticipant'))
 		}
 
 		def newScore = 0
@@ -72,7 +76,7 @@ class VotingService {
 		}
 		if (vote) {
 			if (vote.player == player) {
-				throw new Exception("you have already voted that")
+				throw new Exception(text('fx.error.alreadyVoted'))
 			}
 			vote.setPlayer(player)
 		} else {
@@ -83,4 +87,9 @@ class VotingService {
 			throw new Exception("error on saving : " + vote.errors)
 		}
     }
+
+	// A message for the player, in the language of the current request
+	private String text(String code, Object... args) {
+		messageSource.getMessage(code, args, LocaleContextHolder.locale)
+	}
 }

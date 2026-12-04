@@ -3,4 +3,4 @@
 <link rel="stylesheet" href="${olBase}/css/ol.css" integrity="sha384-C7SzZySesoxngSK5V0BaD1DUap0LPZGWZpnXQGoIwvBXFc8G21y4s1QYvyr84FNa" crossorigin="anonymous" />
 <link rel="stylesheet" href="${resource(dir:'css',file:'openlayers-popup.css')}" />
 <script src="${olBase}/build/ol.js" integrity="sha384-iQkGyyH4ioz3m+maM3s9MX1Oq67mACa4B9Z3ovUv3Sv37LJ96fx3WnZfLoiC3Wfl" crossorigin="anonymous"></script>
-<script src="${resource(dir:'js',file:'playground-map.js')}"></script>
+<script src="${resource(dir:'js',file:'playground-map.js')}?v=${fx.fileVersion(path: '/js/playground-map.js')}"></script>

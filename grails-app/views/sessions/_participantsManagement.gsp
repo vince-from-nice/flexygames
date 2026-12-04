@@ -42,7 +42,7 @@
                             onclick="toggleDisplay('customizedMessageDiv'); return false"
                             value="${message(code: 'management.participations.sendCustomizedMessage')}"/>
             <g:actionSubmit class="edit"
-                            onclick="return confirm('${message(code: 'management.participations.areYouSureToSendGoGoGo')}')"
+                            data-fx-confirm="${message(code: 'management.participations.areYouSureToSendGoGoGo')}"
                             action="sendGoGoGoMessage"
                             value="${message(code: 'management.participations.sendGoGoGoMessage')}"/>
             <br/>

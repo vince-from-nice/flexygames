@@ -10,56 +10,42 @@
         <div class="errors">${flash.error}</div>
     </g:if>
 
-    <section class="hero">
-        <div>
+    <div class="fx-home">
+        <section class="fx-welcome fx-home-welcome">
             <h1><g:message code="home.title" /></h1>
             <p class="lead"><g:message code="home.whatisit.text1" /></p>
-            <p><g:message code="home.whatisit.text2" args="[createLink(controller: 'player', action: 'register')]"/></p>               
+            <shiro:notUser>
+                <p><g:message code="home.whatisit.text2" args="[createLink(controller: 'player', action: 'register')]" /></p>
+            </shiro:notUser>
             <p><g:message code="home.whatisit.text3" args="[createLink(controller: 'site', action: 'contact')]" /></p>
-        </div>
-        <aside class="hero-card">
-            <h2><g:message code="home.users.title" /></h2>
-            <ul class="user-list">
-                <g:each in="${users}" var="playerInstance">
-                    <li>
-                        <span class="avatar"><g:render template="/common/avatar" model="[player: playerInstance]" /></span>
-                        <span class="who">
-                            <g:link controller="player" action="show" id="${playerInstance.id}" class="name">${fieldValue(bean: playerInstance, field: "username")}</g:link>
-                            <span class="teams">
-                                <g:each in="${playerInstance.allSubscribedTeams}" var="t" status="i">${i > 0 ? ', ' : ''}<g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
-                            </span>
-                        </span>
-                        <span class="when"><flexy:humanDate date="${playerInstance.registrationDate.time}" /></span>
-                    </li>
-                </g:each>
-            </ul>
-        </aside>
-    </section>
+        </section>
 
-    <section class="card">
-        <div class="section-title">
-            <h2><g:message code="home.sessions.title.last" /></h2>
-            <g:link controller="sessions" action="list"><g:message code="home.sessions.all" /> &rarr;</g:link>
-        </div>
-        <p class="muted"><g:message code="home.session.closedXDays" args="[2, 6]" /></p>
-        <g:if test="${sessions}">
-            <div class="table-wrap">
-            <table class="flexyTab">
-                <tr>
-                    <th style="text-align: center;"><g:message code="teams" /></th>
-                    <th><g:message code="group" /></th>
-                    <th><g:message code="date" /></th>
-                    <th><g:message code="players" /></th>
-                    <th style="text-align: center;"><g:message code="myStatus" /></th>
-                    <th><g:message code="lastComment" /></th>
-                </tr>
-                <g:render template="/common/sessionMediumList" model="['sessionInstanceList': sessions]" />
-            </table>
-            </div>
+        <g:if test="${nextSession}">
+            <section class="fx-next fx-home-next" aria-labelledby="fxNextTitle">
+                <p class="fx-eyebrow"><g:message code="fx.home.next" /></p>
+                <h2 id="fxNextTitle"><g:link controller="sessions" action="show" id="${nextSession.id}" class="fx-stretch">${nextSession.group?.encodeAsHTML()}</g:link></h2>
+                <p>
+                    <span class="capitalize"><g:formatDate date="${nextSession.date}" format="EEEE dd MMMM · HH:mm" /></span>
+                    <g:if test="${nextSession.playground}"> · ${nextSession.playground.encodeAsHTML()}</g:if>
+                </p>
+                <fx:gauge session="${nextSession}" compact="${true}" />
+            </section>
         </g:if>
-        <g:else>
-            <p><g:message code="home.sessions.none" /></p>
-        </g:else>
-    </section>
+
+        <section class="fx-card fx-home-main">
+            <div class="fx-section-head">
+                <h2><g:message code="fx.home.public" /></h2>
+                <g:link controller="sessions" action="list"><g:message code="home.sessions.all" /> &rarr;</g:link>
+            </div>
+            <p class="fx-hint" style="margin-bottom: 14px;"><g:message code="home.session.closedXDays" args="[2, 6]" /></p>
+            <g:if test="${sessions}">
+                <g:render template="/common/sessionCards" model="[sessionInstanceList: sessions, collapsePast: true, showActions: true]" />
+            </g:if>
+            <g:else>
+                <p><g:message code="home.sessions.none" /></p>
+            </g:else>
+        </section>
+
+    </div>
 </body>
 </html>

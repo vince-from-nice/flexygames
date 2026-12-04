@@ -11,6 +11,10 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 - **Sample data:** `./gradlew bootRun -Dgrails.env=test` starts the site on `http://localhost:8080` with an in-memory H2
   database that `BootStrap.groovy` fills with sample teams, users and sessions.
 - **Development database:** `./gradlew bootRun` expects a PostgreSQL database `flexygames` on `localhost:5432`.
+- **Docker, without installing Java:** `docker compose up` starts the site on `http://localhost:8080` in the development
+  environment, on an in-memory H2 database filled by `BootStrap.groovy`: `turman` (administrator and team manager),
+  `joueur` (plain player) and `user1` to `user14`, all with password `gluar`, and a match with 16 accepted players.
+  GSP views, CSS and JS changes show on reload; Groovy changes need `docker compose restart app`.
 - **Production package:** `./gradlew bootWar` builds `build/libs/flexygames.war`.  
   It runs with `java -jar`, or in an external Tomcat `10.1` or later, because the app uses the Jakarta EE 10 servlet API.
 
@@ -20,6 +24,9 @@ Concretly it is a web site developped with the Groovy language and with the Grai
   There is no separate mobile site.
 - **Stylesheets:** `src/main/webapp/css/flexygames-components.css` holds the feature rules and loads first.  
   `flexygames-modern.css` holds the design tokens and the page styles, and loads second, so its rules win.
+  `flexygames-v2.css` loads last: places gauge, status chips, session cards, phone bottom navigation and session page.
+- **Shared blocks:** `FxTagLib` (`fx:gauge`, `fx:statusChip`, `fx:statusActions`) draws the places gauge and the
+  Disponible / Forfait buttons used by the home page, the session list and the session page.
 - **Message files:** a running `bootRun` copies an edited `messages*.properties` file into `build/classes/groovy/main`,
   and that copy wins over the source file.  
   After editing a message file while the server is stopped, delete those copies before the next `bootRun`.

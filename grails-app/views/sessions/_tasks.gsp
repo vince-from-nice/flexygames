@@ -1,102 +1,52 @@
-<div class="sessionZone">
-    <div class="sessionZoneHeader" onclick="toggleDisplay('tasksSummaryZone'); toggleTableDisplay('tasksDetailedZone'); return false">
-        <h2>
-            <g:message code="session.show.tasks" />
-        </h2>
-        <span class="zone-hint"><g:message code="clickForShowOrHideDetails" /></span>
-    </div>
-    <g:set var="defaultDisplayForSummaryZone" value="block" />
-    <g:set var="defaultDisplayForDetailedZone" value="none" />
-    <g:if test="${sessionInstance.tasks.size() + 1 > 0}">
-        <g:set var="defaultDisplayForSummaryZone" value="none" />
-        <g:set var="defaultDisplayForDetailedZone" value="table" />
-    </g:if>
-    <div class="sessionZoneContent">
-        <div id="tasksSummaryZone" style="display: ${defaultDisplayForSummaryZone};">
-            <g:if test="${sessionInstance.tasks.size() > 0}" >
-                <g:message code="session.show.tasks.tasksNbr"/> : <b>${sessionInstance.tasks.size()}</b>
-            </g:if>
-            <g:else>
-                <g:message code="session.show.tasks.noTask"/>
-            </g:else>
-        </div>
-        <g:set var="isBallTaskAssigned" value="${false}"/>
-        <g:set var="isJerseyTaskAssigned" value="${false}"/>
-        <table id="tasksDetailedZone" style="display: ${defaultDisplayForDetailedZone}; border: none; margin: 0px">
-            <g:if test="${tasksByTypeCode.size() > 0}" >
-                <g:each in="${tasksByTypeCode}" var="tasksByTypeCodeElement">
-                    <tr>
-                        <td>
-                            <g:message code="task.type.${tasksByTypeCodeElement.key}"/>
-                            &nbsp;&nbsp;&nbsp;
-                            <g:each in="${tasksByTypeCodeElement.value}" var="task">
-                                <g:if test="${tasksByTypeCodeElement.key == 'BALLS'}"><g:set var="isBallTaskAssigned" value="${true}"/></g:if>
-                                <g:if test="${tasksByTypeCodeElement.key == 'JERSEY'}"><g:set var="isJerseyTaskAssigned" value="${true}"/></g:if>
-                                <span>
-                                    <g:render template="/common/avatar" model="[player:task.user]" />
-                                    <g:set var="username" value="${task.user.username}" />
-                                    <g:if test="${username.length() > 8}">
-                                        <g:set var="username" value="${username.substring(0, 7)}.." />
-                                    </g:if>
-                                    <g:link controller="player" action="show" id="${task.user.id}" >${username}</g:link>
-                                    <g:if test="${task.user == request.currentUser || sessionIsManagedByCurrentUser}">
-                                        <g:link action="deleteTask" id="${task.id}" >
-                                            <img src="${resource(dir:'images/skin',file:'database_delete.png')}" alt="Delete"  />
-                                        </g:link>
-                                    </g:if>
-                                </span>
-                                &nbsp;&nbsp;&nbsp;
-                            </g:each>
-                        </td>
-                    </tr>
-                </g:each>
-            </g:if>
-            <g:else>
-                <tr>
-                    <td>
-                        <i><g:message code="session.show.tasks.noTask"/></i>
-                        <br />
-                    </td>
-                </tr>
-            </g:else>
-            <g:if test="${sessionInstance.date.time > java.lang.System.currentTimeMillis()}">
-                <g:if test="${sessionInstance.group.ballsTaskNeeded && !isBallTaskAssigned}">
-                    <tr>
-                        <td>
-                            <g:if test="${sessionInstance.date.time < java.lang.System.currentTimeMillis() + 1000 * 60 * 60 * 24}">
-                                <span style="color: red; text-decoration: blink; font-weight: bold;"><g:message code="session.show.tasks.ballsNotAssigned"/></span>
-                            </g:if>
-                            <g:else>
-                                <span style="color: orange;"><g:message code="session.show.tasks.ballsNotAssigned"/></span>
-                            </g:else>
-                            <br />
-                        </td>
-                    </tr>
-                </g:if>
-                <g:if test="${sessionInstance.group.jerseyTaskNeeded && !isJerseyTaskAssigned}">
-                    <tr>
-                        <td>
-                            <g:if test="${sessionInstance.date.time < java.lang.System.currentTimeMillis() + 1000 * 60 * 60 * 24}">
-                                <span style="color: red; text-decoration: blink; font-weight: bold;"><g:message code="session.show.tasks.jerseyNotAssigned"/></span>
-                            </g:if>
-                            <g:else>
-                                <span style="color: orange;"><g:message code="session.show.tasks.jerseyNotAssigned"/></span>
-                            </g:else>
-                            <br />
-                        </td>
-                    </tr>
-                </g:if>
-            </g:if>
-            <tr>
-                <td>
-                    <g:form name="taskForm" action="addTask" id="${sessionInstance.id}" class="task-offer">
-                        <label for="newTaskCode"><g:message code="session.show.tasks.wantToHelp"/></label>
-                        <g:select name="newTaskCode" from="${flexygames.TaskType.list()}" optionKey="code" valueMessagePrefix="session.show.tasks.new"/>
-                        <g:submitButton name="newTask" value="OK"/>
-                    </g:form>
-                </td>
-            </tr>
-        </table>
-    </div>
-</div>
+<%-- Tasks of the session (balls, jerseys...): who brings what, a warning when balls or jerseys are still missing, and the form to offer one's help --%>
+<g:set var="taskCodes" value="${tasksByTypeCode.keySet()}" />
+<g:set var="isComing" value="${sessionInstance.date.time > System.currentTimeMillis()}" />
+<g:set var="isSoon" value="${sessionInstance.date.time < System.currentTimeMillis() + 1000L * 60 * 60 * 24}" />
+<section class="fx-card fx-tasks" aria-labelledby="fxTasksTitle">
+	<div class="fx-section-head">
+		<h2 id="fxTasksTitle"><g:message code="session.show.tasks" /></h2>
+	</div>
+
+	<g:if test="${isComing}">
+		<g:if test="${sessionInstance.group.ballsTaskNeeded && !('BALLS' in taskCodes)}">
+			<p class="fx-task-alert ${isSoon ? 'is-urgent' : ''}" role="status"><g:message code="session.show.tasks.ballsNotAssigned" /></p>
+		</g:if>
+		<g:if test="${sessionInstance.group.jerseyTaskNeeded && !('JERSEY' in taskCodes)}">
+			<p class="fx-task-alert ${isSoon ? 'is-urgent' : ''}" role="status"><g:message code="session.show.tasks.jerseyNotAssigned" /></p>
+		</g:if>
+	</g:if>
+
+	<g:if test="${tasksByTypeCode}">
+		<ul class="fx-task-list">
+			<g:each in="${tasksByTypeCode}" var="entry">
+				<li class="fx-task">
+					<span class="fx-task-type"><g:message code="task.type.${entry.key}" /></span>
+					<span class="fx-task-people">
+						<g:each in="${entry.value}" var="task">
+							<span class="fx-task-person">
+								<img src="${resource(dir: 'images/user', file: task.user.avatarName)}" alt="" loading="lazy" />
+								<g:link controller="player" action="show" id="${task.user.id}">${task.user.username.encodeAsHTML()}</g:link>
+								<g:if test="${task.user == request.currentUser}"><span class="fx-me-badge"><g:message code="fx.participants.me" /></span></g:if>
+								<g:if test="${task.user == request.currentUser || sessionIsManagedByCurrentUser}">
+									<g:link action="deleteTask" id="${task.id}" class="fx-x" title="${message(code: 'delete')}" aria-label="${message(code: 'delete')}"><span aria-hidden="true">×</span></g:link>
+								</g:if>
+							</span>
+						</g:each>
+					</span>
+				</li>
+			</g:each>
+		</ul>
+	</g:if>
+	<g:else>
+		<p class="fx-hint"><g:message code="session.show.tasks.noTask" /></p>
+	</g:else>
+
+	<g:form name="taskForm" action="addTask" id="${sessionInstance.id}" class="fx-task-offer">
+		<label for="newTaskCode"><g:message code="session.show.tasks.wantToHelp" /></label>
+		<div class="fx-task-offer-row">
+			<g:select name="newTaskCode" from="${flexygames.TaskType.list()}" optionKey="code" valueMessagePrefix="session.show.tasks.new" />
+			<button type="submit" class="btn btn-primary">OK</button>
+		</div>
+	</g:form>
+</section>
 <g:set scope="request" var="timeAfterTasks" value="${java.lang.System.currentTimeMillis()}" />

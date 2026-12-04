@@ -5,24 +5,24 @@
 	<g:render template="/common/layout" />
 </head>
 <body>
-	<div class="card form-card">
+	<div class="fx-card fx-auth">
 		<h1><g:message code="remindPassword.title" /></h1>
 		<g:if test="${flash.message}">
 			<div class="message">${flash.message}</div>
 		</g:if>
-		<p class="muted"><g:message code="remindPassword.info" /></p>
-		<g:form action="sendPasswordReset">
-			<div class="field">
+		<p class="fx-hint"><g:message code="remindPassword.info" /></p>
+		<g:form action="sendPasswordReset" class="fx-form">
+			<div class="fx-field">
 				<label for="username"><g:message code="username" /></label>
 				<g:textField name="username" autocomplete="username" />
-				<p class="field-help"><g:message code="remindPassword.usernameTips" args="[cr]"/></p>
+				<p class="fx-hint"><g:message code="remindPassword.usernameTips" args="[cr]"/></p>
 			</div>
 			<p class="form-separator"><g:message code="or" /></p>
-			<div class="field">
+			<div class="fx-field">
 				<label for="email"><g:message code="email" /></label>
-				<g:textField name="email" autocomplete="email" />
+				<input type="email" id="email" name="email" autocomplete="email" />
 			</div>
-			<input type="submit" value="${message(code:'send')}">
+			<button type="submit" class="btn btn-primary fx-auth-submit"><g:message code="send" /></button>
 		</g:form>
 	</div>
 </body>

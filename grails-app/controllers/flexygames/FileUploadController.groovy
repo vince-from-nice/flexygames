@@ -62,25 +62,25 @@ class FileUploadController {
         if ("userAvatar" == uploadType) {
             def user = User.get(params.id)
             if (user == null) {
-                flash.message = "Unable to find user with id=" + params.id
+                flash.message = message(code: 'fx.flash.userNotFoundId') + params.id
                 return redirect(controller: params.errorController, action: params.errorAction, id: params.id)
             }
             fileName =  "user-" + user.id + "." + fileExtension
             user.avatarName = fileName
             if (!user.save()) {
-                flash.message = "Unable to save user with id=" + params.id
+                flash.message = message(code: 'fx.flash.userNotSavedId') + params.id
                 return redirect(controller: params.errorController, action: params.errorAction, id: params.id)
             }
         } else if ("teamLogo" == uploadType) {
             def team = Team.get(params.id)
             if (team == null) {
-                flash.message = "Unable to find team with id=" + params.id
+                flash.message = message(code: 'fx.flash.teamNotFoundId') + params.id
                 return redirect(controller: params.errorController, action: params.errorAction, id: params.id)
             }
             fileName =  "team-" + team.id + "." + fileExtension
             team.logoName = fileName
             if (!team.save()) {
-                flash.message = "Unable to save team with id=" + params.id
+                flash.message = message(code: 'fx.flash.teamNotSavedId') + params.id
                 return redirect(controller: params.errorController, action: params.errorAction, id: params.id)
             }
         }
