@@ -502,14 +502,16 @@ input[type="submit"]:hover,
 }
 
 .buttons .delete,
-.form-actions .delete {
+.form-actions .delete,
+.comment-delete .delete {
 	background: var(--surface);
 	border-color: var(--red-700);
 	color: var(--red-700);
 }
 
 .buttons .delete:hover,
-.form-actions .delete:hover {
+.form-actions .delete:hover,
+.comment-delete .delete:hover {
 	background: var(--red-100);
 	color: var(--red-700);
 }
@@ -2687,6 +2689,37 @@ table.carpool-layout > tbody > tr > td {
 .comment-text img {
 	max-width: 100%;
 	height: auto;
+}
+
+.comment-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin-top: 8px;
+	font-size: 0.9rem;
+}
+
+.comment-edit-toggle {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--link);
+	font: inherit;
+	cursor: pointer;
+}
+
+.comment-edit-toggle:hover {
+	color: var(--link-hover);
+	text-decoration: underline;
+}
+
+.comment-edit .comment-form {
+	margin: 8px 0 0;
+}
+
+.comment-delete {
+	margin: 0;
 }
 
 /* Session votes */

@@ -1,4 +1,4 @@
-<div class="sessionZone">
+<div class="sessionZone" id="comments">
 	<div class="sessionZoneHeader" onclick="toggleDisplay('commentsSummaryZone'); toggleDisplay('commentsDetailedZone'); return false">
 		<h2>
 			<g:message code="session.show.comments" />
@@ -50,8 +50,27 @@
 								<p class="comment-meta">
 									<g:link controller="player" action="show" id="${c.user.id}" class="player-name">${c.user}</g:link>
 									<span class="muted"><g:message code="session.show.comments.hasPosted" /> <flexy:humanDate date="${c.date.time}" /></span>
+									<g:if test="${c.lastEdit}">
+										<span class="muted comment-edited">(<g:message code="session.show.comments.edited" /> <flexy:humanDate date="${c.lastEdit.time}" />)</span>
+									</g:if>
 								</p>
 								<div class="comment-text">${c.enhancedText}</div>
+								<g:if test="${editableCommentTexts?.containsKey(c.id)}">
+									<div class="comment-actions">
+										<button type="button" class="comment-edit-toggle" aria-controls="commentEdit${c.id}"
+												onclick="toggleDisplay('commentEdit${c.id}')"><g:message code="session.show.comments.edit" /></button>
+										<g:form action="deleteComment" id="${c.id}" class="comment-delete"
+												onsubmit="return confirm('${message(code: 'session.show.comments.delete.confirm').encodeAsJavaScript()}')">
+											<input type="submit" class="delete" value="${message(code: 'session.show.comments.delete')}" />
+										</g:form>
+									</div>
+									<div id="commentEdit${c.id}" class="comment-edit" style="display: none;">
+										<g:form action="editComment" id="${c.id}" class="comment-form">
+											<textarea name="comment" rows="4" aria-label="${message(code: 'session.show.comments.edit')}">${editableCommentTexts[c.id].encodeAsHTML()}</textarea>
+											<input type="submit" class="save" value="${message(code: 'session.show.comments.edit.save')}" />
+										</g:form>
+									</div>
+								</g:if>
 							</div>
 						</li>
 					</g:each>

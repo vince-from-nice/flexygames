@@ -3,6 +3,7 @@ package flexygames
 import grails.gorm.transactions.Transactional
 
 import org.jsoup.Jsoup
+import org.jsoup.parser.Parser
 import org.jsoup.safety.Safelist
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder
@@ -28,9 +29,7 @@ class ForumService {
     def SessionComment postSessionComment(User user, Session session, String text) throws Exception  {
 		def comment = new SessionComment(user: user, session: session, date: new Date(), text: text)
 		if (!text) throw new Exception("message is empty")
-		// clean the input before insert it into DB
-		comment.text = comment.text.replace(System.getProperty("line.separator"), "<br>" + System.getProperty("line.separator"))
-		comment.text = Jsoup.clean(comment.text, Safelist.basicWithImages())
+		comment.text = cleanText(comment.text)
 		if (comment.save()) {
 			user.commentCounter = (user.commentCounter ?: 0) + 1
 			// notify by email users who are watching that session
@@ -53,6 +52,39 @@ class ForumService {
 		return comment
     }
 	
+	SessionComment editSessionComment(User user, SessionComment comment, String text) throws Exception {
+		if (!comment.isEditableBy(user)) throw new Exception("only the author can edit a comment")
+		if (!text) throw new Exception("message is empty")
+		comment.text = cleanText(text)
+		comment.lastEdit = new Date()
+		if (!comment.save()) {
+			throw new Exception(errorText(comment.errors))
+		}
+		return comment
+	}
+
+	void deleteSessionComment(User user, SessionComment comment) throws Exception {
+		if (!comment.isEditableBy(user)) throw new Exception("only the author can delete a comment")
+		comment.session.removeFromComments(comment)
+		comment.delete()
+		user.commentCounter = Math.max((user.commentCounter ?: 0) - 1, 0)
+	}
+
+	/**
+	 * Turns the stored HTML of a comment back into the text its author typed, for the edit form.
+	 */
+	static String editableText(String storedText) {
+		Parser.unescapeEntities(storedText.replaceAll(/(?i)\s*<br\s*\/?>\s*/, '\n'), false)
+	}
+
+	/**
+	 * Keeps the line breaks of a typed text and removes any HTML that could break the page.
+	 */
+	private static String cleanText(String text) {
+		String normalized = text.replace('\r\n', '\n')
+		Jsoup.clean(normalized.replace('\n', '<br>\n'), Safelist.basicWithImages())
+	}
+
 	def watchSessionComments(User user, Session session, Boolean wantToWatch) throws Exception {
 		def alreadyWatched = user.isWatchingSession(session)
 		if (wantToWatch) {
@@ -77,9 +109,7 @@ class ForumService {
 	def BlogComment postBlogComment(User user, BlogEntry blogEntry, String text) throws Exception {
 		def comment = new BlogComment(user: user, blogEntry: blogEntry, date: new Date(), text: text)
 		if (!text) throw new Exception("message is empty")
-		// clean the input before insert it into DB
-		comment.text = comment.text.replace(System.getProperty("line.separator"), "<br>" + System.getProperty("line.separator"))
-		comment.text = Jsoup.clean(comment.text, Safelist.basicWithImages())
+		comment.text = cleanText(comment.text)
 		if (!comment.save()) {
 			throw new Exception(errorText(comment.errors))
 		}
