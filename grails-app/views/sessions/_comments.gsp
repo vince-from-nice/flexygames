@@ -57,16 +57,17 @@
 								<div class="comment-text">${c.enhancedText}</div>
 								<g:if test="${editableCommentTexts?.containsKey(c.id)}">
 									<div class="comment-actions">
-										<details class="comment-edit">
-											<summary><g:message code="session.show.comments.edit" /></summary>
-											<g:form action="editComment" id="${c.id}" class="comment-form">
-												<textarea name="comment" rows="4" aria-label="${message(code: 'session.show.comments.edit')}">${editableCommentTexts[c.id].encodeAsHTML()}</textarea>
-												<input type="submit" class="save" value="${message(code: 'session.show.comments.edit.save')}" />
-											</g:form>
-										</details>
+										<button type="button" class="comment-edit-toggle" aria-controls="commentEdit${c.id}"
+												onclick="toggleDisplay('commentEdit${c.id}')"><g:message code="session.show.comments.edit" /></button>
 										<g:form action="deleteComment" id="${c.id}" class="comment-delete"
 												onsubmit="return confirm('${message(code: 'session.show.comments.delete.confirm').encodeAsJavaScript()}')">
 											<input type="submit" class="delete" value="${message(code: 'session.show.comments.delete')}" />
+										</g:form>
+									</div>
+									<div id="commentEdit${c.id}" class="comment-edit" style="display: none;">
+										<g:form action="editComment" id="${c.id}" class="comment-form">
+											<textarea name="comment" rows="4" aria-label="${message(code: 'session.show.comments.edit')}">${editableCommentTexts[c.id].encodeAsHTML()}</textarea>
+											<input type="submit" class="save" value="${message(code: 'session.show.comments.edit.save')}" />
 										</g:form>
 									</div>
 								</g:if>
