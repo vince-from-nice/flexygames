@@ -9,11 +9,11 @@
     <g:set var="comingSessions" value="${visibleSessions.findAll { it.date >= nowDate }}" />
     <g:if test="${pastSessions}">
         <details class="fx-past">
-            <summary><g:message code="fx.home.showPast" args="[pastSessions.size()]" /></summary>
+            <summary><fx:icon name="clock" size="18" /><g:message code="fx.home.showPast" args="[pastSessions.size()]" /></summary>
             <g:render template="/common/sessionDays" model="[days: pastSessions, showActions: false]" />
         </details>
     </g:if>
-    <p class="fx-now"><g:message code="fx.home.now" /> · <g:formatDate date="${nowDate}" format="EEEE dd MMMM, HH:mm" /></p>
+    <p class="fx-now"><fx:icon name="calendar" /><span><strong><g:message code="fx.home.now" /></strong> · <g:formatDate date="${nowDate}" format="EEEE dd MMMM, HH:mm" /></span></p>
     <g:render template="/common/sessionDays" model="[days: comingSessions, showActions: showActions]" />
 </g:if>
 <g:else>

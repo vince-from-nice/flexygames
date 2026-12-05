@@ -11,16 +11,7 @@ class SiteController {
     def home = {
 		def users = User.list(sort: 'registrationDate', order:'desc', max: 3)
 		def sessions = Session.findAllByDateBetween(new Date() - 2, new Date() + 6, [sort: 'date', order:'asc'])
-		// Next session where the current user has been accepted, shown on top of the home page
-		def nextSession = null
-		if (request.currentUser) {
-			def acceptedCodes = [Participation.Status.APPROVED.code, Participation.Status.APPROVED_EXTRA.code]
-			def next = Participation.executeQuery(
-					'select p.session from Participation p where p.player = :player and p.statusCode in (:codes) and p.session.date > :now order by p.session.date asc',
-					[player: request.currentUser, codes: acceptedCodes, now: new Date()], [max: 1])
-			nextSession = next ? next[0] : null
-		}
-		render(view: 'home', model: [users: users, sessions: sessions, nextSession: nextSession])
+		render(view: 'home', model: [users: users, sessions: sessions])
     }
     
     def about = {

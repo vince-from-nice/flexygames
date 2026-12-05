@@ -39,6 +39,43 @@ class FxTagLib {
 		out << "<time datetime=\"${date.format("yyyy-MM-dd'T'HH:mm")}\" title=\"${date.format('dd/MM/yyyy HH:mm')}\">${text.encodeAsHTML()}</time>"
 	}
 
+	/** Line icons (shapes from the Lucide set, ISC licence), drawn in the colour of the text around them. */
+	static final Map<String, String> ICONS = [
+		clock   : '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+		calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',
+		users   : '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+		check   : '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+		alert   : '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/>',
+		cross   : '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+		wait    : '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+		empty   : '<circle cx="12" cy="12" r="9"/>',
+		arrow   : '<path d="M5 12h14M13 6l6 6-6 6"/>',
+	]
+
+	static String iconSvg(String name, int size = 16) {
+		"<svg class=\"fx-icon\" width=\"${size}\" height=\"${size}\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">${ICONS[name] ?: ''}</svg>"
+	}
+
+	/** Icon of a participation status: done or accepted, refused or absent, still pending; none for "Non rejoint". */
+	static String statusIcon(String code) {
+		switch (code) {
+			case [Status.APPROVED.code, Status.APPROVED_EXTRA.code, Status.DONE_GOOD.code]: return iconSvg('check', 15)
+			case [Status.DECLINED.code, Status.REMOVED.code, Status.DONE_BAD.code, Status.UNDONE.code]: return iconSvg('cross', 15)
+			case null: return iconSvg('empty', 15)
+			default: return iconSvg('wait', 15)
+		}
+	}
+
+	/**
+	 * A line icon.
+	 *
+	 * @attr name REQUIRED clock, calendar, users, check, alert, cross, wait, empty or arrow
+	 * @attr size in pixels, 16 by default
+	 */
+	def icon = { attrs ->
+		out << iconSvg(attrs.name as String, (attrs.size ?: 16) as int)
+	}
+
 	def gauge = { attrs ->
 		Session s = attrs.session
 		boolean compact = attrs.compact as boolean
@@ -71,8 +108,9 @@ class FxTagLib {
 		String aria = [accLabel, penLabel, wlLabel, message(code: 'fx.gauge.maxPlaces', args: [max]), minLabel].join(', ')
 
 		out << "<div class=\"fx-gauge${compact ? ' fx-gauge--compact' : ''}${(past || s.canceled) ? ' is-muted' : ''}\">"
-		out << "<div class=\"fx-gauge-head\"><span class=\"fx-gauge-count\"><strong>${total}</strong> / ${max} <span class=\"fx-gauge-unit\">${message(code: 'fx.gauge.places')}</span></span>"
-		out << "<span class=\"fx-gauge-need fx-need--${kind}\">${need.encodeAsHTML()}</span></div>"
+		out << "<div class=\"fx-gauge-head\"><span class=\"fx-gauge-count\">${iconSvg('users')}<strong>${total}</strong> / ${max} <span class=\"fx-gauge-unit\">${message(code: 'fx.gauge.places')}</span></span>"
+		String needIcon = kind == 'low' ? iconSvg('alert') : (kind in ['ok', 'full'] ? iconSvg('check') : '')
+		out << "<span class=\"fx-gauge-need fx-need--${kind}\">${needIcon}<span>${need.encodeAsHTML()}</span></span></div>"
 		out << "<div class=\"fx-gauge-bar\" role=\"img\" aria-label=\"${aria.encodeAsHTML()}\">"
 		out << "<span class=\"fx-seg fx-seg--acc\" style=\"width: ${pct(accShown)}\"></span>"
 		out << "<span class=\"fx-seg fx-seg--pen\" style=\"width: ${pct(penShown)}\"></span>"
@@ -96,9 +134,9 @@ class FxTagLib {
 	def statusChip = { attrs ->
 		String code = attrs.code
 		if (code) {
-			out << "<span class=\"fx-chip fx-st-${code}\">${message(code: 'participation.status.' + code).encodeAsHTML()}</span>"
+			out << "<span class=\"fx-chip fx-st-${code}\">${statusIcon(code)}${message(code: 'participation.status.' + code).encodeAsHTML()}</span>"
 		} else {
-			out << "<span class=\"fx-chip fx-st-NONE\">${message(code: 'notJoined').encodeAsHTML()}</span>"
+			out << "<span class=\"fx-chip fx-st-NONE\">${statusIcon(null)}${message(code: 'notJoined').encodeAsHTML()}</span>"
 		}
 	}
 
@@ -136,18 +174,18 @@ class FxTagLib {
 		Participation part = attrs.participation
 		boolean large = attrs.size == 'large'
 		if (!part) {
-			out << "<span class=\"fx-chip fx-st-NONE${large ? ' fx-chip--large' : ''}\">${message(code: 'notJoined').encodeAsHTML()}</span>"
+			out << "<span class=\"fx-chip fx-st-NONE${large ? ' fx-chip--large' : ''}\">${statusIcon(null)}${message(code: 'notJoined').encodeAsHTML()}</span>"
 			return
 		}
 		List<String> targets = (attrs.editable == false || part.statusCode == Status.REQUESTED.code) ? [] : targetsFor(part)
 		String label = message(code: 'participation.status.' + part.statusCode).encodeAsHTML()
 		if (!targets) {
-			out << "<span class=\"fx-chip fx-st-${part.statusCode}${large ? ' fx-chip--large' : ''}\">${label}</span>"
+			out << "<span class=\"fx-chip fx-st-${part.statusCode}${large ? ' fx-chip--large' : ''}\">${statusIcon(part.statusCode)}${label}</span>"
 			return
 		}
 		String change = message(code: 'fx.status.change')
 		out << "<details class=\"fx-status-menu${large ? ' fx-status-menu--large' : ''}\">"
-		out << "<summary class=\"fx-chip fx-st-${part.statusCode}\" title=\"${change.encodeAsHTML()}\">${label}"
+		out << "<summary class=\"fx-chip fx-st-${part.statusCode}\" title=\"${change.encodeAsHTML()}\">${statusIcon(part.statusCode)}${label}"
 		out << "<span class=\"fx-visually-hidden\"> · ${change.encodeAsHTML()}</span>"
 		out << "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary>"
 		out << "<div class=\"fx-status-pop\"><p class=\"fx-status-pop-title\">${change.encodeAsHTML()}</p>"
