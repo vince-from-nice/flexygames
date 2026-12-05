@@ -1,0 +1,36 @@
+# Runs FlexyGames locally without installing Java.
+#
+#   docker compose up            -> http://localhost:8080 with sample data
+#
+# The app runs in the development environment, so GSP views are reloaded on each request,
+# but on an in-memory H2 database instead of PostgreSQL: BootStrap.groovy fills it with sample
+# teams, users (password "gluar") and sessions at each start.
+# The source folder is mounted: edits to GSP views, CSS and JS show up on reload; Groovy classes
+# (controllers, taglibs, domain) need "docker compose restart app".
+# Gradle downloads are kept in the "gradle-cache" volume, so only the first start is slow.
+services:
+  app:
+    image: eclipse-temurin:17-jdk
+    working_dir: /app
+    command: ["./gradlew", "--no-daemon", "bootRun"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./:/app
+      - gradle-cache:/root/.gradle
+      - build-cache:/app/build
+    environment:
+      GRADLE_OPTS: "-Dfile.encoding=UTF-8"
+      # grails.serverURL: SessionsController.update compares the referer with it, and development leaves it empty
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8 -Dgrails.serverURL=http://localhost:8080"
+      # Development environment on H2 instead of the PostgreSQL database of application.yml
+      DATASOURCE_URL: "jdbc:h2:mem:devDb;LOCK_TIMEOUT=10000;DB_CLOSE_ON_EXIT=FALSE"
+      DATASOURCE_DRIVERCLASSNAME: "org.h2.Driver"
+      DATASOURCE_USERNAME: "sa"
+      DATASOURCE_PASSWORD: ""
+      DATASOURCE_DIALECT: "org.hibernate.dialect.H2Dialect"
+      DATASOURCE_LOGSQL: "false"
+
+volumes:
+  gradle-cache:
+  build-cache:

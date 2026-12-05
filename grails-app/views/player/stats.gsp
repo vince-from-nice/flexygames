@@ -27,7 +27,7 @@
 		<g:each in="${statusTiles}" var="tile">
 			<div class="stat-tile">
 				<strong>${userStats.player.countParticipationsByStatus(tile[1].code)}</strong>
-				<span><span class="legend-dot" style="background-color: ${tile[1].color};"></span> <g:message code="${tile[0]}" /></span>
+				<span><span class="fx-dot" data-status="${tile[1].code}"></span> <g:message code="${tile[0]}" /></span>
 			</div>
 		</g:each>
 		<div class="stat-tile">
@@ -48,8 +48,8 @@
 		</div>
 	</div>
 
-	<section class="card">
-	<h2><g:message code="player.stats.title.bySessionGroup" /></h2>
+	<section class="fx-stats-section">
+		<h2><g:message code="player.stats.title.bySessionGroup" /></h2>
 		<g:set var="totalParts" value="${0}" />
 		<g:set var="totalActions" value="${0}" />
 		<g:set var="totalRounds" value="${0}" />
@@ -57,28 +57,14 @@
 		<g:set var="totalDraws" value="${0}" />
 		<g:set var="totalDefeats" value="${0}" />
 		<g:set var="totalVotes" value="${0}" />
-       <div class="table-wrap">
-       <table class="flexyTab">
-       	<tr>
-        	<th colspan="2"><g:message code="group" /></th>
-        	<th class="number"><g:message code="sessions" /></th>
-        	<th class="number"><g:message code="rounds" /></th>
-        	<th class="number"><g:message code="wins" /></th>
-        	<th class="number"><g:message code="draws" /></th>
-        	<th class="number"><g:message code="defeats" /></th>
-        	<th class="number"><g:message code="actions" /></th>
-        	<th class="number"><g:message code="stats.bySession" /></th>
-        	<th class="number"><g:message code="stats.byRound" /></th>
-        	<th class="number"><g:message code="votes" /></th>
-       	</tr>
+		<%-- One card per group (formerly one table row), the whole card opens the group's stats --%>
+		<ul class="fx-group-stats">
 		<g:each in="${userStats.sessionGroups}" var="group">
 			<g:set var="actions" value="${group.actions}" />
 			<g:set var="rounds" value="${group.rounds}" />
 			<g:set var="wins" value="${group.wins}" />
 			<g:set var="draws" value="${group.draws}" />
 			<g:set var="defeats" value="${group.defeats}" />
-			<g:set var="votingScore" value="${group.votingScore}" />
-			<!-- increments total counts -->
 			<g:set var="votingScore" value="${group.votingScore}" />
 			<g:set var="totalActions" value="${totalActions + actions}" />
 			<g:set var="totalRounds" value="${totalRounds + rounds}" />
@@ -89,95 +75,50 @@
 			<g:set var="parts" value="${group.effectiveParticipations}" />
 			<g:if test="${parts > 0}">
 				<g:set var="totalParts" value="${totalParts + parts}" />
-				<g:set var="groupLink" value="${createLink(controller: 'player', action: 'stats', id: userStats.player.id, absolute: true, params: ['groupId': group.id])}" />
-				<tr class="clickable" onclick="document.location='${groupLink}'">
-					<td class="team-cell">
-						<g:set var="team" value="${group.firstDefaultTeam}" />
-						<g:link controller="teams" action="show" id="${team.id}">
-							<flexy:teamLogo team="${team}" />
-						</g:link>
-					</td>
-					<td>
-						${group.name}
-					</td>
-					<td class="number">
-						${parts}
-					</td>
-					<td class="number">
-						${wins+draws+defeats}
-					</td>
-					<td class="number">
-						<nobr>
-						<span class="small muted">
-							<g:if test="${wins + draws + defeats > 0}">
-								${wins}
-								<g:set var="ratio" value="${wins/(wins+draws+defeats)}" />
-									<g:if test="${ratio == 0}">(0%)</g:if>
-									<g:if test="${ratio == 1}">(100%)</g:if>
-									<g:if test="${0 < ratio && ratio < 1}">(${(100*ratio).toString().substring(0,2)}%)</g:if>
-							</g:if>
+				<g:set var="played" value="${wins + draws + defeats}" />
+				<g:set var="team" value="${group.firstDefaultTeam}" />
+				<li class="fx-group-stat fx-linkcard">
+					<div class="fx-group-stat-head">
+						<flexy:teamLogo team="${team}" />
+						<span class="fx-group-stat-text">
+							<g:link action="stats" id="${userStats.player.id}" params="[groupId: group.id]" class="fx-stretch fx-group-stat-name">${group.name}</g:link>
+							<g:link controller="teams" action="show" id="${team.id}" class="fx-hint fx-group-stat-team">${team}</g:link>
 						</span>
-						</nobr>
-					</td>
-					<td class="number">
-						<nobr>
-						<span class="small muted">
-							<g:if test="${wins + draws + defeats > 0}">
-								${draws}
-								<g:set var="ratio" value="${draws/(wins+draws+defeats)}" />
-									<g:if test="${ratio == 0}">(0%)</g:if>
-									<g:if test="${ratio == 1}">(100%)</g:if>
-									<g:if test="${0 < ratio && ratio < 1}">(${(100*ratio).toString().substring(0,2)}%)</g:if>
-							</g:if>
-						</span>
-						</nobr>
-					</td>
-					<td class="number">
-						<nobr>
-						<span class="small muted">
-							<g:if test="${wins + draws + defeats > 0}">
-								${defeats}
-								<g:set var="ratio" value="${defeats/(wins+draws+defeats)}" />
-									<g:if test="${ratio == 0}">(0%)</g:if>
-									<g:if test="${ratio == 1}">(100%)</g:if>
-									<g:if test="${0 < ratio && ratio < 1}">(${(100*ratio).toString().substring(0,2)}%)</g:if>
-							</g:if>
-						</span>
-						</nobr>
-					</td>
-					<td class="number">${actions}</td>
-					<td class="number">
-						<g:if test="${parts > 0}"><g:formatNumber number="${actions/parts}" type="number" maxFractionDigits="2" /></g:if>
-						<g:else>0</g:else>
-					</td>
-					<td class="number">
-						<g:if test="${rounds > 0}"><g:formatNumber number="${actions/rounds}" type="number" maxFractionDigits="2" /></g:if>
-						<g:else>0</g:else>
-					</td>
-					<td class="number">${votingScore}</td>
-				</tr>
+					</div>
+					<dl class="fx-stat-grid">
+						<div><dt><g:message code="sessions" /></dt><dd>${parts}</dd></div>
+						<div><dt><g:message code="rounds" /></dt><dd>${played}</dd></div>
+						<div class="${(wins) ? 'is-win' : ''}"><dt><g:message code="wins" /></dt><dd>${wins}<g:if test="${played > 0}"> <small>${Math.round(100 * wins / played)}%</small></g:if></dd></div>
+						<div class="${(draws) ? 'is-draw' : ''}"><dt><g:message code="draws" /></dt><dd>${draws}<g:if test="${played > 0}"> <small>${Math.round(100 * draws / played)}%</small></g:if></dd></div>
+						<div class="${(defeats) ? 'is-loss' : ''}"><dt><g:message code="defeats" /></dt><dd>${defeats}<g:if test="${played > 0}"> <small>${Math.round(100 * defeats / played)}%</small></g:if></dd></div>
+						<div><dt><g:message code="actions" /></dt><dd>${actions}</dd></div>
+						<div><dt><g:message code="fx.stats.actionsBySession" /></dt><dd><g:formatNumber number="${actions / parts}" type="number" maxFractionDigits="2" /></dd></div>
+						<div><dt><g:message code="fx.stats.actionsByRound" /></dt><dd><g:if test="${rounds > 0}"><g:formatNumber number="${actions / rounds}" type="number" maxFractionDigits="2" /></g:if><g:else>0</g:else></dd></div>
+						<div><dt><g:message code="votes" /></dt><dd>${votingScore}</dd></div>
+					</dl>
+				</li>
 			</g:if>
 		</g:each>
-		<tr class="counter-row">
-			<th colspan="2"><g:message code="Total" /></th>
-			<th class="number">${totalParts}</th>
-			<th class="number">${totalRounds }</th>
-			<th class="number">${totalWins}</th>
-			<th class="number">${totalDraws}</th>
-			<th class="number">${totalDefeats}</th>
-			<th class="number">${userStats.player.actions.size()}</th>
-			<th class="number">
-				<g:if test="${totalParts > 0}"><g:formatNumber number="${totalActions/totalParts}" type="number" maxFractionDigits="2" /></g:if>
-				<g:else>0</g:else>
-			</th>
-			<th class="number">
-				<g:if test="${totalRounds > 0}"><g:formatNumber number="${totalActions/totalRounds}" type="number" maxFractionDigits="2" /></g:if>
-				<g:else>0</g:else>
-			</th>
-			<th class="number">${totalVotes}</th>
-		</tr>
-       </table>
-       </div>
+		</ul>
+		<g:if test="${totalParts == 0}">
+			<p class="fx-empty"><g:message code="fx.stats.none" /></p>
+		</g:if>
+		<g:else>
+			<div class="fx-group-stat is-total">
+				<div class="fx-group-stat-head"><strong class="fx-group-stat-name"><g:message code="total" /></strong></div>
+				<dl class="fx-stat-grid">
+					<div><dt><g:message code="sessions" /></dt><dd>${totalParts}</dd></div>
+					<div><dt><g:message code="rounds" /></dt><dd>${totalRounds}</dd></div>
+					<div class="${(totalWins) ? 'is-win' : ''}"><dt><g:message code="wins" /></dt><dd>${totalWins}</dd></div>
+					<div class="${(totalDraws) ? 'is-draw' : ''}"><dt><g:message code="draws" /></dt><dd>${totalDraws}</dd></div>
+					<div class="${(totalDefeats) ? 'is-loss' : ''}"><dt><g:message code="defeats" /></dt><dd>${totalDefeats}</dd></div>
+					<div><dt><g:message code="actions" /></dt><dd>${userStats.player.actions.size()}</dd></div>
+					<div><dt><g:message code="fx.stats.actionsBySession" /></dt><dd><g:formatNumber number="${totalActions / totalParts}" type="number" maxFractionDigits="2" /></dd></div>
+					<div><dt><g:message code="fx.stats.actionsByRound" /></dt><dd><g:if test="${totalRounds > 0}"><g:formatNumber number="${totalActions / totalRounds}" type="number" maxFractionDigits="2" /></g:if><g:else>0</g:else></dd></div>
+					<div><dt><g:message code="votes" /></dt><dd>${totalVotes}</dd></div>
+				</dl>
+			</div>
+		</g:else>
 	</section>
 </body>
 </html>

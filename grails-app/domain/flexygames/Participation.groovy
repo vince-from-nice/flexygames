@@ -10,17 +10,17 @@ class Participation implements Comparable<Participation> {
 	static final USER_LOG_MAX_SIZE = 256
 
 	public enum Status {
-		REQUESTED ("REQUESTED", "#F3EEEE"),
-		AVAILABLE("AVAILABLE", "#06F6F9"),
-		DECLINED("DECLINED", "#FF8497"),
-		APPROVED("APPROVED", "#2dd048"),
-		APPROVED_EXTRA("APPROVED_EXTRA", "#37ff58"),
-		WAITING_LIST("WAITING_LIST", "#63B6FF"),
-		REMOVED("REMOVED", "#E5A84E"),
-		DONE_GOOD("DONE_GOOD", "#229f37"),
-		DONE_LATE("DONE_LATE", "#c2bf01"),
-		DONE_BAD("DONE_BAD", "#FE6F0F"),
-		UNDONE("UNDONE", "#FF0000"),
+		REQUESTED ("REQUESTED", "#9aa3b2"),
+		AVAILABLE("AVAILABLE", "#1a9ad6"),
+		DECLINED("DECLINED", "#d9475d"),
+		APPROVED("APPROVED", "#34a853"),
+		APPROVED_EXTRA("APPROVED_EXTRA", "#0f9b8e"),
+		WAITING_LIST("WAITING_LIST", "#4b63d4"),
+		REMOVED("REMOVED", "#e0861b"),
+		DONE_GOOD("DONE_GOOD", "#16672f"),
+		DONE_LATE("DONE_LATE", "#b3a500"),
+		DONE_BAD("DONE_BAD", "#c2410c"),
+		UNDONE("UNDONE", "#9b1c1c"),
 		public final String code
 		public final String color
 		Status (String code, String color) {

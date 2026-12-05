@@ -13,58 +13,73 @@
 		<div class="message">${flash.message}</div>
 	</g:if>
 
-	<nav class="letter-filter" aria-label="${message(code: 'player.list.findPlayer')}">
-		<span class="letter-filter-label"><g:message code="player.list.findPlayer" /></span>
-		<g:link action="list" params="[first: '']" class="${params.first ? '' : 'active'}"><g:message code="All" /></g:link>
-		<g:each in="${('A'..'Z')}" var="first">
-			<g:link action="list" params="[first: first]" class="${params.first == first ? 'active' : ''}">${first}</g:link>
-		</g:each>
-	</nav>
+	<div class="fx-list-filters">
+		<%-- First letter of the username --%>
+		<nav class="fx-sort" aria-label="${message(code: 'player.list.findPlayer')}">
+			<span class="fx-sort-label"><g:message code="player.list.findPlayer" /></span>
+			<div class="fx-chips fx-letters">
+				<g:link action="list" params="[first: '']" class="fx-chip-link" aria-current="${params.first ? 'false' : 'true'}"><g:message code="All" /></g:link>
+				<g:each in="${('A'..'Z')}" var="first">
+					<g:link action="list" params="[first: first]" class="fx-chip-link" aria-current="${params.first == first ? 'true' : 'false'}">${first}</g:link>
+				</g:each>
+			</div>
+		</nav>
 
-	<div class="table-wrap">
-	<table class="flexyTab player-table">
-		<thead>
-			<tr>
-				<th></th>
-				<g:sortableColumn property="username" title="${message(code: 'username', default: 'Username')}" />
-				<%-- <g:sortableColumn property="firstName" class="col-optional" title="${message(code: 'firstName', default: 'First Name')}" />
-				<g:sortableColumn property="lastName" class="col-optional" title="${message(code: 'lastName', default: 'Last Name')}" />
-				<g:sortableColumn property="company" class="col-optional" title="${message(code: 'company', default: 'Company')}" />
-				<g:sortableColumn property="city" class="col-optional" title="${message(code: 'city', default: 'City')}" /> --%>
-				<th><g:message code="teams" /></th>
-				<g:sortableColumn property="participationCounter" class="number" title="${message(code: 'sessions', default: 'Sessions')}" />
-				<g:sortableColumn property="votingScoreCounter" class="number" title="${message(code: 'votes', default: 'Votes')}" />
-				<g:sortableColumn property="commentCounter" class="number" title="${message(code: 'posts', default: 'Posts')}" />
-				<g:sortableColumn property="registrationDate" class="col-optional" title="${message(code: 'registration', default: 'Registration Date')}" />
-				<g:sortableColumn property="lastLogin" class="col-optional" title="${message(code: 'lastLogin', default: 'Last login')}" />
-			</tr>
-		</thead>
-		<tbody>
-			<g:each in="${playerInstanceList}" status="i" var="playerInstance">
-				<g:set var="playerLink" value="${createLink(controller: 'player', action: 'show', id: playerInstance.id, absolute: true)}" />
-				<tr class="${(i % 2) == 0 ? 'odd' : 'even'} clickable" onclick="document.location='${playerLink}'">
-					<td class="avatar-cell"><g:render template="/common/avatar" model="[player: playerInstance]" /></td>
-					<td><g:link action="show" id="${playerInstance.id}" class="player-name">${fieldValue(bean: playerInstance, field: "username")}</g:link></td>
-					<%-- <td class="col-optional small">${fieldValue(bean: playerInstance, field: "firstName")}</td>
-					<td class="col-optional small">${fieldValue(bean: playerInstance, field: "lastName")}</td>
-					<td class="col-optional small">${fieldValue(bean: playerInstance, field: "company")}</td>
-					<td class="col-optional small">${fieldValue(bean: playerInstance, field: "city")}</td> --%>
-					<td class="small">
-						<g:each in="${playerInstance.allSubscribedTeams}" var="t" status="j">${j > 0 ? ', ' : ''}<g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
-					</td>
-					<td class="number">${playerInstance.participationCounter}</td>
-					<td class="number">${playerInstance.votingScoreCounter}</td>
-					<td class="number">${playerInstance.commentCounter}</td>
-					<td class="col-optional small muted"><g:formatDate date="${playerInstance.registrationDate}" format="yyyy-MM-dd" /></td>
-					<td class="col-optional small muted"><g:formatDate date="${playerInstance.lastLogin}" format="yyyy-MM-dd" /></td>
-				</tr>
+		<%-- Sorting, formerly the sortable column headers of the table; counters and dates start with the highest --%>
+		<nav class="fx-sort" aria-label="${message(code: 'fx.sort.by')}">
+			<span class="fx-sort-label"><g:message code="fx.sort.by" /></span>
+			<div class="fx-chips">
+				<g:each in="${[['username', 'username', 'Username', 'asc'], ['participationCounter', 'sessions', 'Sessions', 'desc'], ['votingScoreCounter', 'votes', 'Votes', 'desc'],
+						['commentCounter', 'posts', 'Posts', 'desc'], ['registrationDate', 'registration', 'Registration', 'desc'], ['lastLogin', 'lastLogin', 'Last login', 'desc']]}" var="col">
+					<g:set var="isCurrent" value="${params.sort == col[0]}" />
+					<g:set var="nextOrder" value="${isCurrent ? (params.order == 'asc' ? 'desc' : 'asc') : col[3]}" />
+					<g:link action="list" params="${[sort: col[0], order: nextOrder] + (col[0] == 'username' && params.first ? [first: params.first] : [:])}"
+						class="fx-chip-link" aria-current="${isCurrent}">
+						<g:message code="${col[1]}" default="${col[2]}" />
+						<g:if test="${isCurrent}"><span aria-hidden="true">${params.order == 'desc' ? '↓' : '↑'}</span></g:if>
+					</g:link>
+				</g:each>
+			</div>
+		</nav>
+	</div>
+
+	<g:if test="${playerInstanceList}">
+		<ul class="fx-people">
+			<g:each in="${playerInstanceList}" var="playerInstance">
+				<li class="fx-person fx-linkcard ${playerInstance.id == request.currentUser?.id ? 'is-me' : ''}">
+					<img class="fx-member-avatar" src="${resource(dir: 'images/user', file: playerInstance.avatarName)}" alt="" loading="lazy" />
+					<div class="fx-person-main">
+						<span class="fx-person-name">
+							<g:link action="show" id="${playerInstance.id}" class="fx-stretch fx-member-name">${fieldValue(bean: playerInstance, field: "username")}</g:link>
+							<g:if test="${playerInstance.id == request.currentUser?.id}"><span class="fx-me-badge"><g:message code="fx.participants.me" /></span></g:if>
+						</span>
+						<g:if test="${playerInstance.allSubscribedTeams}">
+							<span class="fx-person-teams">
+								<g:each in="${playerInstance.allSubscribedTeams}" var="t" status="j">${j > 0 ? ', ' : ''}<g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
+							</span>
+						</g:if>
+						<span class="fx-hint fx-person-dates">
+							<g:message code="registration" default="Registration" /> <g:formatDate date="${playerInstance.registrationDate}" format="dd/MM/yyyy" />
+							<g:if test="${playerInstance.lastLogin}">· <g:message code="lastLogin" default="Last login" /> <g:formatDate date="${playerInstance.lastLogin}" format="dd/MM/yyyy" /></g:if>
+						</span>
+					</div>
+					<dl class="fx-person-stats">
+						<div><dt><g:message code="sessions" default="Sessions" /></dt><dd>${playerInstance.participationCounter}</dd></div>
+						<div><dt><g:message code="votes" default="Votes" /></dt><dd>${playerInstance.votingScoreCounter}</dd></div>
+						<div><dt><g:message code="posts" default="Posts" /></dt><dd>${playerInstance.commentCounter}</dd></div>
+					</dl>
+				</li>
 			</g:each>
-		</tbody>
-	</table>
-	</div>
+		</ul>
+	</g:if>
+	<g:else>
+		<p class="fx-empty"><g:message code="fx.players.none" /></p>
+	</g:else>
 
-	<div class="pagination">
-		<g:paginate total="${playerInstanceTotal}" params="${['first': params.first]}" />
-	</div>
+	<g:if test="${playerInstanceTotal > (params.int('max') ?: 20)}">
+		<div class="pagination">
+			<g:paginate total="${playerInstanceTotal}" params="${['first': params.first]}" />
+		</div>
+	</g:if>
 </body>
 </html>

@@ -28,7 +28,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!groupInstance.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session group (and add a new session) since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfGroup')
 			return redirect(controller: "sessions", action: "list")
 		}
 		Session sessionInstance = new Session()
@@ -50,7 +50,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!groupInstance.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session group (and add a new session) since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfGroup')
 			return redirect(controller: "sessions", action: "list")
 		}
 		def sessionInstance = new Session(params)
@@ -61,9 +61,9 @@ class ManagerController {
 			def reminder1 = new Reminder(minutesBeforeSession: 60 * 24, session: sessionInstance)
 			def reminder2 = new Reminder(minutesBeforeSession: 60 * 72, session: sessionInstance)
 			if (reminder1.save() && reminder2.save() ) {
-				flash.message = "Ok session $sessionInstance.id has been created !"
+				flash.message = message(code: 'fx.flash.sessionCreated', args: [sessionInstance.id.toString()])
 			} else {
-				flash.message = "Ok session $sessionInstance.id has been created.. but not its default reminders !"
+				flash.message = message(code: 'fx.flash.sessionCreatedNoReminders', args: [sessionInstance.id.toString()])
 			}
 			// Need to add new task ?
 			if (params.taskTypeId && params.taskUserId) {
@@ -87,7 +87,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
 		}
 		render(view: "sessionForm", model: [sessionInstance: sessionInstance])
@@ -101,7 +101,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
 		}
 		if (params.version) {
@@ -148,11 +148,11 @@ class ManagerController {
 		def sessionInstance = reminder.session
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
 		}
 		reminder.delete()
-		flash.message = "Ok reminder has been deleted !"
+		flash.message = message(code: 'fx.flash.reminderDeleted')
 		render(view: "sessionForm", model: [sessionInstance: sessionInstance])
 	}
 
@@ -165,11 +165,11 @@ class ManagerController {
 		def sessionInstance = task.session
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
 		}
 		task.delete()
-		flash.message = "Ok task has been deleted !"
+		flash.message = message(code: 'fx.flash.taskDeleted')
 		render(view: "sessionForm", model: [sessionInstance: sessionInstance])
 	}
 
@@ -181,12 +181,12 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!oldSession.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: oldSession.id])
 		}
 		def duplicationOffset = Integer.parseInt(params.duplicationOffset)
 		if (Session.findByGroupAndDate(oldSession.group, oldSession.date + duplicationOffset)) {
-			flash.error = "Unable to do the duplication because a session already exists in $duplicationOffset days !!"
+			flash.error = message(code: 'fx.flash.duplicateExists', args: [duplicationOffset])
 			return redirect(controller:"sessions", action: "show", id: oldSession.id)
 		}
 		Session newSession = new Session(group: oldSession.group, type: oldSession.type, playground: oldSession.playground,
@@ -204,7 +204,7 @@ class ManagerController {
 			}
 			redirect(controller:"sessions", action: "show", id: newSession.id)
 		} else {
-			flash.error = "Sorry, an error has occured on duplicating $oldSession (details: $newSession.errors)"
+			flash.error = message(code: 'fx.flash.duplicateError', args: [oldSession, newSession.errors])
 			redirect(controller:"sessions", action: "show", id: oldSession.id)
 		}
 	}
@@ -220,7 +220,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
 		}
 		sessionInstance.canceled = true
@@ -255,7 +255,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
 		}
 		// Decrement participation and posts counters for participants
@@ -305,12 +305,12 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!s.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		def newPlayer = (params.internalUserId.length() > 0 ? User.get(params.internalUserId) : User.get(params.externalUserId))
 		if (!newPlayer) {
-			flash.error = "Unable to find user with id = $params.id !"
+			flash.error = message(code: 'fx.flash.userNotFound', args: [params.id])
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		def oldParticipation = Participation.findByPlayerAndSession(newPlayer, s)
@@ -322,8 +322,8 @@ class ManagerController {
 		statusCode: Participation.Status.REQUESTED.code,
 		//activityLog: new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date()) + " : participation is " + Participation.Status.REQUESTED.code
 		lastUpdate: new Date(), lastUpdater: user.username)
-		if (newParticipation.save()) flash.message = "Ok $newPlayer is now a participant for $s"
-		else flash.error = "Sorry, there's a error with $newPlayer participation !<br><br>$newParticipation.errors"
+		if (newParticipation.save()) flash.message = message(code: 'fx.flash.participantAdded', args: [newPlayer, s])
+		else flash.error = message(code: 'fx.flash.participationError', args: [newPlayer, newParticipation.errors])
 		redirect(controller: "sessions", action: "show", id: params.id)
 	}
 
@@ -331,7 +331,7 @@ class ManagerController {
 
 	def requestAllTourists = {
 		//return requestMissingPlayers(false)
-		flash.error = "Sorry, that feature is currently disabled because of mail issues"
+		flash.error = message(code: 'fx.flash.mailDisabled')
 		redirect(controller: "sessions", action: "show", id: params.id)
 	}
 
@@ -343,7 +343,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!s.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		def teams = s.group.defaultTeams
@@ -370,7 +370,7 @@ class ManagerController {
 				}
 			}
 		}
-		flash.message = "Participations has been created for all players of the following teams : $teams.<br /><br />Following users has been requested for the first time : $newPlayers"
+		flash.message = message(code: 'fx.flash.participationsCreated', args: [teams, newPlayers])
 		redirect(controller: "sessions", action: "show", id: params.id)
 	}
 
@@ -378,7 +378,7 @@ class ManagerController {
 		def session = Session.get(params.id)
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		try {
@@ -414,7 +414,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		try {
@@ -429,7 +429,7 @@ class ManagerController {
 			if (atLeastOnePlayerUpdated) {
 				flash.message = "${message(code: 'management.participations.statusUpdateOk', args: [newStatus])}"
 			} else {
-				flash.error = "There's no available players to update !"
+				flash.error = message(code: 'fx.flash.noAvailablePlayers')
 			}
 		} catch (Exception e) {
 			println "Exception on status update: " + e.getMessage()
@@ -448,12 +448,12 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		// Check session is in the past
 		if (session.date > new Date()) {
-			flash.error = "Session has not started yet, you cannot validate player participations !"
+			flash.error = message(code: 'fx.flash.sessionNotStarted')
 			return redirect(controller: "sessions", action: "show", id: params.id)
 		}
 		try {
@@ -468,7 +468,7 @@ class ManagerController {
 			if (atLeastOnePlayerUpdated) {
 				flash.message = "${message(code: 'management.participations.statusUpdateOk', args: [newStatus])}"
 			} else {
-				flash.error = "There's no approved players to update !"
+				flash.error = message(code: 'fx.flash.noApprovedPlayers')
 			}
 		} catch (Exception e) {
 			println "Exception on status update: " + e.getMessage()
@@ -487,11 +487,11 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		if (!params.message) {
-			flash.error = "You cannot send an empty message !"
+			flash.error = message(code: 'fx.flash.emptyMessage')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		def addresses = []
@@ -507,13 +507,13 @@ class ManagerController {
 		} else if (params.recipients == "ONE_PARTICIPANT") {
 			def player = User.get(params.recipientId)
 			if (!player) {
-				flash.message = "Emails has been sent to session players."
+				flash.message = message(code: 'fx.flash.mailSentToPlayers')
 				return redirect(controller:"sessions", action: "show", id: session.id)
 			}
 			addresses << player.email
 		}
 		if (addresses.size() == 0) {
-			flash.error = "There's no participants to mail to !"
+			flash.error = message(code: 'fx.flash.noParticipantsToMail')
 			return redirect(controller:"sessions", action: "show", id: session.id)
 		}
 		def title = message(code:'mail.customizedMessage.title', args:[user.username])
@@ -528,7 +528,7 @@ class ManagerController {
 		])
 		body = body.replace("BODY_STRING", info)
 		mailerService.mail(addresses, title, body)
-		flash.message = "Mail has been sent to <b>" + addresses.size() + "</b> participant(s)."
+		flash.message = message(code: 'fx.flash.mailSentTo', args: [addresses.size()])
 		redirect(controller:"sessions", action: "show", id: session.id)
 	}
 
@@ -540,7 +540,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		def title = message(code:'mail.goGoGoMessage.title')
@@ -553,11 +553,11 @@ class ManagerController {
 		def addresses = []
 		session.approvedParticipants.each { player -> addresses << player.email }
 		if (addresses.size() == 0) {
-			flash.error = "There's no <b>approved</b> participants to mail to ! Did you forget to approve participants before to launch the mail ?"
+			flash.error = message(code: 'fx.flash.noApprovedToMail')
 			return redirect(controller:"sessions", action: "show", id: session.id)
 		}
 		mailerService.mail(addresses, title, body)
-		flash.message = "Mail has been sent to <b>" + addresses.size() + "</b> participant(s)."
+		flash.message = message(code: 'fx.flash.mailSentTo', args: [addresses.size()])
 		redirect(controller:"sessions", action: "show", id: session.id)
 	}
 	
@@ -573,20 +573,32 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
-		Composition composition = new Composition(session: session, 
-				description: "Compo #" + (session.compositions.size() + 1), 
-				lastUpdate: new Date(), 
-				lastUpdater: user)
+		// Format (players per team, which places spots on the pitch) and pitch chosen by the manager
+		Integer playersPerTeam = params.int('playersPerTeam')
+		if (playersPerTeam != null && !(playersPerTeam in 5..11)) playersPerTeam = null
+		Integer field = params.int('field') == 2 ? 2 : 1
+		String description = "Compo #" + (session.compositions.size() + 1)
+		if (playersPerTeam) description += " · " + message(code: 'fx.compo.format', args: [playersPerTeam])
+		if (field == 2) description += " · " + message(code: 'fx.compo.field2')
+		Composition composition = new Composition(session: session,
+				description: description,
+				lastUpdate: new Date(),
+				lastUpdater: user,
+				field: field,
+				playersPerTeam: playersPerTeam)
+		// The spots start empty, unless the manager asked to place the accepted players of that pitch at once
+		if (params.autoPlace) composition.placeEligiblePlayers()
 		session.addToCompositions(composition)
-		if (session.save()) {
-			flash.message = "A new composition has been added to the session"
-		} else {
-			flash.error = "Sorry, unable to add a new composition to the session"
+		if (session.save(flush: true)) {
+			flash.message = message(code: 'fx.flash.compositionAdded')
+			// The manager lands on the new composition, already open for editing
+			return redirect(uri: "/sessions/show/" + session.id + "#edit-compo-" + composition.id)
 		}
-		redirect(uri: "/sessions/show/" + session.id + "#compositionsDetailedZone")
+		flash.error = message(code: 'fx.flash.compositionNotAdded')
+		redirect(uri: "/sessions/show/" + session.id + "#fx-compositions")
 	}
 	
 	def updateComposition = {
@@ -597,7 +609,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!composition.session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: composition.session])
 		}
 		
@@ -618,23 +630,26 @@ class ManagerController {
 		composition.save(flush: true)
 		
 		// Recreate an item for each player 
-		println "data: " + params["data"]
 		def jsonSlurper = new JsonSlurper()
 		def compoData = jsonSlurper.parseText(params["data"])
-		println "compo id: " + compoData['compositionId']
 		def players = compoData['players']
+		// Positions are per mille of the pitch; the players left on the bench are not sent
+		List<User> eligiblePlayers = composition.eligiblePlayers
 		players.each { player ->
-			CompositionItem item = new CompositionItem(player: player, composition: composition)
-			item.x = player['x']
-			item.y = player['y']
+			User placedPlayer = User.get(player['id'] as Long)
+			// Only the players accepted for the composition's pitch may be on it
+			if (!placedPlayer || !(placedPlayer in eligiblePlayers)) return
+			CompositionItem item = new CompositionItem(player: placedPlayer, composition: composition)
+			item.x = Math.max(1, Math.min(999, player['x'] as int))
+			item.y = Math.max(1, Math.min(999, player['y'] as int))
 			composition.addToItems(item)
 		}		
 		if (composition.save()) {
-			flash.message = "Composition has been updated"
+			flash.message = message(code: 'fx.flash.compositionUpdated')
 		} else {
-			flash.error = "Sorry, unable to update composition"
+			flash.error = message(code: 'fx.flash.compositionNotUpdated')
 		}
-		redirect(uri: "/sessions/show/" + composition.session.id + "#compositionsDetailedZone")
+		redirect(uri: "/sessions/show/" + composition.session.id + "#compo-" + composition.id)
 	}
 	
 	def deleteComposition = {
@@ -645,12 +660,14 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!composition.session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: composition.session])
 		}
+		Session session = composition.session
+		session.removeFromCompositions(composition)
 		composition.delete()
-		flash.message = "Composition has been deleted !"
-		redirect(uri: "/sessions/show/" + composition.session.id + "#compositionsDetailedZone")
+		flash.message = message(code: 'fx.flash.compositionDeleted')
+		redirect(uri: "/sessions/show/" + session.id + "#fx-compositions")
 	}
 	
 	/*********************************************************************************************
@@ -665,7 +682,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		//def rounds = SessionRound.findAllBySession(session)
@@ -673,9 +690,9 @@ class ManagerController {
 		session.addToRounds(round)
 		session.approvedParticipants.each { p -> round.addToPlayersForTeamA(p)}
 		if (session.save()) {
-			flash.message = "A new round has been added to the session"
+			flash.message = message(code: 'fx.flash.roundAdded')
 		} else {
-			flash.error = "Sorry, unable to add a new round to the session"
+			flash.error = message(code: 'fx.flash.roundNotAdded')
 		}
 		redirect(uri: "/sessions/show/" + session.id + "#scoresheetArea")
 	}
@@ -688,7 +705,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!round.session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: round.session.id])
 		}
 		def actions = GameAction.findAllBySessionRound(round)
@@ -696,11 +713,11 @@ class ManagerController {
 		def session = round.session
 		session.removeFromRounds(round)
 		if (!session.save()) {
-			flash.error = "Sorry, unable to remove round from session"
+			flash.error = message(code: 'fx.flash.roundNotRemoved')
 			return redirect(controller:"sessions", action: "show", id: session.id)
 		}
 		round.delete()
-		flash.message = "Round has been deleted !"
+		flash.message = message(code: 'fx.flash.roundDeleted')
 		redirect(uri: "/sessions/show/" + session.id + "#scoresheetArea")
 	}
 
@@ -712,7 +729,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!round.session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: round.session.id])
 		}
 		def session = round.session
@@ -747,8 +764,8 @@ class ManagerController {
 			new GameAction(sessionRound: round, mainContributor: null, forFirstTeamIfOrphelin: false).save()
 		}
 		// save round
-		if (round.save()) flash.message = "Round has been successfuly updated"
-		else flash.error = "Sorry, unable to update round !<br/><br/>Detail : $round.errors"
+		if (round.save()) flash.message = message(code: 'fx.flash.roundUpdated')
+		else flash.error = message(code: 'fx.flash.roundNotUpdated', args: [round.errors])
 		redirect(uri: "/sessions/show/" + session.id + "#scoresheetArea")
 	}
 
@@ -760,7 +777,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!oldRound.session.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that session since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: oldRound.session.id])
 		}
 		def session = oldRound.session
@@ -773,9 +790,9 @@ class ManagerController {
 		}
 		session.addToRounds(newRound)
 		if (session.save()) {
-			flash.message = "A new duplicated round has been added to the session"
+			flash.message = message(code: 'fx.flash.roundDuplicated')
 		} else {
-			flash.error = "Sorry, unable to duplicate round for the session"
+			flash.error = message(code: 'fx.flash.roundNotDuplicated')
 		}
 		redirect(uri: "/sessions/show/" + session.id + "#scoresheetArea")
 	}
@@ -785,33 +802,33 @@ class ManagerController {
 	 *********************************************************************************************/
 	
 	def changeTeamLogoSuccess = {
-		flash.message = "Your new logo has been uploaded"
+		flash.message = message(code: 'fx.flash.logoUploaded')
 		redirect(controller:"teams", action: "show", id: params.id)
 	}
 
 	def changeTeamLogoError = {
-		flash.message = "Sorry, your new logo has NOT been uploaded : $flash.message"
+		flash.message = message(code: 'fx.flash.logoNotUploaded', args: [flash.message])
 		redirect(controller:"teams", action: "show", id: params.id)
 	}
 
 	def updateMembership = {
 		Membership ms = Membership.get(params.id)
 		if (!ms) {
-			flash.error = "Membership doesn't exist !"
+			flash.error = message(code: 'fx.flash.membershipNotFound')
 			return redirect(controller: "teams", action: "list")
 		}
 		def user = request.currentUser
 		if (!ms.team.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that team since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
 			return redirect(controller:"teams", action: "show", id: ms.team.id)
 		}
 		ms.feesUpToDate = 'UpToDate' == params.feesUpToDate
 		ms.regularForTraining = 'Regular' == params.regularForTraining
 		ms.regularForCompetition = 'Regular' == params.regularForCompetition
 		if (!ms.save()) {
-			flash.error = "Sorry, unable to update membership !<br><br>$ms.errors"
+			flash.error = message(code: 'fx.flash.membershipNotUpdated', args: [ms.errors])
 		} else {
-			flash.message = "Ok membership has been updated !"
+			flash.message = message(code: 'fx.flash.membershipUpdated')
 		}
 		redirect(controller:"teams", action: "show", id: ms.team.id, params: [mode: 'members'])
 	}
@@ -824,7 +841,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!team.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that team since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
 			return redirect(controller:"teams", action: "show", id: team.id)
 		}
 		team.memberships.each { ms ->
@@ -835,11 +852,11 @@ class ManagerController {
 			if (params.with == 'touristForCompetition') ms.regularForCompetition = false
 			if (params.with == 'touristForTraining') ms.regularForTraining = false
 			if (!ms.save()) {
-				flash.error = "Sorry, unable to update membership for $ms.username !<br><br>$ms.errors"
+				flash.error = message(code: 'fx.flash.membershipNotUpdatedFor', args: [ms.username, ms.errors])
 				return redirect(controller:"teams", action: "show", id: team.id)
 			}
 		}
-		flash.message = "Ok all memberships has been updated !"
+		flash.message = message(code: 'fx.flash.membershipsUpdated')
 		redirect(controller:"teams", action: "show", id: team.id, params: [mode: 'members'])
 	}
 
@@ -848,12 +865,12 @@ class ManagerController {
 		Team team = ms.team
 		User player = ms.user
 		if (!ms) {
-			flash.error = "Membership doesn't exist !"
+			flash.error = message(code: 'fx.flash.membershipNotFound')
 			return redirect(controller: "teams", action: "list")
 		}
 		def user = request.currentUser
 		if (!ms.team.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that team since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
 			return redirect(controller:"teams", action: "show", id: ms.team.id)
 		}
 		def teamId = team.id
@@ -864,9 +881,9 @@ class ManagerController {
 			player.save()
 			mailerService.mail(player.email, message(code:'management.membership.remove.mail.title'),
 			message(code:'management.membership.remove.mail.body', args: [user.username, team.name]))
-			flash.message = "Ok membership has been removed"
+			flash.message = message(code: 'fx.flash.membershipRemoved')
 		} catch (Exception e) {
-			flash.error ="Ooops sorry, unable to remove membership : " + e.getMessage()
+			flash.error =message(code: 'fx.flash.membershipNotRemoved') + e.getMessage()
 		}
 		redirect(controller:"teams", action: "show", id: teamId, params: [mode: 'members'])
 	}
@@ -880,7 +897,7 @@ class ManagerController {
 			return redirect(controller:"teams", action: "list")
 		}
 		if (!team.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that team since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
 			return redirect(controller:"teams", action: "show", id: team.id)
 		}
 		if (!params.valueToDispatch) {
@@ -935,7 +952,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!team.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that team since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
 			return redirect(controller:"teams", action: "show", id: team.id)
 		}
 		render(view: '../manager/blogEntryForm', model: [team: team, blogEntry: params.id ? BlogEntry.get(params.id) : null])
@@ -949,7 +966,7 @@ class ManagerController {
 		}
 		def user = request.currentUser
 		if (!team.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that team since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
 			return redirect(controller:"teams", action: "show", id: team.id)
 		}
 		BlogEntry be
@@ -969,10 +986,10 @@ class ManagerController {
 		// TODO need to clean user input ?
 		be.body = params.body
 		if (!be.save()) {
-			flash.error = "Sorry, unable to save blog entry<br><br>$be.errors"
+			flash.error = message(code: 'fx.flash.blogNotSaved', args: [be.errors])
 			redirect(controller:"teams", action: "show", id: team.id)
 		} else {
-			flash.message = "Ok blog entry has been saved !"
+			flash.message = message(code: 'fx.flash.blogSaved')
 		}
 		// If the save was a creation and the user wants to mail members...
 		if (!params.id && params.mailAllMembers) {
@@ -980,7 +997,7 @@ class ManagerController {
 			def link = createLink(controller: 'teams', action: 'displayBlogEntry', id: be.id, absolute: true)
 			def body = message(code:'mails.newBlogEntry.body', args:[user.username, team, link])
 			mailerService.mail(addresses, be.title, body)
-			flash.message = "Ok blog entry has been saved and " + addresses.size() + " members has been alerted by email"
+			flash.message = message(code: 'fx.flash.blogSavedAndMailed', args: [addresses.size()])
 		}
 		redirect(controller:"teams", action: "show", id: team.id)
 	}
@@ -994,7 +1011,7 @@ class ManagerController {
 		def user = request.currentUser
 		def team = be.getTeam()
 		if (!team.isManagedBy(user.username)) {
-			flash.error = "You cannot manage that team since you're not a manager !"
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
 			return redirect(controller:"teams", action: "show", id: team.id)
 		}
 		be.delete()
@@ -1002,7 +1019,7 @@ class ManagerController {
 		for (BlogComment comment : be.comments) {
 			comment.user.setCommentCounter(comment.user.commentCounter - 1)
 		}
-		flash.message = "Ok blog entry has been deleted !"
+		flash.message = message(code: 'fx.flash.blogDeleted')
 		redirect(controller:"teams", action: "show", id: team.id)
 	}
 }

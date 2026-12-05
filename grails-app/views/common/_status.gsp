@@ -38,12 +38,8 @@
                 </g:if>
             </g:else>
             <g:if test="${possibleStatus.size() > 1}">
-                <script>var promptMsg = '${message(code:'session.show.participants.enterMessage')}'</script>
                 <g:if test="${allStatusesArePossible || sessionIsManagedByCurrentUser}">
-                    <select
-                            onChange="document.getElementById('participationStatusForm${part.id}').userLog.value = prompt(promptMsg, '');
-                            document.getElementById('participationStatusForm${part.id}').submit()"
-                            name="statusCode" aria-label="${message(code: 'status')}">
+                    <select data-fx-status-select name="statusCode" aria-label="${message(code: 'status')}">
                         <g:each in="${possibleStatus}" var="status">
                             <g:if test="${status == flexygames.Participation.Status.REQUESTED.code}">
                                 <option disabled>── <g:message code="availability"/> ──</option>
@@ -61,9 +57,7 @@
                     </select>
                 </g:if>
                 <g:else>
-                    <g:select
-                            onChange="document.getElementById('participationStatusForm${part.id}').userLog.value = prompt(promptMsg, '');
-		                    	document.getElementById('participationStatusForm${part.id}').submit()"
+                    <g:select data-fx-status-select=""
                             name="statusCode" from="${possibleStatus}" value="${part.statusCode}"
                             valueMessagePrefix="participation.status" aria-label="${message(code: 'status')}"/>
                 </g:else>

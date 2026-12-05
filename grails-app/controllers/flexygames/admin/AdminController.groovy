@@ -22,7 +22,7 @@ class AdminController {
 
 	def  refreshPlayerCounters = {
 		userStatsService.refreshCountersForAllUsers()
-		flash.message = "Ok, counters has been refreshed for all players !"
+		flash.message = message(code: 'fx.flash.countersRefreshed')
 		return redirect(controller: 'admin', action: 'index')
 	}
 	
@@ -35,16 +35,16 @@ class AdminController {
 	def duplicateSessionGroup = {
 		def group = SessionGroup.get(params.sessionGroupId)
 		if (!group) {
-			flash.error = "Unable to find session group with id=" + params.sessionGroupId
+			flash.error = message(code: 'fx.flash.groupNotFoundId') + params.sessionGroupId
 			return redirect(controller: 'admin', action: 'index')
 		}
 		def newName = duplicateNameToNextYear(group.name)
 		if (!newName) {
-			flash.error = "Unable to increment the years token in the name"
+			flash.error = message(code: 'fx.flash.yearsTokenError')
 			return redirect(controller: 'admin', action: 'index')
 		}
 		if (SessionGroup.findByName(newName)) {
-			flash.error = "A session group already exists for the next year !"
+			flash.error = message(code: 'fx.flash.groupNextYearExists')
 			return redirect(controller: 'admin', action: 'index')
 		}
 		def newGroup = new SessionGroup(name: newName, competition: group.competition, visible: group.visible, defaultTeams: [], // need to init to prevent null pointer with comparator
@@ -55,9 +55,9 @@ class AdminController {
 		def team = group.defaultTeams.first()
 		team.addToSessionGroups(newGroup)
 		if (!team.save()) {
-			flash.error = "Unable to save duplicated session group: " + newGroup.errors
+			flash.error = message(code: 'fx.flash.groupDuplicateNotSaved') + newGroup.errors
 		} else {
-			flash.message = "Session group <b>" + newGroup.name + "</b> has been saved !"
+			flash.message = message(code: 'fx.flash.groupSaved', args: [newGroup.name])
 		}
 		return redirect(controller: 'admin', action: 'index')
 	}

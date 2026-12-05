@@ -11,12 +11,12 @@
 	<g:if test="${flash.message}">
 		<div class="message">${flash.message}</div>
 	</g:if>
-	<section class="card prose">
+	<section class="fx-card prose">
 		<p><g:message code="myPlanning.text1" /></p>
 		<p><g:message code="myPlanning.text2" /></p>
 		<p><g:message code="myPlanning.text3" /></p>
 		<g:set var="calendarUrl" value="${grailsApplication.config.grails.serverURL}/player/cal/${player.id}?token=${player.calendarToken}" />
-		<p class="copy-box"><a href="${calendarUrl}">${calendarUrl}</a></p>
+		<p class="copy-box fx-copy"><a href="${calendarUrl}">${calendarUrl}</a></p>
 		<p><g:message code="myPlanning.text4" /></p>
 	</section>
 </body>

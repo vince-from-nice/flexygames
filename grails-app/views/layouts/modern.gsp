@@ -12,6 +12,8 @@
     <script src="${resource(dir: 'js', file: 'forms.js')}" defer></script>
     <link rel="stylesheet" href="${resource(dir: 'css', file: 'flexygames-components.css')}" />
     <link rel="stylesheet" href="${resource(dir: 'css', file: 'flexygames-modern.css')}" />
+    <link rel="stylesheet" href="${resource(dir: 'css', file: 'flexygames-v2.css')}?v=${fx.fileVersion(path: '/css/flexygames-v2.css')}" />
+    <script src="${resource(dir: 'js', file: 'flexygames-v2.js')}?v=${fx.fileVersion(path: '/js/flexygames-v2.js')}" defer></script>
 
     <script src="${resource(dir: 'js', file: 'flexygames-20160508.js')}"></script>
 
@@ -19,7 +21,7 @@
     <g:layoutHead/>
 </head>
 
-<body onload="${pageProperty(name: 'body.onload')}">
+<body class="fx-has-bottom-nav ${pageProperty(name: 'body.class')}" onload="${pageProperty(name: 'body.onload')}">
 <header class="site-header">
     <div class="container header-bar">
         <a class="brand" href="${createLink(controller: 'site', action: 'home')}">
@@ -51,6 +53,11 @@
                 <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg>
             </button>
             <shiro:user>
+                <%-- Phones: the player's initials show they are signed in, and open the sheet with their own links --%>
+                <g:set var="fxMe" value="${request.currentUser}" />
+                <g:set var="fxMeName" value="${fxMe?.username ?: org.apache.shiro.SecurityUtils.subject.principal?.toString() ?: ''}" />
+                <g:set var="fxInitials" value="${(fxMe?.firstName?.trim() && fxMe?.lastName?.trim() ? fxMe.firstName.trim().take(1) + fxMe.lastName.trim().take(1) : fxMeName.take(2)).toUpperCase()}" />
+                <button type="button" class="fx-me-avatar ${controllerName == 'myself' ? 'active' : ''}" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxMeSheet" aria-label="${fxMeName.encodeAsHTML()}" title="${fxMeName.encodeAsHTML()}">${fxInitials.encodeAsHTML()}</button>
                 <details class="dropdown">
                     <summary><span class="account-greeting"><g:message code="logbox.welcome" /></span> <strong><shiro:principal /></strong></summary>
                     <ul class="dropdown-menu">
@@ -107,8 +114,8 @@
         </section>
 
         <shiro:hasRole name="Administrator">
-            <section>
-                <h2 class="footer-title"><g:message code="layout.adminMenu" /></h2>
+            <details class="fx-footer-admin">
+                <summary class="footer-title"><g:message code="layout.adminMenu" /></summary>
                 <ul class="inline-list">
                     <g:each var="c" in="${grailsApplication.controllerClasses.sort { it.logicalPropertyName }}">
                         <g:if test="${!(['assets', 'auth', 'dbdoc', 'site', 'sessions', 'stats', 'player', 'teams', 'playgrounds', 'manager', 'myself',
@@ -117,7 +124,7 @@
                         </g:if>
                     </g:each>
                 </ul>
-            </section>
+            </details>
         </shiro:hasRole>
 
         <section class="powered">
@@ -139,6 +146,91 @@
         </p>
     </shiro:hasRole>
 </footer>
+
+<%-- Phones: bottom navigation, with the other links in the "Plus" sheet --%>
+<nav class="fx-bottom-nav" aria-label="${message(code: 'layout.mainMenu')}">
+    <g:link controller="site" action="home" class="${controllerName == 'site' && actionName in ['home', null] ? 'active' : ''}" aria-current="${controllerName == 'site' && actionName in ['home', null] ? 'page' : 'false'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <g:message code="mainMenu.home" />
+    </g:link>
+    <g:link controller="sessions" action="list" class="${controllerName == 'sessions' ? 'active' : ''}" aria-current="${controllerName == 'sessions' ? 'page' : 'false'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <g:message code="mainMenu.sessions" />
+    </g:link>
+    <%-- Teams, players and the other pages are in the "Plus" sheet, which lights up while one of them is shown --%>
+    <g:set var="inMoreSheet" value="${controllerName in ['teams', 'player', 'playgrounds'] || (controllerName == 'site' && actionName in ['stats', 'about', 'contact'])}" />
+    <button type="button" id="fxMoreButton" class="${inMoreSheet ? 'active' : ''}" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxMoreSheet">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        <g:message code="fx.nav.more" />
+    </button>
+</nav>
+
+<%-- Phones: the signed-in player's own links, opened by their initials in the header --%>
+<shiro:user>
+<dialog id="fxMeSheet" class="fx-sheet fx-sheet--top" aria-label="${(fxMeName ?: '').encodeAsHTML()}">
+    <h2><shiro:principal /></h2>
+    <ul>
+        <li><g:link controller="myself" action="mySessions"><g:message code="logbox.mySessions" /></g:link></li>
+        <li><g:link controller="myself" action="myStats"><g:message code="logbox.myStats" /></g:link></li>
+        <li><g:link controller="myself" action="myAccount"><g:message code="logbox.myAccount" /></g:link></li>
+        <shiro:hasRole name="Administrator">
+            <li><g:link controller="admin" action="index"><g:message code="logbox.adminLink" /></g:link></li>
+        </shiro:hasRole>
+        <li><g:link controller="auth" action="signOut"><g:message code="logbox.logout" /></g:link></li>
+    </ul>
+    <form method="dialog"><button class="fx-sheet-close"><g:message code="fx.nav.close" /></button></form>
+    <span class="fx-sheet-handle" aria-hidden="true"></span>
+</dialog>
+</shiro:user>
+
+<dialog id="fxMoreSheet" class="fx-sheet" aria-label="${message(code: 'fx.nav.more')}">
+    <span class="fx-sheet-handle" aria-hidden="true"></span>
+    <shiro:notUser>
+        <ul>
+            <li><g:link controller="player" action="register"><g:message code="logbox.newAccount" /></g:link></li>
+            <li><g:link controller="auth" action="login"><g:message code="logbox.login" /></g:link></li>
+        </ul>
+    </shiro:notUser>
+    <h2><g:message code="fx.nav.site" /></h2>
+    <ul>
+        <li><g:link controller="teams" action="list"><g:message code="mainMenu.teams" /></g:link></li>
+        <li><g:link controller="player" action="list"><g:message code="mainMenu.players" /></g:link></li>
+        <li><g:link controller="playgrounds" action="list"><g:message code="mainMenu.playgrounds" /></g:link></li>
+        <li><g:link controller="site" action="stats"><g:message code="mainMenu.stats" /></g:link></li>
+        <li><g:link controller="site" action="about"><g:message code="mainMenu.about" /></g:link></li>
+        <li><g:link controller="site" action="contact"><g:message code="mainMenu.contact" /></g:link></li>
+    </ul>
+    <form method="dialog"><button class="fx-sheet-close"><g:message code="fx.nav.close" /></button></form>
+</dialog>
+
+<%-- Message asked before a Forfait (the reason, shown in the participants log), instead of the browser's prompt --%>
+<dialog id="fxMessageDialog" class="fx-dialog" aria-labelledby="fxMessageTitle"
+        data-title-declined="${message(code: 'fx.message.title.DECLINED')}" data-title-other="${message(code: 'fx.message.title.other')}"
+        data-confirm-declined="${message(code: 'fx.message.confirm.DECLINED')}" data-confirm-other="${message(code: 'fx.message.confirm.other')}"
+        data-title-manager="${message(code: 'fx.message.title.other')}" data-confirm-manager="${message(code: 'fx.message.confirm.manager')}"
+        data-label-manager="${message(code: 'fx.message.label.manager')}" data-placeholder-manager="${message(code: 'fx.message.placeholder.manager')}">
+    <form method="dialog">
+        <h2 id="fxMessageTitle"></h2>
+        <p class="fx-dialog-text" id="fxMessageWhat" hidden></p>
+        <label for="fxMessageText"><g:message code="fx.message.label" /></label>
+        <textarea id="fxMessageText" rows="3" maxlength="200" placeholder="${message(code: 'fx.message.placeholder')}"></textarea>
+        <div class="fx-dialog-actions">
+            <button type="submit" value="cancel" class="fx-btn fx-btn--ghost" formnovalidate><g:message code="fx.message.cancel" /></button>
+            <button type="submit" value="confirm" class="fx-btn fx-btn--primary" id="fxMessageConfirm"></button>
+        </div>
+    </form>
+</dialog>
+
+<%-- Confirmation of a form marked data-fx-confirm, instead of the browser's confirm --%>
+<dialog id="fxConfirmDialog" class="fx-dialog" aria-labelledby="fxConfirmText">
+    <form method="dialog">
+        <p id="fxConfirmText" class="fx-dialog-text"></p>
+        <div class="fx-dialog-actions">
+            <button type="submit" value="cancel" class="fx-btn fx-btn--ghost"><g:message code="fx.message.cancel" /></button>
+            <button type="submit" value="confirm" class="fx-btn fx-btn--confirm"><g:message code="fx.confirm.ok" /></button>
+        </div>
+    </form>
+</dialog>
 
 </body>
 </html>

@@ -22,53 +22,61 @@ class SessionsController {
 
 	def home = { redirect(action:"list") }
 
+	/**
+	 * Sessions to come or past ones, of the user's teams, of all teams or of one team, and optionally of one session
+	 * group. The choices are kept in the HTTP session, so that coming back to the list keeps them.
+	 */
 	def list() {
-		// prepare default params values
 		params.max = Math.min(params.max ? params.int('max') : 20, 100)
-		if(!params.offset) params.offset = 0
-		if(!params.sort) params.sort = "date"
-		if(!params.order) params.order = "desc"
+		int offset = params.int('offset') ?: 0
+		User user = request.currentUser
 
-		// Update session with params
-		def currentSessionGroup
-		if (params.filteredTeam) {
-			session.filteredTeam = Integer.parseInt(params.filteredTeam)
-			// If the user changes filtered team we need to reset the session group to "any"
-			session.filteredSessionGroup = 0
-		} else if (params.filteredSessionGroup) {
-			session.filteredSessionGroup = Integer.parseInt(params.filteredSessionGroup)
-			// If the user changes filtered session group we need to reset the team too
-			if (session.filteredSessionGroup > 0) {
-				currentSessionGroup = SessionGroup.get(session.filteredSessionGroup)
-				session.filteredTeam = currentSessionGroup.getDefaultTeams().first().getId()
-			}
+		// Links of the statistics and player pages still name a group or a team the former way
+		if (params.filteredSessionGroup) {
+			params.team = 'all'
+			params.group = params.filteredSessionGroup
+		} else if (params.filteredTeam) {
+			params.team = params.filteredTeam
+		}
+		if (params.period in ['up', 'past']) session.fxPeriod = params.period
+		if (params.team) {
+			session.fxTeam = params.team
+			session.fxGroup = null
+		}
+		if (params.containsKey('group')) session.fxGroup = params.long('group') ?: null
+
+		String period = session.fxPeriod ?: 'up'
+		String team = session.fxTeam ?: (user ? 'mine' : 'all')
+		List<Team> myTeams = user ? user.allSubscribedTeams.findAll { it }.sort { it.name.toLowerCase() } : []
+		Team selectedTeam = null
+		if (team == 'mine' && !user) team = 'all'
+		if (!(team in ['mine', 'all'])) {
+			selectedTeam = team.isLong() ? Team.get(team as Long) : null
+			if (!selectedTeam) team = 'all'
 		}
 
-		// Prepare data for the view
-		def sessionList
-		def sessionListSize = 0
-		def sessionGroups
-		//SessionGroupForSelectTag currentSessionGroupForSelectTag = new SessionGroupForSelectTag()
-		if (session.filteredSessionGroup > 0) {
-			if (currentSessionGroup == null) currentSessionGroup = SessionGroup.get(session.filteredSessionGroup)
-			//currentSessionGroupForSelectTag = new SessionGroupForSelectTag(currentSessionGroup.id, currentSessionGroup.toString())
-			sessionGroups = currentSessionGroup.defaultTeams.first().sessionGroups
-			sessionList = Session.findAllByGroup(currentSessionGroup, [max: params.max, offset: params.offset])
-			sessionListSize = Session.countByGroup(currentSessionGroup)
-		} else if (session.filteredTeam > 0) {
-			sessionGroups = Team.get(session.filteredTeam).sessionGroups
-			if (sessionGroups.size() > 0) {
-				sessionList = Session.findAllByGroupInList(sessionGroups, [max: params.max, offset: params.offset])
-				sessionListSize = Session.countByGroupInList(sessionGroups)
+		Collection<SessionGroup> groups
+		if (team == 'mine') groups = myTeams.collectMany { it.sessionGroups ?: [] }.unique()
+		else if (selectedTeam) groups = selectedTeam.sessionGroups ?: []
+		else groups = SessionGroup.list()
+		groups = groups.sort { it.name?.toLowerCase() }
+		SessionGroup group = session.fxGroup ? groups.find { it.id == session.fxGroup } : null
+
+		Collection<SessionGroup> scope = group ? [group] : groups
+		boolean filterByGroups = group || team != 'all'
+		Date now = new Date()
+		def sessionList = []
+		long total = 0
+		if (!filterByGroups || scope) {
+			sessionList = Session.createCriteria().list(max: params.max, offset: offset) {
+				if (filterByGroups) 'in'('group', scope)
+				if (period == 'past') lt('date', now) else ge('date', now)
+				order('date', period == 'past' ? 'desc' : 'asc')
 			}
-		} else {
-			sessionGroups = SessionGroup.list()
-			sessionList = Session.list([max: params.max, offset: params.offset])
-			sessionListSize = Session.count()
+			total = sessionList.totalCount
 		}
-		[sessionInstanceList: sessionList, sessionListSize: sessionListSize,
-		 sessionGroups: sessionGroups, currentSessionGroup: currentSessionGroup,
-		]
+		[sessionInstanceList: sessionList, sessionListSize: total, period: period, team: team, myTeams: myTeams,
+		 selectedTeam: selectedTeam, groups: groups, currentSessionGroup: group]
 	}
 
 	def show() {
@@ -220,7 +228,7 @@ class SessionsController {
 
 		// If user comes from another FG pages (such as the homepage or mySessions) we redirect to it
 		String referer =  request.getHeader('referer')
-		if (referer.contains(grailsApplication.config.grails.serverURL)) {
+		if (referer?.contains(grailsApplication.config.grails.serverURL)) {
 			// Maybe adding a salt parameter solve the issue with Chrome under Android
 			return redirect(url:referer + (referer.contains('?') ? '&' : '?') + "salt=" + UUID.randomUUID().toString())
 		}
@@ -254,7 +262,7 @@ class SessionsController {
 		}
 		Participation participation = Participation.findBySessionAndPlayer(session, user)
 		if (!participation) {
-			flash.error = "Sorry, unable to find your participation in the session !!"
+			flash.error = message(code: 'fx.flash.participationNotFound')
 			return redirect(action: "list")
 		}
 		try {
@@ -293,7 +301,7 @@ class SessionsController {
 		def comment
 		try {
 			comment = forumService.postSessionComment(request.currentUser, session, params.comment)
-			flash.message = "Ok comment has been posted !!"
+			flash.message = message(code: 'fx.flash.commentPosted')
 		} catch (Exception e) {
 			e.printStackTrace()
 			flash.error = "${message(code: 'session.show.comments.update.error', args: [e.message])}"
@@ -312,9 +320,9 @@ class SessionsController {
 			def wantToWatch = params.watch != null
 			forumService.watchSessionComments(request.currentUser, session, wantToWatch)
 			if (wantToWatch) {
-				flash.message = "Ok you're watching that session now..."
+				flash.message = message(code: 'fx.flash.watching')
 			} else {
-				flash.message = "Ok you're not watching that session anymore..."
+				flash.message = message(code: 'fx.flash.notWatching')
 			}
 		} catch (Exception e) {
 			flash.error = e.message
@@ -332,9 +340,9 @@ class SessionsController {
 		CarpoolProposal proposal = new CarpoolProposal(session: session, driver: request.currentUser, freePlaceNbr: params.freePlaceNbr,
 				carDescription: params.carDescription, rdvDescription: params.rdvDescription)
 		if (!proposal.save()) {
-			flash.error = "Unable to save your carpool proposal: " + proposal.errors
+			flash.error = message(code: 'fx.flash.carpoolProposalNotSaved') + proposal.errors
 		} else {
-			flash.message = "Ok your carpool proposal has been saved"
+			flash.message = message(code: 'fx.flash.carpoolProposalSaved')
 		}
 		redirect(action: "show", id: session.id)
 	}
@@ -348,9 +356,9 @@ class SessionsController {
 		}
 		CarpoolRequest request = new CarpoolRequest(session: session, enquirer: request.currentUser, pickupLocation: params.pickupLocation, pickupTimeRange: params.pickupTimeRange)
 		if (!request.save()) {
-			flash.error = "Unable to save your carpool request: " + request.errors
+			flash.error = message(code: 'fx.flash.carpoolRequestNotSaved') + request.errors
 		} else {
-			flash.message = "Ok your carpool request has been saved"
+			flash.message = message(code: 'fx.flash.carpoolRequestSaved')
 		}
 		redirect(action: "show", id: session.id)
 	}
@@ -359,13 +367,13 @@ class SessionsController {
 	def removeCarpoolProposal() {
 		def proposal = CarpoolProposal.get(params.id)
 		if (proposal.driver != request.currentUser && !proposal.session.isManagedBy(request.currentUser.username)) {
-			flash.error = "You cannot remove this carpool proposal because you are not the driver (neither a manager of the team)"
+			flash.error = message(code: 'fx.flash.carpoolProposalRemoveDenied')
 			return redirect(action: "show", id: proposal.session.id)
 		}
 		proposal.approvedRequests.toArray().each{proposal.removeFromApprovedRequests(it)}
         proposal.save()
 		proposal.delete()
-		flash.message = "Ok carpool proposal has been removed !"
+		flash.message = message(code: 'fx.flash.carpoolProposalRemoved')
 		redirect(action: "show", id: proposal.session.id)
 	}
 
@@ -373,13 +381,13 @@ class SessionsController {
     def cancelAllCarpoolAcceptances() {
         def proposal = CarpoolProposal.get(params.id)
         if (proposal.driver != request.currentUser && !proposal.session.isManagedBy(request.currentUser.username)) {
-            flash.error = "You cannot reset this carpool proposal because you are not the driver (neither a manager of the team)"
+            flash.error = message(code: 'fx.flash.carpoolProposalResetDenied')
             return redirect(action: "show", id: proposal.session.id)
         }
 		proposal.approvedRequests.each{it.pickupTime = ''}
 		proposal.approvedRequests.toArray().each{proposal.removeFromApprovedRequests(it)}
         proposal.save()
-        flash.message = "Ok carpool proposal has been reset !"
+        flash.message = message(code: 'fx.flash.carpoolProposalReset')
         redirect(action: "show", id: proposal.session.id)
     }
 
@@ -387,11 +395,11 @@ class SessionsController {
 	def removeCarpoolRequest() {
 		def cpr = CarpoolRequest.get(params.id)
 		if (cpr.enquirer != request.currentUser && !request.session.isManagedBy(request.currentUser.username)) {
-			flash.error = "You cannot remove this carpool request because you are not the enquirer (neither a manager of the team)"
+			flash.error = message(code: 'fx.flash.carpoolRequestRemoveDenied')
 			return redirect(action: "show", id: cpr.session.id)
 		}
 		cpr.delete()
-		flash.message = "Ok carpool request has been removed !"
+		flash.message = message(code: 'fx.flash.carpoolRequestRemoved')
 		redirect(action: "show", id: cpr.session.id)
 	}
 
@@ -399,7 +407,7 @@ class SessionsController {
 	def updateCarpoolProposal() {
 		CarpoolProposal proposal = CarpoolProposal.get(params.id)
 		if (proposal.driver != request.currentUser && !proposal.session.isManagedBy(request.currentUser.username)) {
-			flash.error = "You cannot update this carpool proposal because you are not the driver (neither a manager of the team)"
+			flash.error = message(code: 'fx.flash.carpoolProposalUpdateDenied')
 			return redirect(action: "show", id: proposal.session.id)
 		}
 		proposal.approvedRequests.clear()
@@ -413,9 +421,9 @@ class SessionsController {
 			}
 		}
 		if (proposal.save()) {
-			flash.message = "Ok carpool proposal has been updated!"
+			flash.message = message(code: 'fx.flash.carpoolProposalUpdated')
 		} else {
-			flash.error = "Unable to update carpool proposal: " + proposal.errors
+			flash.error = message(code: 'fx.flash.carpoolProposalNotUpdated') + proposal.errors
 		}
 		redirect(action: "show", id: proposal.session.id)
 	}
@@ -433,7 +441,7 @@ class SessionsController {
 		}
 		TaskType taskType = TaskType.findByCode(params.newTaskCode)
 		if (!taskType) {
-			flash.error = "Unable to find task type " + params.newTaskCode
+			flash.error = message(code: 'fx.flash.taskTypeNotFound') + params.newTaskCode
 			return redirect(action: "show", id: session.id)
 		}
 		Task task = Task.findByTypeAndSessionAndUser(taskType, session, request.currentUser)
@@ -443,9 +451,9 @@ class SessionsController {
 		}
 		task = new Task(type: taskType, session: session, user: request.currentUser)
 		if (task.save()) {
-			flash.message = "Ok your task has been saved !"
+			flash.message = message(code: 'fx.flash.taskSaved')
 		} else {
-			flash.error = "Unable to save task: " + task.errors
+			flash.error = message(code: 'fx.flash.taskNotSaved') + task.errors
 		}
 		redirect(action: "show", id: task.session.id)
 	}
@@ -462,7 +470,7 @@ class SessionsController {
 			return redirect(action: "list")
 		}
 		task.delete()
-		flash.message = "Ok task has been removed !"
+		flash.message = message(code: 'fx.flash.taskRemoved')
 		redirect(action: "show", id: task.session.id)
 	}
 }
