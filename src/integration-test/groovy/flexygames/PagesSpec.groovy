@@ -362,6 +362,149 @@ class PagesSpec extends Specification {
         }
     }
 
+    void "the author edits a session comment and it is shown as edited"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Map ids = createSessionComment('user1', 'First version')
+
+        when:
+        def response = post(client, '/sessions/editComment', [['id', ids.comment as String], ['comment', 'Line one\r\nLine & two']])
+
+        then:
+        response.statusCode() == 302
+        location(response) ==~ /.*\/sessions\/show\/${ids.session}#comment${ids.comment}/
+        SessionComment.withNewTransaction {
+            SessionComment comment = SessionComment.get(ids.comment)
+            assert comment.text.contains('Line one')
+            assert comment.text.contains('Line &amp; two')
+            assert !comment.text.contains('First version')
+            comment.lastEdit != null
+        }
+
+        and:
+        def page = Jsoup.parse(get(client, "/sessions/show/${ids.session}").body())
+        page.selectFirst("#comment${ids.comment} .comment-edited") != null
+        page.selectFirst("#comment${ids.comment} textarea[name=comment]").wholeText() == 'Line one\nLine & two'
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a player cannot edit the comment of another player"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        Map ids = createSessionComment('user1', 'Not yours')
+
+        when:
+        def response = post(client, '/sessions/editComment', [['id', ids.comment as String], ['comment', 'Changed']])
+
+        then:
+        response.statusCode() == 302
+        SessionComment.withNewTransaction {
+            SessionComment comment = SessionComment.get(ids.comment)
+            assert comment.text == 'Not yours'
+            comment.lastEdit == null
+        }
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "only the author sees the edit and delete forms of a comment"() {
+        given:
+        Map ids = createSessionComment('user1', 'Mine')
+        def author = newClient()
+        signIn(author, 'user1')
+        def other = newClient()
+        signIn(other, 'user2')
+
+        expect:
+        Jsoup.parse(get(author, "/sessions/show/${ids.session}").body())
+                .select("#comment${ids.comment} form[action*=deleteComment], #comment${ids.comment} form[action*=editComment]").size() == 2
+        Jsoup.parse(get(other, "/sessions/show/${ids.session}").body())
+                .select("#comment${ids.comment} form").isEmpty()
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "the author deletes a session comment and loses its count"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Map ids = createSessionComment('user1', 'To delete')
+        Integer commentsBefore = User.withNewTransaction {
+            User user = User.findByUsername('user1')
+            Integer before = user.commentCounter
+            user.commentCounter = 5
+            before
+        }
+
+        when:
+        def response = post(client, '/sessions/deleteComment', [['id', ids.comment as String]])
+
+        then:
+        response.statusCode() == 302
+        location(response) ==~ /.*\/sessions\/show\/${ids.session}#comments/
+        SessionComment.withNewTransaction { SessionComment.get(ids.comment) } == null
+        User.withNewTransaction { User.findByUsername('user1').commentCounter } == 4
+
+        cleanup:
+        deleteSessionComments(ids.session)
+        User.withNewTransaction { User.findByUsername('user1').commentCounter = commentsBefore }
+    }
+
+    void "a player cannot delete the comment of another player"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        Map ids = createSessionComment('user1', 'Still here')
+
+        when:
+        def response = post(client, '/sessions/deleteComment', [['id', ids.comment as String]])
+
+        then:
+        response.statusCode() == 302
+        SessionComment.withNewTransaction { SessionComment.get(ids.comment) } != null
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a comment cannot be deleted with a GET request"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Map ids = createSessionComment('user1', 'Safe from links')
+
+        when:
+        def response = get(client, "/sessions/deleteComment/${ids.comment}")
+
+        then:
+        response.statusCode() == 405
+        SessionComment.withNewTransaction { SessionComment.get(ids.comment) } != null
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    private static Map createSessionComment(String username, String text) {
+        SessionComment.withNewTransaction {
+            Session session = Session.list(max: 1, sort: 'id').first()
+            SessionComment comment = new SessionComment(user: User.findByUsername(username), session: session,
+                    date: new Date(), text: text).save(flush: true, failOnError: true)
+            [session: session.id, comment: comment.id]
+        }
+    }
+
+    private static void deleteSessionComments(Long sessionId) {
+        SessionComment.withNewTransaction {
+            SessionComment.findAllBySession(Session.get(sessionId))*.delete(flush: true)
+        }
+    }
+
     static final String TEAM = 'ASAS UrbanFoot Team'
 
     static final List<String> ADMIN_CONTROLLERS = ['blogComment', 'blogEntry', 'carpoolProposal', 'carpoolRequest',

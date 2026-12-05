@@ -3,6 +3,7 @@ package flexygames
 class SessionComment implements Comparable<SessionComment> {
     
     Date date
+    Date lastEdit
     String text
     String enhancedText
     
@@ -14,7 +15,12 @@ class SessionComment implements Comparable<SessionComment> {
         user()
         session()
         date()
+        lastEdit(nullable: true)
         text(blank:false, maxSize:10000)
+    }
+
+    boolean isEditableBy(User someone) {
+        someone != null && someone.id == user.id
     }
 
     @Override
