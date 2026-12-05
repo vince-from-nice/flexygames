@@ -2681,21 +2681,24 @@ table.carpool-layout > tbody > tr > td {
 .comment-actions {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-start;
+	align-items: center;
 	gap: 8px 16px;
 	margin-top: 8px;
 	font-size: 0.9rem;
 }
 
-.comment-edit {
-	flex: 1 1 100%;
-	order: 1;
+.comment-edit-toggle {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--link);
+	font: inherit;
+	cursor: pointer;
 }
 
-.comment-edit summary {
-	display: inline;
-	cursor: pointer;
-	color: var(--link);
+.comment-edit-toggle:hover {
+	color: var(--link-hover);
+	text-decoration: underline;
 }
 
 .comment-edit .comment-form {
