@@ -95,9 +95,7 @@ class PlayerController {
 	@Transactional
 	def save () {
 		User user = new User(params)
-		println "params.botChalenge: " + params.botChalenge
 		if (params.botChalenge != "21") {
-			println "gluar2"
 			flash.error = "Sorry Mr Bot, your response to the chalenge is incorrect :)"
 			return render(view: "register", model: [user: user])
 		}
