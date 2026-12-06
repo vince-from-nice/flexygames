@@ -2329,7 +2329,7 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 .fx-weather-compass svg { stroke-width: 2.6; }
 :root[data-theme="dark"] .fx-weather-wind-icon, :root[data-theme="dark"] .fx-weather-compass { color: var(--sky-300); }
 
-/* ---------- Session page: compositions and comments in the side column on desktop, match sheet and votes at the bottom ---------- */
+/* ---------- Session page: compositions and comments in the side column on desktop, match sheet then votes at the bottom, one above the other ---------- */
 .fx-session-layout { row-gap: 0; }
 .fx-session-layout > * { min-width: 0; }
 .fx-session-bottom { display: grid; gap: 0 20px; align-items: start; }
@@ -2341,7 +2341,6 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 	.fx-session-layout > * { grid-column: 1; }
 	.fx-session-layout > .fx-session-side { grid-column: 2; grid-row: 1 / -1; }
 	.fx-session-side .fx-compo-list { grid-template-columns: minmax(0, 1fr); }
-	.fx-session-bottom { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 }
 
 /* ---------- Large screens (4K and wide monitors): a wider page, and a slightly bigger text on the widest ones ---------- */
