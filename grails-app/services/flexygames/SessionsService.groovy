@@ -3,6 +3,7 @@ package flexygames
 import grails.gorm.transactions.Transactional
 import groovy.time.TimeCategory
 import org.apache.shiro.SecurityUtils
+import org.apache.shiro.crypto.hash.Sha512Hash
 import org.jsoup.Jsoup
 import org.jsoup.safety.Safelist
 import org.springframework.context.MessageSource;
@@ -34,6 +35,65 @@ class SessionsService {
 		lastUpdate: new Date(), lastUpdater: user.username)
 		if (!newParticipation.save()) {
 			throw new Exception("Error on saving : " + newParticipation.errors)
+		}
+	}
+
+	static final int GUEST_NAME_MAX_SIZE = 30
+
+	/**
+	 * A player of the session (or one of its managers) brings a friend who has no account: a guest user is created,
+	 * without login nor email, and joins the session as available, like any player who signs up.
+	 */
+	Participation addGuest(User inviter, Session session, String rawName) throws Exception {
+		if (session.date < new Date() || session.canceled) {
+			throw new Exception(text('fx.error.tooLateToJoin'))
+		}
+		if (!Participation.findByPlayerAndSession(inviter, session) && !session.isManagedBy(inviter.username)) {
+			throw new Exception(text('fx.guest.error.notParticipant'))
+		}
+		// The name is shown in many places, some without HTML encoding: letters, digits, spaces, dots and hyphens only
+		String name = (rawName ?: '').replaceAll(/\s+/, ' ').trim()
+		if (!name || name.length() > GUEST_NAME_MAX_SIZE || !(name ==~ /[\p{L}\p{N} .\-]+/)) {
+			throw new Exception(text('fx.guest.error.name', GUEST_NAME_MAX_SIZE))
+		}
+		String key = UUID.randomUUID().toString().replace('-', '').substring(0, 12)
+		User guest = new User(username: 'guest-' + key, firstName: name,
+				email: 'guest-' + key + User.GUEST_EMAIL_DOMAIN,
+				passwordHash: new Sha512Hash(UUID.randomUUID().toString()).toHex(), // nobody knows it: no login
+				registrationDate: new Date(), guest: true, invitedBy: inviter)
+		guest.addToRoles(Role.findByName('Player'))
+		if (!guest.save()) {
+			throw new Exception("Error on saving : " + guest.errors)
+		}
+		def participation = new Participation(player: guest, session: session,
+				statusCode: Participation.Status.AVAILABLE.code,
+				lastUpdate: new Date(), lastUpdater: inviter.username)
+		session.addToParticipations(participation)
+		if (!participation.save()) {
+			throw new Exception("Error on saving : " + participation.errors)
+		}
+		return participation
+	}
+
+	/** The player who brought the guest, or a manager, takes him out of a session to come. */
+	void removeGuest(User remover, Participation participation) throws Exception {
+		User guest = participation.player
+		Session session = participation.session
+		if (!guest.guest) {
+			throw new Exception(text('fx.guest.error.notGuest'))
+		}
+		if (guest.invitedBy?.id != remover.id && !session.isManagedBy(remover.username)) {
+			throw new Exception(text('fx.guest.error.notAllowed'))
+		}
+		if (session.date < new Date()) {
+			throw new Exception(text('fx.guest.error.past'))
+		}
+		session.removeFromParticipations(participation)
+		guest.removeFromParticipations(participation)
+		participation.delete(flush: true)
+		// Nothing else points to the guest (another session, a composition): he goes too
+		if (!Participation.countByPlayer(guest) && !CompositionItem.countByPlayer(guest)) {
+			guest.delete(flush: true)
 		}
 	}
 

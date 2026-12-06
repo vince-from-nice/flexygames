@@ -43,6 +43,11 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	Date gateCrashLastDate
 	Date waitingListLastDate
 
+	// A friend brought to a session by a player: no login, no email (an address under guest.invalid that is never mailed)
+	Boolean guest = false
+	User invitedBy
+	static final String GUEST_EMAIL_DOMAIN = '@guest.invalid'
+
 	int scoreInCurrentSession // transient
 	Membership membershipInCurrentSession // transient
 	SortedSet<Team> teamsInCurrentSession = new TreeSet<Team>() // transient
@@ -96,7 +101,10 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		roles(nullable:false, minSize:1)
         firstName(nullable: true, blank: true)
         lastName(nullable: true, blank: true)
-        email(nullable: false, blank: false, email: true, unique: true)
+        // A guest's address is a placeholder under guest.invalid (never mailed), which the usual email check refuses
+        email(nullable: false, blank: false, unique: true, validator: { val, obj ->
+			(obj.guest ? val.endsWith(GUEST_EMAIL_DOMAIN) : org.apache.commons.validator.routines.EmailValidator.getInstance().isValid(val)) ?: 'email.invalid'
+		})
         phoneNumber(nullable: true, blank: true)
         company(nullable: true, blank: true)
 		city(nullable: true, blank: true)
@@ -125,6 +133,8 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		gateCrashLastDate(nullable: true)
 		waitingListLastDate(nullable: true)
 		votingScoreCounter(nullable: true)
+		guest(nullable: true)
+		invitedBy(nullable: true)
     }
 
 	///////////////////////////////////////////////////////////////////////////
@@ -460,8 +470,17 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     }
 
     public String toString() {
-        return getUsername()
+        return guest ? firstName : getUsername()
     }
+
+	/** Registered players only, guests left out: for the players list, the statistics, the newest players. */
+	static List<User> listRegistered(Map params = [:]) {
+		User.where { guest == null || guest == false }.list(params)
+	}
+
+	static int countRegistered() {
+		User.where { guest == null || guest == false }.count()
+	}
 
 	void valueBound(HttpSessionBindingEvent event) {
 		Holders.grailsApplication.mainContext.authService.logonUser(this)
