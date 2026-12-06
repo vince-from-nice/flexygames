@@ -2864,7 +2864,7 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 .fx-players:not(.is-expanded) .fx-player-topstatus .fx-chip { min-height: 22px; padding: 1px 8px; font-size: 0.7rem; }
 .fx-player-sub:has(.fx-player-msg) { column-gap: 6px; }
 
-/* Status menu open: the rest of the page is dimmed (a wide shadow around the bubble), the chip no longer folds it, Annuler closes it */
+/* Status menu open: the rest of the page is dimmed (a wide shadow around the bubble), the chip no longer folds it */
 .fx-status-menu[open] > .fx-status-pop { box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 0 0 100vmax rgba(15, 23, 42, 0.35); }
 .fx-status-menu[open] > summary { cursor: default; }
 .fx-status-menu[open] > summary:hover { filter: none; }
@@ -2949,3 +2949,21 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 	.fx-footer-bottom { flex-direction: column; align-items: flex-start; }
 }
  
+/* ---------- Guests: a friend brought by a player, without an account ---------- */
+.fx-guest-badge { flex: none; padding: 1px 8px; border: 1px solid var(--gray-300); border-radius: 999px; color: var(--gray-700); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; }
+.fx-guest-by { color: var(--gray-700); }
+.fx-guest-remove { margin: 0; }
+.fx-guest-add { margin-top: 12px; border: 1px dashed var(--gray-300); border-radius: 12px; }
+.fx-guest-add[open] { border-style: solid; }
+.fx-guest-add-btn { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 14px; color: var(--gray-700); font-size: 0.9rem; font-weight: 500; list-style: none; cursor: pointer; border-radius: 12px; }
+.fx-guest-add-btn::-webkit-details-marker { display: none; }
+.fx-guest-add-btn > span { flex: 1; }
+.fx-guest-add-btn > svg:first-child { color: var(--gray-500); }
+.fx-guest-add-btn:hover { background: var(--gray-100); }
+.fx-guest-add-btn:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; }
+.fx-guest-add[open] .fx-guest-add-btn .fx-chevron { transform: rotate(180deg); }
+.fx-guest-form { display: grid; gap: 10px; padding: 4px 14px 14px; }
+.fx-guest-form .fx-hint { margin: 0; }
+.fx-guest-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.fx-guest-row .fx-field { flex: 1 1 200px; }
+.fx-guest-row .btn { min-height: 44px; }

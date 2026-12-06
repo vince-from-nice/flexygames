@@ -10,7 +10,7 @@
 	<h2><g:message code="statistics.global.title" /></h2>
 	<div class="stat-tiles">
 		<g:each in="${[
-				['statistics.global.playerNbr', flexygames.User.count()],
+				['statistics.global.playerNbr', flexygames.User.countRegistered()],
 				['statistics.global.teamNbr', flexygames.Team.count()],
 				['statistics.global.sessionNbr', flexygames.Session.count()],
 				['statistics.global.invitationNbr', flexygames.Participation.count()],
@@ -42,7 +42,7 @@
 			<h2><g:message code="statistics.users.title" /></h2>
 			<g:form name="usersForm" controller="player" action="stats" method="get" class="stacked-form">
 				<label for="userId"><g:message code="statistics.users.select" /></label>
-				<g:select id="userId" name="id" from="${flexygames.User.list(sort: 'username')}" optionKey="id" onChange="document.getElementById('usersForm').submit();" noSelection="['':'']"/>
+				<g:select id="userId" name="id" from="${flexygames.User.listRegistered(sort: 'username')}" optionKey="id" onChange="document.getElementById('usersForm').submit();" noSelection="['':'']"/>
 			</g:form>
 		</section>
 
