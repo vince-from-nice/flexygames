@@ -41,12 +41,11 @@
 			</div>
 			<%-- The carpool tables need the width of the main column --%>
 			<div id="fx-carpool" class="fx-anchor"><g:render template="carpool" /></div>
-		</div>
-
-		<%-- Match sheet and votes at the bottom of the page --%>
-		<div class="fx-session-bottom">
-			<div id="fx-scoresheet" class="fx-anchor"><g:render template="scoresheet" /></div>
-			<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
+			<%-- Match sheet then votes, in the main column under the carpool --%>
+			<div class="fx-session-bottom">
+				<div id="fx-scoresheet" class="fx-anchor"><g:render template="scoresheet" /></div>
+				<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
+			</div>
 		</div>
 
 		<g:render template="/common/backLinks" />
