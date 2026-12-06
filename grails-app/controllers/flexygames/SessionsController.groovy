@@ -218,9 +218,9 @@ class SessionsController {
 			return redirect(action: "show", id:participation.session.id)
 		}
 
-		// If user comes from another FG pages (such as the homepage or mySessions) we redirect to it
+		// If user comes from another page (such as the homepage or mySessions) we redirect to it
 		String referer =  request.getHeader('referer')
-		if (referer.contains(grailsApplication.config.grails.serverURL)) {
+		if (!referer?.contains("sessions/show")) {
 			// Maybe adding a salt parameter solve the issue with Chrome under Android
 			return redirect(url:referer + (referer.contains('?') ? '&' : '?') + "salt=" + UUID.randomUUID().toString())
 		}
