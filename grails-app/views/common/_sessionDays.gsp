@@ -11,7 +11,7 @@
                 <div class="fx-session-head">
                     <g:if test="${team}"><span class="fx-session-logo"><flexy:teamLogo team="${team}" /></span></g:if>
                     <div class="fx-session-main">
-                        <g:link controller="sessions" action="show" id="${s.id}" class="fx-stretch fx-session-group">${s.group?.encodeAsHTML()}</g:link>
+                        <g:link controller="sessions" action="show" id="${s.id}" class="fx-stretch fx-session-group" title="${s.group?.encodeAsHTML()}">${s.group?.encodeAsHTML()}</g:link>
                         <g:if test="${s.group.competition && (s.name || s.rounds)}"><div class="fx-session-meta">
                             <g:if test="${s.group.competition && s.name}"><span class="fx-session-name">${s.name.encodeAsHTML()}</span></g:if>
                             <g:if test="${s.group.competition && s.rounds}">
@@ -28,22 +28,21 @@
                     <strong class="fx-session-hour"><fx:icon name="clock" size="20" /><g:formatDate date="${s.date}" format="HH:mm" /></strong>
                 </div>
                 <fx:gauge session="${s}" compact="${true}" />
-                <g:set var="hasStatus" value="${request.currentUser != null}" />
-                <g:if test="${hasStatus || s.comments}">
-                    <div class="fx-session-foot">
-                        <shiro:user><fx:statusMenu participation="${part}" editable="${showActions && !isPast && !s.canceled}" /></shiro:user>
-                        <g:if test="${s.comments}">
-                            <%-- Messages posted on the session: a bubble with their number and the last author, straight to the last one --%>
-                            <g:set var="lastComment" value="${s.comments.first()}" />
-                            <g:link uri="/sessions/show/${s.id}#comment${lastComment.id}" class="fx-comment-pill"
-                                title="${message(code: 'fx.comments.count', args: [s.comments.size()])}">
-                                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
-                                <b>${s.comments.size()}</b>
-                                <span>${lastComment.user.encodeAsHTML()} · <fx:shortAgo date="${lastComment.date}" /></span>
-                            </g:link>
-                        </g:if>
-                    </div>
-                </g:if>
+                <%-- My status, and the last message posted on the session (straight to it). Phones: one row; wide lists: the message gets its own column --%>
+                <div class="fx-session-foot">
+                    <shiro:user><fx:statusMenu participation="${part}" editable="${showActions && !isPast && !s.canceled}" /></shiro:user>
+                    <g:if test="${s.comments}">
+                        <g:set var="lastComment" value="${s.comments.first()}" />
+                        <%-- Phones: a bubble "toto · il y a 1 h"; wide lists: "toto a commenté il y a 1 h" in its own column --%>
+                        <g:link uri="/sessions/show/${s.id}#comment${lastComment.id}" class="fx-comment-pill" title="${message(code: 'fx.comments.count', args: [s.comments.size()])}">
+                            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+                            <span class="fx-comment-line"><span class="fx-comment-who">${lastComment.user.encodeAsHTML()}</span><span class="fx-comment-sep"> · </span><span class="fx-comment-verb"> <g:message code="fx.comments.commented" /> </span><fx:shortAgo date="${lastComment.date}" /></span>
+                        </g:link>
+                    </g:if>
+                    <g:else>
+                        <span class="fx-comment-pill is-empty"><g:message code="fx.comments.none" /></span><%-- shown on wide lists only --%>
+                    </g:else>
+                </div>
                 <g:if test="${showActions && part && !isPast && !s.canceled}">
                     <fx:statusActions participation="${part}" />
                 </g:if>

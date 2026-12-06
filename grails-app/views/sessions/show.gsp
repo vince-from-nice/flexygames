@@ -7,6 +7,8 @@
 </head>
 <body>
 	<div class="fx-session-page">
+		<g:render template="title" />
+
 		<g:if test="${flash.message}">
 			<div class="message">${flash.message}</div>
 		</g:if>

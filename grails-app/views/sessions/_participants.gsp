@@ -130,7 +130,6 @@
 		</g:if>
 	</div>
 
-	<p class="fx-note"><g:message code="fx.participants.recentNote" /></p>
 
 	<g:if test="${sessionIsManagedByCurrentUser}">
 		<div class="fx-manage">
