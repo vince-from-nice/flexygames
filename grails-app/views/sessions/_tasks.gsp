@@ -2,7 +2,7 @@
 <g:set var="taskCodes" value="${tasksByTypeCode.keySet()}" />
 <g:set var="isComing" value="${sessionInstance.date.time > System.currentTimeMillis()}" />
 <g:set var="isSoon" value="${sessionInstance.date.time < System.currentTimeMillis() + 1000L * 60 * 60 * 24}" />
-<section class="fx-card fx-tasks" aria-labelledby="fxTasksTitle">
+<section class="fx-card fx-tasks" aria-labelledby="fxTasksTitle" data-fx-fold>
 	<div class="fx-section-head">
 		<h2 id="fxTasksTitle"><g:message code="session.show.tasks" /></h2>
 	</div>

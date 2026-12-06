@@ -2,7 +2,7 @@
      and an unanswered invitation shows the Disponible / Forfait buttons --%>
 <g:set var="myPart" value="${sessionInstance.getParticipationOf(request.currentUser?.username)}" />
 <g:set var="isPast" value="${sessionInstance.date < new Date()}" />
-<section class="fx-card fx-mystatus" aria-labelledby="fxMyStatusTitle">
+<section class="fx-card fx-mystatus" aria-labelledby="fxMyStatusTitle" data-fx-fold=".fx-mystatus-title">
 	<div class="fx-mystatus-side">
 		<div class="fx-mystatus-title">
 			<span id="fxMyStatusTitle"><g:message code="fx.session.myStatus" /></span>

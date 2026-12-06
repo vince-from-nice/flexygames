@@ -30,20 +30,23 @@
 			<a href="#fx-votes"><g:message code="session.show.votes" /></a>
 		</nav>
 
-		<div class="fx-layout">
-			<div>
-				<g:render template="myStatus" />
-				<div id="fx-tasks" class="fx-anchor"><g:render template="tasks" /></div>
-				<g:render template="participants" />
+		<%-- Phones: one column in reading order. Desktop: the compositions and the comments go in the side column --%>
+		<div class="fx-layout fx-session-layout">
+			<div><g:render template="myStatus" /></div>
+			<div id="fx-tasks" class="fx-anchor"><g:render template="tasks" /></div>
+			<div><g:render template="participants" /></div>
+			<div class="fx-session-side">
 				<div id="fx-compositions" class="fx-anchor"><g:render template="compositions" /></div>
 				<div id="fx-comments" class="fx-anchor"><g:render template="comments" /></div>
-				<%-- The carpool tables need the width of the main column --%>
-				<div id="fx-carpool" class="fx-anchor"><g:render template="carpool" /></div>
 			</div>
-			<div>
-				<div id="fx-scoresheet" class="fx-anchor"><g:render template="scoresheet" /></div>
-				<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
-			</div>
+			<%-- The carpool tables need the width of the main column --%>
+			<div id="fx-carpool" class="fx-anchor"><g:render template="carpool" /></div>
+		</div>
+
+		<%-- Match sheet and votes at the bottom of the page --%>
+		<div class="fx-session-bottom">
+			<div id="fx-scoresheet" class="fx-anchor"><g:render template="scoresheet" /></div>
+			<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
 		</div>
 
 		<g:render template="/common/backLinks" />

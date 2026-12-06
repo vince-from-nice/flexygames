@@ -302,7 +302,86 @@
 		dialog.showModal();
 	}
 
+	// Weather of a session: Open-Meteo forecast at the playground for the start hour (sky, temperature, day range, wind)
+	var WEATHER_ICONS = {
+		sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+		moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+		cloudSun: '<path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41"/><path d="M15.95 12.65a4 4 0 0 0-5.93-4.13"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>',
+		cloudMoon: '<path d="M13 16a3 3 0 1 1 0 6H7a5 5 0 1 1 4.9-6Z"/><path d="M10.1 9A6 6 0 0 1 16 4a4 4 0 0 0 6 6 6 6 0 0 1-3 5.2"/>',
+		cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+		fog: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M16 17H7M17 21H9"/>',
+		drizzle: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M8 19v1M8 14v1M16 19v1M16 14v1M12 21v1M12 16v1"/>',
+		rain: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M16 14v6M8 14v6M12 16v6"/>',
+		snow: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01"/>',
+		storm: '<path d="M6 16.33A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.97"/><path d="m13 12-3 5h4l-3 5"/>',
+		wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+		up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+		down: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+		arrow: '<path d="M12 19V5M5 12l7-7 7 7"/>'
+	};
+
+	function weatherSvg(name, size, cls) {
+		return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + WEATHER_ICONS[name] + '</svg>';
+	}
+
+	// WMO weather code: its label and its icon (by day and by night)
+	function weatherKind(code, isDay) {
+		if (code === 0) return { label: 'clear', icon: isDay ? 'sun' : 'moon', tone: isDay ? 'sun' : 'night' };
+		if (code <= 2) return { label: 'partly', icon: isDay ? 'cloudSun' : 'cloudMoon', tone: isDay ? 'sun' : 'night' };
+		if (code === 3) return { label: 'cloudy', icon: 'cloud', tone: 'cloud' };
+		if (code === 45 || code === 48) return { label: 'fog', icon: 'fog', tone: 'cloud' };
+		if (code >= 51 && code <= 57) return { label: 'drizzle', icon: 'drizzle', tone: 'rain' };
+		if (code >= 61 && code <= 67) return { label: 'rain', icon: 'rain', tone: 'rain' };
+		if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: 'snow', icon: 'snow', tone: 'snow' };
+		if (code >= 80 && code <= 82) return { label: 'showers', icon: 'rain', tone: 'rain' };
+		if (code >= 95) return { label: 'storm', icon: 'storm', tone: 'rain' };
+		return { label: 'cloudy', icon: 'cloud', tone: 'cloud' };
+	}
+
+	function initWeather(box) {
+		var labels = JSON.parse(box.getAttribute('data-labels'));
+		var day = box.getAttribute('data-day');
+		var hour = day + 'T' + box.getAttribute('data-hour') + ':00';
+		var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(box.getAttribute('data-lat')) +
+			'&longitude=' + encodeURIComponent(box.getAttribute('data-lng')) +
+			'&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day' +
+			'&daily=temperature_2m_max,temperature_2m_min&wind_speed_unit=kmh&timezone=auto' +
+			'&start_date=' + day + '&end_date=' + day;
+		var wait = box.querySelector('.fx-weather-wait');
+		var fail = function () { if (wait) wait.textContent = labels.unavailable; };
+		fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (data) {
+			var i = data.hourly.time.indexOf(hour);
+			if (i < 0) return fail();
+			var h = data.hourly;
+			var kind = weatherKind(h.weather_code[i], h.is_day[i] === 1);
+			var dirs = labels.dirs.split(',');
+			var from = h.wind_direction_10m[i];
+			var dir = dirs[Math.round(from / 45) % 8];
+			var round = function (v) { return Math.round(v); };
+			var html =
+				'<div class="fx-weather-now">' +
+					'<span class="fx-weather-sky fx-weather-sky--' + kind.tone + '">' + weatherSvg(kind.icon, 48) + '</span>' +
+					'<div><strong class="fx-weather-temp">' + round(h.temperature_2m[i]) + '°C</strong>' +
+					'<span class="fx-weather-desc">' + labels[kind.label] + '</span></div>' +
+				'</div>' +
+				'<p class="fx-weather-range">' +
+					'<span class="is-max" title="' + labels.max + '">' + weatherSvg('up', 14) + round(data.daily.temperature_2m_max[0]) + '°</span>' +
+					'<span class="is-min" title="' + labels.min + '">' + weatherSvg('down', 14) + round(data.daily.temperature_2m_min[0]) + '°</span>' +
+				'</p>' +
+				'<div class="fx-weather-wind">' +
+					'<span class="fx-weather-wind-icon">' + weatherSvg('wind', 20) + '</span>' +
+					'<span><strong>' + round(h.wind_speed_10m[i]) + ' km/h ' + dir + '</strong>' +
+					'<small>' + labels.gusts.replace('{0}', round(h.wind_gusts_10m[i])) + '</small></span>' +
+					// The arrow points where the wind blows to
+					'<span class="fx-weather-compass" title="' + dir + '"><span style="transform: rotate(' + ((from + 180) % 360) + 'deg)">' + weatherSvg('arrow', 22) + '</span></span>' +
+				'</div>';
+			if (wait) wait.remove();
+			box.insertAdjacentHTML('beforeend', html);
+		}).catch(fail);
+	}
+
 	document.addEventListener('DOMContentLoaded', function () {
+		document.querySelectorAll('.fx-weather[data-lat]').forEach(initWeather);
 		// Confirmation fields (password, email): the browser shows the message under the field when they differ
 		document.querySelectorAll('[data-fx-same-as]').forEach(function (copy) {
 			var original = document.getElementById(copy.getAttribute('data-fx-same-as'));
@@ -433,6 +512,67 @@
 			}
 			if (history.replaceState) history.replaceState(null, '', '#compo-' + editMatch[1]);
 		}
+
+		// Session zones whose title shows or hides the details (former toggleDisplay headers): a chevron that follows
+		// the state, and the title works from the keyboard like a button
+		document.querySelectorAll('.sessionZoneHeader[onclick*="DetailedZone"]').forEach(function (header) {
+			var match = /toggleDisplay\('([^']*DetailedZone)'\)/.exec(header.getAttribute('onclick'));
+			var detailed = match && document.getElementById(match[1]);
+			if (!detailed) return;
+			header.insertAdjacentHTML('beforeend', '<svg class="fx-chevron fx-zone-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+			header.classList.add('fx-zone-toggle');
+			header.setAttribute('role', 'button');
+			header.setAttribute('tabindex', '0');
+			header.setAttribute('aria-controls', detailed.id);
+			var sync = function () { header.setAttribute('aria-expanded', detailed.style.display === 'none' ? 'false' : 'true'); };
+			sync();
+			header.addEventListener('click', function () { setTimeout(sync, 0); });
+			header.addEventListener('keydown', function (event) {
+				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); header.click(); }
+			});
+		});
+
+		// Cards marked data-fx-fold (my status, tasks, participants, compositions): a chevron button at the top right folds
+		// the card down to its title; a click on the title itself does the same, except on the links and buttons it holds.
+		// data-fx-fold may name the title element (default: the card's .fx-section-head).
+		document.querySelectorAll('[data-fx-fold]').forEach(function (card) {
+			var head = card.querySelector(card.getAttribute('data-fx-fold') || '.fx-section-head');
+			if (!head) return;
+			var title = (head.querySelector('h2, [id]') || head).textContent.trim();
+			head.classList.add('fx-fold-head');
+			head.insertAdjacentHTML('beforeend', '<button type="button" class="fx-fold-btn" aria-expanded="true"><svg class="fx-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>');
+			var button = head.lastElementChild;
+			button.setAttribute('aria-label', title);
+			var toggle = function () {
+				var folded = card.classList.toggle('is-folded');
+				button.setAttribute('aria-expanded', folded ? 'false' : 'true');
+			};
+			button.addEventListener('click', function (event) { event.stopPropagation(); toggle(); });
+			head.addEventListener('click', function (event) {
+				if (event.target.closest('a, button, input, select, textarea, label, summary, details, form')) return;
+				toggle();
+			});
+		});
+
+		// A fold marked data-fx-remember keeps, in this browser, whether it was left open or closed
+		document.querySelectorAll('details[data-fx-remember]').forEach(function (fold) {
+			var key = 'fx-fold-' + fold.getAttribute('data-fx-remember');
+			try {
+				var saved = localStorage.getItem(key);
+				if (saved !== null) fold.open = saved === 'open';
+				fold.addEventListener('toggle', function () { localStorage.setItem(key, fold.open ? 'open' : 'closed'); });
+			} catch (e) { /* storage refused: the fold just starts open */ }
+		});
+
+		// "Tous": the players who have not answered yet are folded behind a button
+		document.querySelectorAll('[data-fx-requested-toggle]').forEach(function (button) {
+			button.addEventListener('click', function () {
+				var list = button.closest('.fx-players');
+				var shown = list.classList.toggle('is-showing-requested');
+				button.setAttribute('aria-expanded', shown ? 'true' : 'false');
+				button.querySelector('[data-label]').textContent = button.getAttribute(shown ? 'data-hide' : 'data-show');
+			});
+		});
 
 		// Participants tabs: show only the players with the chosen status
 		document.querySelectorAll('[data-fx-participants]').forEach(function (zone) {

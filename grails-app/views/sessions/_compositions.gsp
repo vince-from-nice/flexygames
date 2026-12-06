@@ -9,7 +9,7 @@
 <g:set var="acceptedOnPitch" value="${sessionInstance.participations.count { it.statusCode in flexygames.Composition.eligibleStatusesFor(secondPitchExpected ? 2 : 1) }}" />
 <g:set var="defaultPlayersPerTeam" value="${Math.max(5, Math.min(11, (int) ((acceptedOnPitch >= 10 ? acceptedOnPitch : (sessionInstance.group.defaultMaxPlayerNbr ?: 10)) / 2)))}" />
 <g:set var="isVolley" value="${sessionInstance.type?.name == 'Volleyball'}" />
-<section class="fx-card fx-compos">
+<section class="fx-card fx-compos" data-fx-fold>
 	<div class="fx-section-head">
 		<h2><g:message code="session.show.compositions" /></h2>
 		<g:if test="${sessionIsManagedByCurrentUser}">

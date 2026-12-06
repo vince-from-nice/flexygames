@@ -11,7 +11,7 @@
 <g:set var="playedLastTime" value="${previousSession ? previousSession.participations.findAll { it.statusCode in ['APPROVED', 'APPROVED_EXTRA', 'DONE_GOOD', 'DONE_LATE', 'DONE_BAD'] }.collect { it.player.id } : []}" />
 <g:set var="amnestyTime" value="${System.currentTimeMillis() - Integer.valueOf(grailsApplication.config.flexygames.amnestyDaysNbr) * 24L * 60 * 60 * 1000}" />
 
-<section id="fx-participants" class="fx-card" data-fx-participants>
+<section id="fx-participants" class="fx-card" data-fx-participants data-fx-fold>
 	<div class="fx-section-head">
 		<h2><g:message code="fx.participants.title" /></h2>
 		<p class="fx-hint"><g:message code="fx.participants.hint" /></p>
@@ -46,6 +46,15 @@
 			].findAll { it.nbr > 0 }}" />
 			<g:set var="hasRecent" value="${incidents.any { it.lastDate && it.lastDate.time > amnestyTime }}" />
 			<g:set var="notPlayedLastTime" value="${previousSession && p.statusCode == 'AVAILABLE' && !(player.id in playedLastTime)}" />
+			<%-- "Tous" folds the players who have not answered an invitation yet behind a button --%>
+			<g:if test="${p.statusCode == 'REQUESTED' && p.is(byStatus['REQUESTED'][0])}">
+				<g:set var="requestedNbr" value="${byStatus['REQUESTED'].size()}" />
+				<button type="button" class="fx-requested-toggle" aria-expanded="false" data-fx-requested-toggle
+					data-show="${message(code: 'fx.participants.requested.show', args: [requestedNbr])}" data-hide="${message(code: 'fx.participants.requested.hide', args: [requestedNbr])}">
+					<span class="fx-dot" data-status="REQUESTED"></span><span data-label><g:message code="fx.participants.requested.show" args="[requestedNbr]" /></span>
+					<svg class="fx-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+				</button>
+			</g:if>
 			<details class="fx-player ${p.player == request.currentUser ? 'is-me' : ''}" data-status="${p.statusCode}">
 				<summary>
 					<span class="fx-player-avatar"><img src="${resource(dir: 'images/user', file: player.avatarName)}" alt="" loading="lazy" /></span>
@@ -58,15 +67,13 @@
 									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
 								</span>
 							</g:if>
+							<%-- "Did not play last time", next to the name --%>
+							<g:if test="${notPlayedLastTime}"><span class="fx-player-flag" title="${message(code: 'fx.participants.notPlayedLastTime.title', args: [g.formatDate(date: previousSession.date, format: 'EEEE dd MMMM')])}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <g:message code="fx.participants.notPlayedLastTime" /></span></g:if>
 						</span>
 						<span class="fx-player-sub">
 							<span class="fx-player-status fx-st-${p.statusCode}"><g:message code="participation.status.${p.statusCode}" /> · </span>
 							<span class="${feesOk ? 'is-ok' : 'is-ko'}"><g:message code="${feesOk ? 'team.show.membership.feesUpToDate' : 'team.show.membership.feesNotUpToDate'}" /></span>
-							<%-- "Did not play last time": next to the fees status on wide screens, on its own line under the name on phones --%>
-							<g:if test="${notPlayedLastTime}"><span class="fx-player-flag fx-player-flag--inline" title="${message(code: 'fx.participants.notPlayedLastTime.title', args: [g.formatDate(date: previousSession.date, format: 'EEEE dd MMMM')])}">
-									<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-									<g:message code="fx.participants.notPlayedLastTime" />
-								</span></g:if>
+							<span class="fx-player-count"><span class="fx-player-sep"> · </span><g:message code="fx.participants.count" args="[player.participationCounter ?: 0]" /></span>
 							<g:if test="${p.userLog}">
 								<%-- A comment left by a manager says who wrote it --%>
 								<g:set var="byOther" value="${p.lastUpdater && p.lastUpdater != player.username ? message(code: 'fx.participants.commentBy', args: [p.lastUpdater]) + ' ' : ''}" />
@@ -74,10 +81,6 @@
 							</g:if>
 						</span>
 					</span>
-					<g:if test="${notPlayedLastTime}"><span class="fx-player-flagrow"><span class="fx-player-flag" title="${message(code: 'fx.participants.notPlayedLastTime.title', args: [g.formatDate(date: previousSession.date, format: 'EEEE dd MMMM')])}">
-									<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-									<g:message code="fx.participants.notPlayedLastTime" />
-								</span></span></g:if>
 					<g:if test="${sessionIsManagedByCurrentUser}">
 						<input type="checkbox" name="selectParticipation${p.id}" form="managementForm" aria-label="${player.encodeAsHTML()}" />
 					</g:if>
@@ -132,8 +135,9 @@
 
 
 	<g:if test="${sessionIsManagedByCurrentUser}">
-		<div class="fx-manage">
+		<%-- The managers' tools fold away; the browser remembers whether they were open --%>
+		<details class="fx-manage" open data-fx-remember="manage">
 			<g:render template="participantsManagement" />
-		</div>
+		</details>
 	</g:if>
 </section>
