@@ -53,7 +53,6 @@ class SessionController {
     }
 
     def update(Session session) {
-        print "gluar"
         if (session == null) {
             notFound()
             return

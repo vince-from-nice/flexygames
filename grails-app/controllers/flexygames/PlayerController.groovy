@@ -95,9 +95,7 @@ class PlayerController {
 	@Transactional
 	def save () {
 		User user = new User(params)
-		println "params.botChalenge: " + params.botChalenge
 		if (params.botChalenge != "21") {
-			println "gluar2"
 			flash.error = message(code: 'fx.flash.botAnswerWrong')
 			return render(view: "register", model: [user: user])
 		}
