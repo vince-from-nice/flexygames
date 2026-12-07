@@ -2695,6 +2695,7 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 .fx-players:not(.is-expanded) .fx-player-sub .fx-fees.fx-fees.fx-fees { padding: 0 7px; font-size: 0.7rem; line-height: 1.5; }
 .fx-players:not(.is-expanded) .fx-player-sub .fx-fees svg { width: 11px; height: 11px; }
 .fx-players:not(.is-expanded) .fx-player-sub > .fx-player-count { display: block; flex: 0 0 100%; order: 9; }
+.fx-players:not(.is-expanded) .fx-player-count .fx-player-sep { display: none; }
 .fx-players:not(.is-expanded) .fx-player-count svg { width: 13px; height: 13px; }
 .fx-players:not(.is-expanded) .fx-player-sub > .fx-player-msg { display: block; flex: 0 0 100%; order: 10; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .fx-players:not(.is-expanded) .fx-player[open] .fx-player-sub > .fx-player-msg { white-space: normal; }
