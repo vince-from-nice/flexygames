@@ -405,6 +405,25 @@
 				if (rect.left - shift < margin) shift = rect.left - margin;
 				pop.style.left = (-shift) + 'px';
 			});
+			// Open, the chip does not fold it again: a status, Escape or a click outside closes it
+			menu.querySelector('summary').addEventListener('click', function (event) {
+				if (menu.open) event.preventDefault();
+			});
+		});
+		// While a status menu is open, the page around it does not react: a click there only closes the menu
+		document.addEventListener('click', function (event) {
+			var open = document.querySelector('details.fx-status-menu[open]');
+			if (!open || open.contains(event.target) || event.target.closest('dialog[open]')) return;
+			event.preventDefault();
+			event.stopPropagation();
+			open.open = false;
+		}, true);
+		document.addEventListener('keydown', function (event) {
+			if (event.key !== 'Escape') return;
+			var open = document.querySelector('details.fx-status-menu[open]');
+			if (!open) return;
+			open.open = false;
+			open.querySelector('summary').focus();
 		});
 		// Phone sheets: "Plus" in the bottom bar (the site's pages) and the player's initials in the header (their own links)
 		document.querySelectorAll('dialog.fx-sheet').forEach(function (sheet) {
@@ -431,6 +450,9 @@
 				var code = event.submitter ? event.submitter.value : '';
 				if (form.dataset.fxConfirmed === 'true' || code !== 'DECLINED') return;
 				event.preventDefault();
+				// The status bubble gives way to the dialog (no double veil, and its outside-click guard stays out of the way)
+				var menu = form.closest('details.fx-status-menu');
+				if (menu) menu.open = false;
 				askStatusMessage(code, function (text) {
 					form.querySelector('input[name="userLog"]').value = text;
 					form.dataset.fxConfirmed = 'true';
@@ -572,6 +594,26 @@
 				button.setAttribute('aria-expanded', shown ? 'true' : 'false');
 				button.querySelector('[data-label]').textContent = button.getAttribute(shown ? 'data-hide' : 'data-show');
 			});
+		});
+
+		// Participants from tablets up: each row shows the history, the status and the last update, nothing to unfold;
+		// phones keep the folds, lighter. A manager's status select exists in both places: only the visible one is sent.
+		var wideList = window.matchMedia('(min-width: 760px)');
+		var spreadPlayers = function () {
+			var wide = wideList.matches;
+			document.querySelectorAll('.fx-players').forEach(function (list) {
+				list.classList.toggle('is-expanded', wide);
+				if (wide) list.querySelectorAll('details.fx-player[open]').forEach(function (player) { player.open = false; });
+				list.querySelectorAll('.fx-player-state select').forEach(function (select) { select.disabled = !wide; });
+				list.querySelectorAll('.fx-player-details select').forEach(function (select) { select.disabled = wide; });
+			});
+		};
+		spreadPlayers();
+		if (wideList.addEventListener) wideList.addEventListener('change', spreadPlayers);
+		// Spread out, a click on a row does not unfold it (the name, the tick box and the status select still work)
+		document.addEventListener('click', function (event) {
+			var summary = event.target.closest && event.target.closest('.fx-players.is-expanded details.fx-player > summary');
+			if (summary && !event.target.closest('input, a, button, select, label')) event.preventDefault();
 		});
 
 		// Participants tabs: show only the players with the chosen status

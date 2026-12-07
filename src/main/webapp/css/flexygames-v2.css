@@ -9,7 +9,7 @@
 	--s-DECLINED: #d9475d; --s-DECLINED-bg: #fdecef; --s-DECLINED-fg: #a8233a;
 	--s-REMOVED: #e0861b; --s-REMOVED-bg: #fdf0df; --s-REMOVED-fg: #9a5205;
 	--s-WAITING_LIST: #4b63d4; --s-WAITING_LIST-bg: #eceffd; --s-WAITING_LIST-fg: #2f44a8;
-	--s-APPROVED: #34a853; --s-APPROVED-bg: #e5f6e9; --s-APPROVED-fg: #1e7a38;
+	--s-APPROVED: #10a36b; --s-APPROVED-bg: #e7f6ef; --s-APPROVED-fg: #0b7a4f;
 	--s-APPROVED_EXTRA: #0f9b8e; --s-APPROVED_EXTRA-bg: #d9f4f0; --s-APPROVED_EXTRA-fg: #0b6b62;
 	--s-DONE_GOOD: #16672f; --s-DONE_GOOD-bg: #cde9d5; --s-DONE_GOOD-fg: #0f5124;
 	--s-DONE_LATE: #b3a500; --s-DONE_LATE-bg: #f8f4c8; --s-DONE_LATE-fg: #6b6200;
@@ -32,7 +32,7 @@
 		--s-DECLINED: #f0778a; --s-DECLINED-bg: #3a1820; --s-DECLINED-fg: #ffa3b1;
 		--s-REMOVED: #f2a54a; --s-REMOVED-bg: #3a2812; --s-REMOVED-fg: #f6c07d;
 		--s-WAITING_LIST: #8496f2; --s-WAITING_LIST-bg: #1d2446; --s-WAITING_LIST-fg: #aab7ff;
-		--s-APPROVED: #4fc46e; --s-APPROVED-bg: #16301e; --s-APPROVED-fg: #7fdc98;
+		--s-APPROVED: #34c98b; --s-APPROVED-bg: #0f2e22; --s-APPROVED-fg: #7ee2b8;
 		--s-APPROVED_EXTRA: #2cc9b6; --s-APPROVED_EXTRA-bg: #0f2f2c; --s-APPROVED_EXTRA-fg: #74e3d4;
 		--s-DONE_GOOD: #2f9e4f; --s-DONE_GOOD-bg: #0f3b1d; --s-DONE_GOOD-fg: #8fe0a6;
 		--s-DONE_LATE: #d6c93a; --s-DONE_LATE-bg: #33300e; --s-DONE_LATE-fg: #ebe07a;
@@ -952,16 +952,10 @@ html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-t
 	color: var(--gray-900);
 }
 
-.fx-player-name span:first-child {
+.fx-player-name > :first-child {
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-}
-
-.fx-alert {
-	display: inline-flex;
-	flex-shrink: 0;
-	color: var(--st-undone);
 }
 
 .fx-player-sub {
@@ -1009,7 +1003,6 @@ html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-t
 .fx-h-abs { background: var(--s-UNDONE-bg); color: var(--s-UNDONE-fg); }
 .fx-h-late { background: var(--s-DONE_LATE-bg); color: var(--s-DONE_LATE-fg); }
 .fx-h-bad { background: var(--s-DONE_BAD-bg); color: var(--s-DONE_BAD-fg); }
-.fx-h-wl { background: var(--s-WAITING_LIST-bg); color: var(--s-WAITING_LIST-fg); }
 
 .fx-player-log { font-size: 0.8rem; color: var(--gray-500); }
 .fx-player-log em { color: var(--gray-700); }
@@ -1269,8 +1262,17 @@ html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-t
 .fx-btn--primary:hover { background: #9a1d14; }
 
 @media (max-width: 759px) {
-	/* On a phone the dialog sits at the bottom, within reach of the thumb */
-	.fx-dialog { margin: auto auto 12px; }
+	/* On a phone the dialog sits at the bottom, within reach of the thumb, and stays compact */
+	.fx-dialog { width: calc(100vw - 24px); margin: auto auto calc(12px + env(safe-area-inset-bottom)); border-radius: 16px; }
+	.fx-dialog form { gap: 8px; padding: 16px; }
+	.fx-dialog h2 { margin: 0; font-size: 1.05rem; }
+	.fx-dialog label { font-size: 0.875rem; font-weight: 500; color: var(--gray-700); }
+	.fx-dialog-text { font-size: 0.95rem; }
+	.fx-dialog textarea { min-height: 64px; padding: 8px 10px; resize: none; }
+	.fx-dialog textarea:focus { outline-width: 2px; }
+	.fx-dialog-actions { margin-top: 4px; }
+	.fx-dialog-actions .fx-btn { flex: 0 0 auto; min-height: 44px; padding: 8px 16px; font-size: 0.95rem; white-space: nowrap; }
+	.fx-dialog-actions .fx-btn:last-child { flex: 1 1 auto; }
 }
 
 /* Home: the whole "next session" card opens the session */
@@ -1941,10 +1943,7 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 .fx-player[open] .fx-player-sub:has(.fx-player-msg) > span.fx-player-msg { white-space: normal; }
 /* "Did not play last time": a small label next to the name; on a narrow row the name and then the label get cut */
 .fx-player-sub > .is-ok, .fx-player-sub > .is-ko, .fx-player-count { white-space: nowrap; }
-.fx-player-name > span:first-child { flex: 0 1 auto; min-width: 3em; }
-.fx-player-flag { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 8px; border-radius: 999px; line-height: 1.5; background: var(--amber-100); color: #7a5200; font-size: 0.75rem; font-weight: 600; }
-.fx-player-flag svg { vertical-align: -2px; }
-:root[data-theme="dark"] .fx-player-flag { background: rgba(255, 196, 61, 0.15); color: #ffd36b; }
+.fx-player-name > :first-child { flex: 0 1 auto; min-width: 3em; }
 .fx-person-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .fx-rank-name { flex: 0 1 auto; }
 .fx-rank-value { margin-left: auto; }
@@ -2347,14 +2346,13 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px */
 @media (min-width: 1800px) {
 	:root { --container: 1520px; }
-	/* Session page: three columns, the compositions and the comments side by side on the right */
-	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 820px; }
-	.fx-session-side { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+	/* Session page: still two columns, a wider side column for the compositions and the comments */
+	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 460px; }
 }
 @media (min-width: 2400px) {
 	:root { --container: 1760px; }
 	html { font-size: 112.5%; }
-	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 900px; }
+	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 500px; }
 }
 
 /* ---------- Participants: the managers' tools (invitations, messages, statuses) ---------- */
@@ -2481,3 +2479,229 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 @media (max-width: 600px) {
 	.brand img { height: 42px; width: auto; }
 }
+
+/* "Click a player to see his history": nothing to click once the rows are spread out */
+#fx-participants:has(.fx-players.is-expanded) > .fx-section-head .fx-hint { display: none; }
+
+/* ---------- Participants on desktop: one row in columns (player, history, status and last update), nothing to unfold ---------- */
+.fx-desk { display: none; }
+.fx-player-link { color: inherit; text-decoration: none; }
+/* Phones: the name is not a link, a tap unfolds the row (the profile link is in the fold) */
+.fx-players:not(.is-expanded) .fx-player-link { pointer-events: none; }
+.fx-players.is-expanded .fx-player-link:hover { color: var(--navy-500); text-decoration: underline; text-underline-offset: 3px; }
+.fx-players.is-expanded .fx-player-link:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; border-radius: 4px; }
+.fx-players { container-type: inline-size; }
+/* Columns of the same width on every row, so that the rows line up: player, history, then status over the last update */
+.fx-players.is-expanded .fx-player > summary {
+	display: grid;
+	grid-template-columns: 44px 170px minmax(0, 1fr) 216px auto;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 14px;
+	cursor: default;
+}
+.fx-players.is-expanded .fx-player-who { min-width: 0; max-width: none; }
+@container (min-width: 900px) {
+	.fx-players.is-expanded .fx-player > summary { grid-template-columns: 48px 200px minmax(0, 1fr) 240px auto; gap: 20px; }
+}
+.fx-players.is-expanded .fx-player > summary .fx-chevron,
+.fx-players.is-expanded .fx-player-details { display: none; }
+.fx-players.is-expanded .fx-player-avatar img { width: 44px; height: 44px; border-radius: 22px; }
+.fx-players.is-expanded .fx-player-who { gap: 4px; }
+.fx-players.is-expanded .fx-player-name { font-size: 1rem; }
+/* Status and count have their own columns */
+.fx-players.is-expanded .fx-player-sub .fx-player-status,
+.fx-players.is-expanded .fx-player-count,
+.fx-players.is-expanded .fx-player-msg { display: none; }
+.fx-players.is-expanded .fx-player-sub .is-ok,
+.fx-players.is-expanded .fx-player-sub .is-ko { display: inline-flex; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--surface); }
+.fx-players.is-expanded .fx-desk { display: flex; }
+.fx-player-points { font-size: 0.8rem; color: var(--gray-500); }
+.fx-player-stats { flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; align-self: stretch; justify-content: center; padding-left: 18px; border-left: 1px solid color-mix(in srgb, var(--row, var(--gray-300)) 30%, transparent); }
+.fx-player-state { min-width: 0; }
+/* History: one chip per line, icons in one column */
+.fx-player-stats .fx-history { flex-direction: column; align-items: flex-start; gap: 4px; }
+.fx-history > span { display: inline-flex; align-items: center; gap: 6px; }
+.fx-history svg { flex: none; }
+/* Last update and message: a quiet box of their own */
+.fx-player-meta { flex-direction: column; gap: 4px; min-width: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.fx-player-meta:not(:has(*)) { display: none !important; }
+.fx-player-updated { display: flex; align-items: flex-start; gap: 6px; }
+.fx-player-updated svg { flex: none; margin-top: 2px; color: var(--gray-500); }
+.fx-player-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.8rem; font-style: italic; line-height: 1.35; color: var(--gray-700); }
+.fx-player-part { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--gray-900); }
+.fx-player-part svg { color: var(--gray-500); }
+.fx-player-state .fx-chip { font-size: 0.8rem; }
+.fx-player-updated { font-size: 0.78rem; line-height: 1.35; color: var(--gray-500); }
+.fx-player-status-select { max-width: 100%; min-height: 36px; padding: 4px 32px 4px 12px; border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 999px; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s; }
+.fx-player-status-select:hover { border-color: currentColor; box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16); transform: translateY(-1px); }
+.fx-player-status-select:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; }
+/* The status select looks like the status chip (the site's select style would make it white) */
+.fx-player-state select.fx-st-REQUESTED:not([multiple]):not([size]) { background-color: var(--s-REQUESTED-bg); color: var(--s-REQUESTED-fg); }
+.fx-player-state select.fx-st-AVAILABLE:not([multiple]):not([size]) { background-color: var(--s-AVAILABLE-bg); color: var(--s-AVAILABLE-fg); }
+.fx-player-state select.fx-st-DECLINED:not([multiple]):not([size]) { background-color: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
+.fx-player-state select.fx-st-APPROVED:not([multiple]):not([size]) { background-color: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
+.fx-player-state select.fx-st-APPROVED_EXTRA:not([multiple]):not([size]) { background-color: var(--s-APPROVED_EXTRA-bg); color: var(--s-APPROVED_EXTRA-fg); }
+.fx-player-state select.fx-st-WAITING_LIST:not([multiple]):not([size]) { background-color: var(--s-WAITING_LIST-bg); color: var(--s-WAITING_LIST-fg); }
+.fx-player-state select.fx-st-REMOVED:not([multiple]):not([size]) { background-color: var(--s-REMOVED-bg); color: var(--s-REMOVED-fg); }
+.fx-player-state select.fx-st-DONE_GOOD:not([multiple]):not([size]) { background-color: var(--s-DONE_GOOD-bg); color: var(--s-DONE_GOOD-fg); }
+.fx-player-state select.fx-st-DONE_LATE:not([multiple]):not([size]) { background-color: var(--s-DONE_LATE-bg); color: var(--s-DONE_LATE-fg); }
+.fx-player-state select.fx-st-DONE_BAD:not([multiple]):not([size]) { background-color: var(--s-DONE_BAD-bg); color: var(--s-DONE_BAD-fg); }
+.fx-player-state select.fx-st-UNDONE:not([multiple]):not([size]) { background-color: var(--s-UNDONE-bg); color: var(--s-UNDONE-fg); }
+
+/* ---------- Participants: quieter rows. Old incidents in grey, only the recent ones in colour with the date of the last one ---------- */
+.fx-history span { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; font-weight: inherit; white-space: normal; }
+.fx-history > span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 400; color: var(--gray-500); white-space: nowrap; }
+.fx-history > span svg { color: var(--gray-500); }
+.fx-history > span.is-recent { font-weight: 600; border: 0; }
+.fx-history > .fx-h-abs.is-recent, .fx-history > .fx-h-abs.is-recent svg { color: var(--s-UNDONE-fg); }
+.fx-history > .fx-h-late.is-recent, .fx-history > .fx-h-late.is-recent svg { color: var(--s-DONE_LATE-fg); }
+.fx-history > .fx-h-bad.is-recent, .fx-history > .fx-h-bad.is-recent svg { color: var(--s-DONE_BAD-fg); }
+/* Phones: the history lines wrap under each other in the fold */
+.fx-player-details .fx-history { flex-direction: column; align-items: flex-start; gap: 4px; }
+.fx-player-details .fx-history > span { white-space: normal; }
+/* Lighter text: weight only where it carries the meaning */
+.fx-players.is-expanded .fx-player-part { font-weight: 500; font-size: 0.85rem; color: var(--gray-700); }
+.fx-players.is-expanded .fx-player-sub .is-ok,
+.fx-players.is-expanded .fx-player-sub .is-ko { padding: 0; background: none; font-size: 0.78rem; font-weight: 500; }
+.fx-players.is-expanded .fx-player-points { display: block; font-size: 0.78rem; }
+.fx-player-meta { padding: 0; background: none; }
+.fx-player-updated { font-size: 0.76rem; }
+.fx-player-status-select { font-weight: 600; }
+.fx-player-state .fx-chip { font-weight: 600; }
+
+/* The player column stays as wide as its content (a long name is cut), the history gets the room */
+/* Incident icons keep their colour; the text is grey unless the incident is recent */
+.fx-history > .fx-h-abs svg { color: var(--s-UNDONE); }
+.fx-history > .fx-h-late svg { color: var(--s-DONE_LATE); }
+.fx-history > .fx-h-bad svg { color: var(--s-DONE_BAD); }
+.fx-history > span { color: var(--gray-700); }
+/* Fees: a small icon before the text */
+.fx-fees { display: inline-flex; align-items: center; gap: 4px; }
+.fx-fees svg { flex: none; }
+.fx-history > span { align-items: flex-start; }
+.fx-history > span > svg { margin-top: 2px; }
+
+/* ---------- Participants: the status stands out as a light pill (status-coloured text and ring) on the tinted row ---------- */
+.fx-player-state .fx-chip { min-height: 34px; padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15); }
+.fx-player-state .fx-chip svg { color: currentColor; }
+.fx-player-state select.fx-player-status-select { min-height: 36px; border-color: transparent; font-size: 0.85rem;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+.fx-player-state select.fx-player-status-select:hover { border-color: transparent; filter: brightness(1.08); }
+.fx-player-state select.fx-player-status-select option { background: var(--surface); color: var(--gray-900); }
+.fx-player-state .fx-st-REQUESTED, .fx-player-topstatus .fx-st-REQUESTED { --pill: var(--s-REQUESTED); --pill-fg: var(--s-REQUESTED-fg); }
+.fx-player-state .fx-st-AVAILABLE, .fx-player-topstatus .fx-st-AVAILABLE { --pill: var(--s-AVAILABLE); --pill-fg: var(--s-AVAILABLE-fg); }
+.fx-player-state .fx-st-DECLINED, .fx-player-topstatus .fx-st-DECLINED { --pill: var(--s-DECLINED); --pill-fg: var(--s-DECLINED-fg); }
+.fx-player-state .fx-st-APPROVED, .fx-player-topstatus .fx-st-APPROVED { --pill: var(--s-APPROVED); --pill-fg: var(--s-APPROVED-fg); }
+.fx-player-state .fx-st-APPROVED_EXTRA, .fx-player-topstatus .fx-st-APPROVED_EXTRA { --pill: var(--s-APPROVED_EXTRA); --pill-fg: var(--s-APPROVED_EXTRA-fg); }
+.fx-player-state .fx-st-WAITING_LIST, .fx-player-topstatus .fx-st-WAITING_LIST { --pill: var(--s-WAITING_LIST); --pill-fg: var(--s-WAITING_LIST-fg); }
+.fx-player-state .fx-st-REMOVED, .fx-player-topstatus .fx-st-REMOVED { --pill: var(--s-REMOVED); --pill-fg: var(--s-REMOVED-fg); }
+.fx-player-state .fx-st-DONE_GOOD, .fx-player-topstatus .fx-st-DONE_GOOD { --pill: var(--s-DONE_GOOD); --pill-fg: var(--s-DONE_GOOD-fg); }
+.fx-player-state .fx-st-DONE_LATE, .fx-player-topstatus .fx-st-DONE_LATE { --pill: var(--s-DONE_LATE); --pill-fg: var(--s-DONE_LATE-fg); }
+.fx-player-state .fx-st-DONE_BAD, .fx-player-topstatus .fx-st-DONE_BAD { --pill: var(--s-DONE_BAD); --pill-fg: var(--s-DONE_BAD-fg); }
+.fx-player-state .fx-st-UNDONE, .fx-player-topstatus .fx-st-UNDONE { --pill: var(--s-UNDONE); --pill-fg: var(--s-UNDONE-fg); }
+.fx-player-state .fx-chip[class*="fx-st-"],
+.fx-player-state select.fx-player-status-select:not([multiple]):not([size]) { background-color: var(--surface); color: var(--pill-fg, var(--gray-900));
+	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pill, var(--gray-500)) 55%, transparent), 0 1px 2px rgba(15, 23, 42, 0.08); }
+.fx-player-state select.fx-player-status-select:not([multiple]):not([size]):hover { filter: none; background-color: color-mix(in srgb, var(--pill, var(--gray-500)) 8%, var(--surface)); }
+
+/* ---------- Recent incidents (last 10 days) blink, like on the former site ---------- */
+@keyframes fx-blink { 0%, 55% { opacity: 1; } 70%, 85% { opacity: 0.25; } 100% { opacity: 1; } }
+.fx-history > span.is-recent { animation: fx-blink 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+	.fx-history > span.is-recent { animation: none; }
+}
+
+/* ---------- Participants: each incident in a soft halo, text and icon in its colour; the fees in the same kind of halo ---------- */
+.fx-history > span { padding: 2px 10px 2px 8px; border-radius: 999px; font-weight: 500; align-items: center; }
+.fx-history > span > svg { margin-top: 0; }
+.fx-history > .fx-h-abs, .fx-history > .fx-h-abs svg { color: var(--s-UNDONE-fg); }
+.fx-history > .fx-h-late, .fx-history > .fx-h-late svg { color: var(--s-DONE_LATE-fg); }
+.fx-history > .fx-h-bad, .fx-history > .fx-h-bad svg { color: var(--s-DONE_BAD-fg); }
+.fx-history > .fx-h-abs { background: var(--s-UNDONE-bg); }
+.fx-history > .fx-h-late { background: var(--s-DONE_LATE-bg); }
+.fx-history > .fx-h-bad { background: var(--s-DONE_BAD-bg); }
+.fx-history > span.is-recent { font-weight: 700; }
+.fx-players .fx-player-sub .fx-fees.fx-fees.fx-fees { padding: 1px 8px 1px 6px; border-radius: 999px; font-weight: 500; }
+.fx-players .fx-player-sub .fx-fees.is-ok { background: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
+.fx-players .fx-player-sub .fx-fees.is-ko { background: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
+
+/* Status over the update, centred, with the same separator as the history */
+.fx-players.is-expanded .fx-player-side { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; align-self: stretch; padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--row, var(--gray-300)) 30%, transparent); }
+.fx-players.is-expanded .fx-player-stats { padding-left: 16px; }
+.fx-player-side .fx-player-meta { display: flex; }
+.fx-players.is-expanded .fx-player-who { max-width: none; }
+.fx-player-side .fx-player-state { display: flex; }
+
+/* Fees halo: a shade stronger than the row and a thin ring, so it still shows on a row of the same colour (accepted, declined) */
+.fx-players .fx-player-sub .fx-fees.fx-fees.is-ok { background: color-mix(in srgb, var(--s-APPROVED) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-APPROVED) 40%, transparent); }
+.fx-players .fx-player-sub .fx-fees.fx-fees.is-ko { background: color-mix(in srgb, var(--s-DECLINED) 16%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-DECLINED) 35%, transparent); }
+
+/* Managers: played last time (a quiet grey halo) or absent last time (red, like the absences), above the status */
+.fx-player-lasttime { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 6px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.fx-player-lasttime.is-played { background: color-mix(in srgb, var(--gray-500) 14%, var(--surface)); color: var(--gray-700); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gray-500) 30%, transparent); }
+.fx-player-lasttime.is-absent { background: color-mix(in srgb, var(--s-UNDONE) 14%, var(--surface)); color: var(--s-UNDONE-fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-UNDONE) 35%, transparent); }
+.fx-player-lasttime svg { flex: none; }
+
+/* "Played / absent last time": above the status when the list is wide, at the end of the history row when it is narrow */
+.fx-player-stats > .fx-player-lasttime { display: none; }
+
+/* Narrow list (tablets, a laptop's main column): the player on the left, the status and its last update on the right,
+   then a row with the participations, the incidents and "played / absent last time" at its end */
+@container (max-width: 719px) {
+	.fx-players.is-expanded .fx-player > summary { grid-template-columns: 44px minmax(0, 1fr) auto auto; column-gap: 12px; row-gap: 8px; padding: 12px; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-avatar { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-who { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-side { display: contents; }
+	.fx-players.is-expanded .fx-player-side > .fx-player-lasttime { display: none; }
+	.fx-players.is-expanded .fx-player-side > .fx-player-state { grid-column: 3; grid-row: 1; justify-self: end; }
+	.fx-players.is-expanded .fx-player-state select.fx-player-status-select { width: 136px; }
+	.fx-players.is-expanded .fx-player-side > .fx-player-meta { grid-column: 3 / -1; grid-row: 2; justify-self: end; align-items: flex-end; max-width: 180px; text-align: right; }
+	.fx-players.is-expanded .fx-player > summary > input[type="checkbox"] { grid-column: 4; grid-row: 1; align-self: center; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-stats { grid-column: 1 / -1; grid-row: 3; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px; padding-left: 0; border-left: 0; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-stats .fx-history { display: contents; }
+	.fx-players.is-expanded .fx-player-stats > .fx-player-lasttime { display: inline-flex; margin-left: auto; }
+	.fx-players.is-expanded .fx-player-part { border-radius: 999px; background: color-mix(in srgb, var(--gray-500) 12%, var(--surface)); }
+	/* Every chip of the row the same height, padding and text size, so the row reads as one line of tags */
+	.fx-players.is-expanded .fx-player-stats > .fx-player-part,
+	.fx-players.is-expanded .fx-player-stats .fx-history > span,
+	.fx-players.is-expanded .fx-player-stats > .fx-player-lasttime { box-sizing: border-box; min-height: 26px; padding: 0 10px 0 8px; gap: 6px; font-size: 0.8rem; line-height: 1.2; align-items: center; }
+}
+.fx-player-details .fx-player-lasttime { align-self: flex-start; }
+
+/* The participation count, with the same people icon as on wide screens */
+.fx-player-count svg { vertical-align: -2px; margin-right: 4px; color: var(--gray-500); }
+
+/* Status then fees, side by side without a separator dot; the unpaid fees have no icon, so even padding */
+.fx-player-sub .fx-player-status { margin-right: 6px; }
+.fx-players .fx-player-sub .fx-fees.fx-fees.fx-fees.is-ko { padding-left: 8px; }
+
+/* Phones: the status as a small light pill at the top right of the row, instead of a line under the name */
+.fx-player-sub .fx-player-status { display: none; }
+.fx-player-topstatus { flex: none; }
+/* Phones (rows that fold): the player beside the avatar, the status pill in the top right corner, the tick box and the chevron under it */
+.fx-players:not(.is-expanded) .fx-player > summary { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; grid-template-rows: auto 1fr; column-gap: 10px; row-gap: 6px; align-items: center; }
+.fx-players:not(.is-expanded) .fx-player > summary > .fx-player-avatar { grid-column: 1; grid-row: 1 / span 2; }
+.fx-players:not(.is-expanded) .fx-player > summary > .fx-player-who { grid-column: 2; grid-row: 1 / span 2; }
+.fx-players:not(.is-expanded) .fx-player > summary > .fx-player-topstatus { grid-column: 3 / span 2; grid-row: 1; justify-self: end; align-self: start; }
+.fx-players:not(.is-expanded) .fx-player > summary > input[type="checkbox"] { grid-column: 3; grid-row: 2; justify-self: end; margin: 0; }
+.fx-players:not(.is-expanded) .fx-player > summary > .fx-chevron { grid-column: 4; grid-row: 2; justify-self: end; }
+.fx-players:not(.is-expanded) .fx-player-avatar img { width: 40px; height: 40px; border-radius: 20px; }
+.fx-player-topstatus .fx-chip { min-height: 24px; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--surface); color: var(--pill-fg, var(--gray-700)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pill, var(--gray-500)) 55%, transparent); }
+.fx-player-topstatus .fx-chip svg { display: none; }
+.fx-players.is-expanded .fx-player-topstatus { display: none; }
+/* Phones (folded rows): smaller labels under the name, the message on the last line, under the participations */
+.fx-players:not(.is-expanded) .fx-player-sub { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; font-size: 0.75rem; }
+.fx-players:not(.is-expanded) .fx-player-sub .fx-fees.fx-fees.fx-fees { padding: 0 7px; font-size: 0.7rem; line-height: 1.5; }
+.fx-players:not(.is-expanded) .fx-player-sub .fx-fees svg { width: 11px; height: 11px; }
+.fx-players:not(.is-expanded) .fx-player-sub > .fx-player-count { display: block; flex: 0 0 100%; order: 9; }
+.fx-players:not(.is-expanded) .fx-player-count svg { width: 13px; height: 13px; }
+.fx-players:not(.is-expanded) .fx-player-sub > .fx-player-msg { display: block; flex: 0 0 100%; order: 10; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fx-players:not(.is-expanded) .fx-player[open] .fx-player-sub > .fx-player-msg { white-space: normal; }
+.fx-players:not(.is-expanded) .fx-player-topstatus .fx-chip { min-height: 22px; padding: 1px 8px; font-size: 0.7rem; }
+.fx-player-sub:has(.fx-player-msg) { column-gap: 6px; }
+
+/* Status menu open: the rest of the page is dimmed (a wide shadow around the bubble), the chip no longer folds it, Annuler closes it */
+.fx-status-menu[open] > .fx-status-pop { box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 0 0 100vmax rgba(15, 23, 42, 0.35); }
+.fx-status-menu[open] > summary { cursor: default; }
+.fx-status-menu[open] > summary:hover { filter: none; }

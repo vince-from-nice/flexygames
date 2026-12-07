@@ -164,7 +164,8 @@ class FxTagLib {
 	/**
 	 * The player's own status. A player who has not answered yet gets the Disponible / Forfait buttons (see
 	 * statusActions); otherwise his status chip opens a small menu with the statuses he may switch to, so that a
-	 * "Forfait" button never sits next to "Accepté".
+	 * "Forfait" button never sits next to "Accepté". While the menu is open the rest of the page is dimmed and does not
+	 * react: a status, Escape or a click outside closes it.
 	 *
 	 * @attr participation the current user's participation, or none for "Non rejoint"
 	 * @attr editable false to show the chip only (past or canceled session)
@@ -195,7 +196,8 @@ class FxTagLib {
 			out << "<span class=\"fx-dot\" data-status=\"${code}\"></span><span><strong>${message(code: 'participation.status.' + code).encodeAsHTML()}</strong>"
 			out << "<small>${message(code: 'fx.status.action.' + code).encodeAsHTML()}</small></span></button>"
 		}
-		out << "</form></div></details>"
+		out << "</form>"
+		out << "</div></details>"
 	}
 
 	/**
