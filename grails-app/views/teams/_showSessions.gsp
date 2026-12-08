@@ -38,7 +38,8 @@
 			<p class="fx-empty"><g:message code="team.show.notVisibleGroup" /></p>
 		</g:elseif>
 		<g:else>
-			<g:render template="/common/sessionCards" model="[sessionInstanceList: group.sessions.sort(false) { it.date }, collapsePast: true, showActions: true]" />
+			<%-- The whole history of the group, past sessions included, without a button to fold them (only the home page folds them) --%>
+			<g:render template="/common/sessionCards" model="[sessionInstanceList: group.sessions.sort(false) { it.date }, collapsePast: false, showActions: true]" />
 		</g:else>
 	</g:if>
 	<g:else>

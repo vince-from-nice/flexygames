@@ -260,13 +260,9 @@
 .fx-welcome .lead { font-size: 1.1rem; color: var(--white); }
 .fx-welcome a { color: var(--sky-300); font-weight: 600; }
 
-/* Phones: a more compact banner, without the last registered players (desktop only) */
+/* Phones: no welcome banner, the home page starts with the sessions */
 @media (max-width: 759px) {
-	.fx-welcome { padding: 20px; }
-	.fx-welcome h1 { font-size: 1.45rem; }
-	.fx-welcome .lead { font-size: 1rem; }
-	.fx-welcome p { font-size: 0.9rem; }
-	.fx-new-players { display: none; }
+	.fx-home-welcome { display: none; }
 }
 
 
@@ -2706,3 +2702,38 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 .fx-status-menu[open] > .fx-status-pop { box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 0 0 100vmax rgba(15, 23, 42, 0.35); }
 .fx-status-menu[open] > summary { cursor: default; }
 .fx-status-menu[open] > summary:hover { filter: none; }
+
+/* ---------- Playgrounds: a bigger map on large screens ---------- */
+/* List: the map grows with the screen height */
+@media (min-width: 1400px) {
+	.map-layout:not(.map-layout--place) .map { height: clamp(560px, 68vh, 900px); }
+}
+/* A playground: wide screens put the map across the page, the facts under it, then its teams as tiles */
+@media (min-width: 1200px) {
+	.map-layout--place { grid-template-columns: minmax(0, 1fr); }
+	.map-layout--place .map-card { position: static; }
+	.map-layout--place .map { height: clamp(420px, 50vh, 680px); }
+	.map-layout--place .side-stack { grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); align-items: stretch; }
+	.map-layout--place .pg-teams { grid-column: 1 / -1; }
+}
+.pg-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+.pg-team-grid li, .pg-team-grid li:last-child { min-width: 0; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--surface); }
+.pg-team-grid li > a:first-child { flex: none; line-height: 0; }
+.pg-team-grid li > a:last-child { min-width: 0; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+
+/* Phones: the header stays on one line (logo, theme switch, avatar); on a very narrow screen the logo shrinks instead of pushing the buttons under it */
+@media (max-width: 759px) {
+	.site-header .header-bar { flex-wrap: nowrap; gap: 8px; }
+	.site-header .brand { flex: 0 1 auto; min-width: 0; }
+	.site-header .brand img { width: 100%; max-width: 144px; height: auto; max-height: 42px; object-fit: contain; object-position: left center; }
+	.site-header .account { flex: none; }
+}
+
+/* Theme switch: a small round button, lighter than the account buttons beside it (the touch area stays 44px) */
+.site-header .theme-toggle { position: relative; width: 32px; height: 32px; min-height: 0; border-color: var(--gray-200); }
+.site-header .theme-toggle::after { content: ""; position: absolute; inset: -6px; }
+.site-header .theme-toggle .theme-icon { width: 16px; height: 16px; }
+
+/* Teams list: logo and name aligned at the top of the card, the members / sessions boxes at the bottom, so they line up from one card to the next */
+.fx-team-card { grid-template-rows: 1fr auto; align-items: start; }
+.fx-team-card-stats { align-self: end; }

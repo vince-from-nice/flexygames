@@ -15,7 +15,7 @@
 		<div class="message">${flash.message}</div>
 	</g:if>
 
-	<div class="map-layout">
+	<div class="map-layout map-layout--place">
 		<section class="card map-card">
 			<g:if test="${hasPosition}">
 				<div id="map_canvas" class="map"></div>
@@ -53,11 +53,11 @@
 				<span><g:message code="playground.show.sessionNbr" /></span>
 			</div>
 
-			<section class="card">
+			<section class="card pg-teams">
 				<h2><g:message code="playground.show.teams" /></h2>
 				<p class="small muted"><g:message code="playground.show.teams.desc" /></p>
 				<g:if test="${playground.sessionGroups.size() > 0}">
-					<ul class="team-list">
+					<ul class="team-list pg-team-grid">
 						<g:each var="team" in="${playground.sessionGroups*.defaultTeams.flatten().toSet()}">
 							<li>
 								<g:link controller="teams" action="show" id="${team.id}" title="${team}"><flexy:teamLogo team="${team}" /></g:link>
