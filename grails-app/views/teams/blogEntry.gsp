@@ -16,8 +16,8 @@
 	<g:if test="${flash.error}">
 		<div class="errors">${flash.error}</div>
 	</g:if>
-	<article class="card blog-article">
-		<p class="small muted">
+	<article class="fx-card fx-post">
+		<p class="fx-post-by">
 			<g:message code="team.show.blog.postedBy" />
 			<g:link controller="player" action="show" id="${blogEntry.user.id}">${blogEntry.user}</g:link>
 			<flexy:humanDate date="${blogEntry.date.time}" />
@@ -28,9 +28,9 @@
 				<flexy:humanDate date="${blogEntry.lastUpdate.time}" />
 			</g:if>
 		</p>
-		<div class="blog-entry-body">${blogEntry.body}</div>
+		<div class="fx-post-body">${blogEntry.body}</div>
 	</article>
-	<section class="card">
+	<section class="fx-card">
 		<h2><g:message code="team.show.blog.comments" /></h2>
 		<shiro:notUser>
 			<p class="muted"><g:message code="team.show.blog.comments.needLogin" /></p>

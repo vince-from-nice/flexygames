@@ -92,7 +92,7 @@ class TeamsController {
 		def comment
 		try {
 			comment = forumService.postBlogComment(user, be, params.comment)
-			flash.message = "Ok comment has been posted !!"
+			flash.message = message(code: 'fx.flash.commentPosted')
 		} catch (Exception e) {
 			e.printStackTrace()
 			flash.error = "${message(code: 'team.show.blog.comments.update.error', args: [e.message])}"

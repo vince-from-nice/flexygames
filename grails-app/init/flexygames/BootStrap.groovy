@@ -174,7 +174,120 @@ class BootStrap {
         new Participation(lastUpdate: new Date(), player: user3, session:s5, statusCode: Participation.Status.REQUESTED.code, activityLog: activityLogRequest).save()
         new Participation(lastUpdate: new Date(), player: user4, session:s5, statusCode: Participation.Status.REQUESTED.code, activityLog: activityLogRequest).save()
         new Participation(lastUpdate: new Date(), player: user5, session:s5, statusCode: Participation.Status.REQUESTED.code, activityLog: activityLogRequest).save()
-        
+        // Past sessions already played, so that the stats and the "did not play last time" mention have something to show
+        [[s2, [turman, user1, user3, user4], [user2]], [s3, [turman, user1, user4, user5], [user3]]].each { played ->
+            played[1].each { player ->
+                new Participation(lastUpdate: new Date(), player: player, session: played[0], statusCode: Participation.Status.DONE_GOOD.code, activityLog: activityLogApproved).save()
+            }
+            played[2].each { player ->
+                new Participation(lastUpdate: new Date(), player: player, session: played[0], statusCode: Participation.Status.UNDONE.code, activityLog: activityLogApproved).save()
+            }
+        }
+
+        // Task types offered under "Je peux aider", and one ball already promised for the next session
+        Map<String, TaskType> taskTypes = ["BALLS", "BEERS", "CAMERAMAN", "COACHING", "JERSEY", "REFEREE"].collectEntries { code ->
+            [code, new TaskType(code: code).save()]
+        }
+        new Task(type: taskTypes.BALLS, session: s4, user: user1).save()
+
+        // "joueur": a plain player, member of the foot team but neither manager nor administrator
+        User joueur = new User(username: "joueur", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email: "joueur@example.com")
+        joueur.addToRoles(playerRole)
+        joueur.addToMemberships(new Membership(user: joueur, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
+        joueur.save()
+
+        // A match of 8 against 8 with 16 accepted players, to try the compositions
+        List<User> sixteen = [turman, joueur, user1, user2, user3, user4, user5]
+        (6..14).each { i ->
+            User extra = new User(username: "user${i}", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email: "user${i}@example.com")
+            extra.addToRoles(playerRole)
+            extra.addToMemberships(new Membership(user: extra, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
+            extra.save()
+            sixteen << extra
+        }
+        SessionGroup sgMatch = new SessionGroup(name: "Matchs à 8 contre 8 d'ASAS", defaultType: foot, defaultPlayground: meudon, defaultMinPlayerNbr: 14, defaultMaxPlayerNbr: 16, defaultPreferredPlayerNbr: 16, defaultDuration: 90, defaultLockingTime: 0)
+        sgMatch.addToDefaultTeams(t1)
+        sgMatch.save()
+        Session match = new Session(date: at21h(3), type: foot, playground: meudon, group: sgMatch)
+        match.save()
+        sixteen.each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: match, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
+        }
+
+        // Players with a history, for the counters of the participants list: a regular with every kind of incident
+        // (recent absence, old delay and gatecrash), another with old delays, and a message left by a manager.
+        // Not user1 nor user2: the integration tests edit those.
+        User regular = sixteen.find { it.username == 'user6' }
+        regular.participationCounter = 576; regular.votingScoreCounter = 16
+        regular.absenceCounter = 9; regular.absenceLastDate = new Date() - 3
+        regular.delayCounter = 3; regular.delayLastDate = new Date() - 120
+        regular.gateCrashCounter = 1; regular.gateCrashLastDate = new Date() - 200
+        regular.memberships*.feesUpToDate = true
+        regular.save()
+        User late = sixteen.find { it.username == 'user7' }
+        late.participationCounter = 42; late.votingScoreCounter = 5
+        late.delayCounter = 2; late.delayLastDate = new Date() - 150
+        late.save()
+        Participation withMessage = Participation.findByPlayerAndSession(user3, match)
+        withMessage.userLog = "J'arrive vers 21h15, je bloque au boulot"
+        withMessage.lastUpdater = "turman"
+        withMessage.save()
+
+        // Two pitches: the same 16 accepted on the main pitch and 10 more accepted on the 2nd pitch
+        List<User> secondPitch = (15..24).collect { i ->
+            User extra = new User(username: "user${i}", passwordHash: new Sha512Hash("gluar").toHex(), registrationDate: new Date(), email: "user${i}@example.com")
+            extra.addToRoles(playerRole)
+            extra.addToMemberships(new Membership(user: extra, team: t1, manager: false, regularForTraining: true, regularForCompetition: false))
+            extra.save()
+        }
+        SessionGroup sgTwoPitches = new SessionGroup(name: "Tournoi d'ASAS sur 2 terrains", defaultType: foot, defaultPlayground: bonneuil, defaultMinPlayerNbr: 20, defaultMaxPlayerNbr: 26, defaultPreferredPlayerNbr: 26, defaultDuration: 120, defaultLockingTime: 0)
+        sgTwoPitches.addToDefaultTeams(t1)
+        sgTwoPitches.save()
+        Session tournament = new Session(date: at21h(8), type: foot, playground: bonneuil, group: sgTwoPitches)
+        tournament.save()
+        sixteen.each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: tournament, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
+        }
+        secondPitch.each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: tournament, statusCode: Participation.Status.APPROVED_EXTRA.code, activityLog: activityLogApproved).save()
+        }
+
+        // The matches before the coming one, for "played / absent last time" (managers only): the last one, 2 days ago, was canceled,
+        // so the one before it counts. Some played it (present, late, gatecrasher, or accepted and never reported), user6 and user15 were absent,
+        // user10 had declined, the others were not in it: those get no mention. user15 is available for the coming match.
+        // Created last, so the other sessions keep their ids.
+        Map<String, User> byName = (sixteen + secondPitch).collectEntries { [(it.username): it] }
+        Session lastMatch = new Session(date: at21h(-4), type: foot, playground: meudon, group: sgMatch)
+        lastMatch.save()
+        [turman: Participation.Status.DONE_GOOD, joueur: Participation.Status.DONE_GOOD, user3: Participation.Status.DONE_GOOD,
+         user4: Participation.Status.DONE_GOOD, user5: Participation.Status.DONE_GOOD, user7: Participation.Status.DONE_LATE,
+         user8: Participation.Status.DONE_BAD, user9: Participation.Status.APPROVED, user6: Participation.Status.UNDONE,
+         user15: Participation.Status.UNDONE, user10: Participation.Status.DECLINED].each { name, status ->
+            new Participation(lastUpdate: new Date(), player: byName[name], session: lastMatch, statusCode: status.code, activityLog: activityLogApproved).save()
+        }
+        Session canceledMatch = new Session(date: at21h(-2), type: foot, playground: meudon, group: sgMatch, canceled: true)
+        canceledMatch.save()
+        sixteen.each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: canceledMatch, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
+        }
+        new Participation(lastUpdate: new Date(), player: byName.user15, session: match, statusCode: Participation.Status.AVAILABLE.code, activityLog: activityLogApproved).save()
+
+        // Player counters, as the site keeps them when a status changes (SessionsService): a played session counts as a participation,
+        // an absence, a delay, a gatecrash or a waiting list adds to its counter with the session's date. user6 and user7 keep their
+        // made-up longer history, set above.
+        Map<String, String> incidentCounters = [(Participation.Status.UNDONE.code): 'absence', (Participation.Status.DONE_LATE.code): 'delay',
+                                                (Participation.Status.DONE_BAD.code): 'gateCrash', (Participation.Status.WAITING_LIST.code): 'waitingList']
+        User.list().findAll { !(it.username in ['user6', 'user7']) }.each { User player ->
+            List<Participation> parts = Participation.findAllByPlayer(player)
+            player.participationCounter = parts.count { it.isEffective() }
+            incidentCounters.each { code, counter ->
+                List<Participation> hits = parts.findAll { it.statusCode == code }
+                player."${counter}Counter" = hits.size()
+                player."${counter}LastDate" = hits ? hits*.session*.date.max() : null
+            }
+            player.save()
+        }
+
 //        SessionRound sr11 = new SessionRound(session:s1/*, index: 1*/, playersForTeamA: [turman, user1, user5], playersForTeamB: [user2, user4, user3])
 //        sr11.save()
 //        SessionRound sr12 = new SessionRound(session:s1/*, index: 2*/, playersForTeamA: [turman, user1, user3], playersForTeamB: [user2, user4, user5])

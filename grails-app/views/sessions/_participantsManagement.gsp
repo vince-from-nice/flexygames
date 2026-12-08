@@ -1,91 +1,102 @@
 <%@ page import="flexygames.Participation" %>
-<h3><g:message code="management.title"/></h3>
-    <g:form name="managementForm"  controller="manager">
-        <g:hiddenField name="id" value="${sessionInstance?.id}"/>
-        <g:hiddenField name="messageType" value="email"/>
-        <div class="management">
+<%-- Manager tools under the participants: invitations, messages and status updates, as three groups of actions.
+     One form for all of them (each button names its action); the players ticked in the list above belong to it.
+     A sub-panel (a team member to invite, the customized message) opens under its button. --%>
+<summary class="fx-manage-title">
+    <g:message code="management.title"/>
+    <svg class="fx-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+</summary>
+<g:form name="managementForm" controller="manager" class="fx-manage-form">
+    <g:hiddenField name="id" value="${sessionInstance?.id}"/>
+    <g:hiddenField name="messageType" value="email"/>
 
-            <b><g:message code="management.participations.invite"/></b>
-            <br>
-            <g:actionSubmit class="create"
-                            onclick="toggleDisplay('extraInternalUserDiv'); return false"
-                            value="${message(code: 'management.participations.requestInternalPlayer')}"/>
-            <!--g:actionSubmit class="create"
-                            onclick="toggleDisplay('extraExternalUserDiv'); return false"
-                            value="${message(code: 'management.participations.requestExternalPlayer')}"/-->
-            <!--br/-->
-            <g:actionSubmit class="create" action="requestAllRegulars"
-                            value="${message(code: 'management.participations.requestAllRegulars')}"/>
-            <g:actionSubmit class="create" action="requestAllTourists"
-                            value="${message(code: 'management.participations.requestAllTourists')}"/>
-            <div id="extraExternalUserDiv" style="display: none">
-                <br/>
-                <!--g:select name="externalUserId"
-                          from="${flexygames.User.list(sort: 'username', order: 'asc')}"
-                          optionKey="id" noSelection="['': '']"/-->
-                <g:actionSubmit class="create" action="requestExtraPlayer"
-                                value="Invite that FlexyGames user !!"/>
-            </div>
-            <div id="extraInternalUserDiv" style="display: none">
-                <br/>
-                <g:select name="internalUserId"
-                          from="${sessionInstance.group.defaultTeams.first().members}"
-                          optionKey="id" noSelection="['': '']" aria-label="${message(code: 'player')}"/>
-                <g:actionSubmit class="create" action="requestExtraPlayer"
-                                value="Invite that team player !!"/>
-            </div>
-            <br/>
-
-            <b><g:message code="management.participations.send"/></b>
-            <br>
-            <g:actionSubmit class="edit"
-                            onclick="toggleDisplay('customizedMessageDiv'); return false"
-                            value="${message(code: 'management.participations.sendCustomizedMessage')}"/>
-            <g:actionSubmit class="edit"
-                            onclick="return confirm('${message(code: 'management.participations.areYouSureToSendGoGoGo')}')"
-                            action="sendGoGoGoMessage"
-                            value="${message(code: 'management.participations.sendGoGoGoMessage')}"/>
-            <br/>
-            <div id="customizedMessageDiv" style="display: none">
-                <table style="width: auto">
-                    <tr>
-                        <%--
-                        <td>
-                            <input type="radio" name="messageType" value="email" checked>Email<br />
-                            <input type="radio" name="messageType" value="sms">SMS<br />
-                            <input type="radio" name="messageType" value="email+sms">Email + SMS<br />
-                        </td>
-                        --%>
-                        <td>
-                            <label class="check-row"><input type="radio" name="recipients" value="ONE_PARTICIPANT" checked> <g:message code="management.participations.sendToSpecificParticipant"/></label>
-                            <g:select name="recipientId" from="${sessionInstance.participations*.player}" optionKey="id" aria-label="${message(code: 'player')}"/>
-                            <label class="check-row"><input type="radio" name="recipients" value="AVAILABLE_PARTICIPANTS"> <g:message code="management.participations.sendToAllParticipantsAvailable"/></label>
-                            <label class="check-row"><input type="radio" name="recipients" value="ALL_PARTICIPANTS"> <g:message code="management.participations.sendToAllParticipants"/></label>
-                        </td>
-                        <td>
-                            <g:textArea name="message" rows="3" aria-label="${message(code: 'management.participations.sendCustomizedMessage')}"></g:textArea>
-                        </td>
-                        <td style="vertical-align: middle;">
-                            <g:actionSubmit class="save" action="sendMessage"
-                                            value="Send message !!"/>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            <b><g:message code="management.participations.update"/></b>
-            <br>
-            <g:message code="management.participations.quickUpdate"/>:
-            <g:actionSubmit class="save" action="approveAvailableParticipants"
-                            value="${message(code: 'management.participations.approveAvailableParticipants')}"/>
-            <g:actionSubmit class="save" action="validateApprovedParticipants"
-                            value="${message(code: 'management.participations.validateApprovedParticipants')}"/>
-            <br>
-            <label for="multiStatusCode"><g:message code="management.participations.multiUpdate"/></label>
-            <g:select id="multiStatusCode" name="statusCode" from="${flexygames.Participation.constrainedProperties.statusCode.inList}"
-                      valueMessagePrefix="participation.status" />
-            <label for="multiUserLog"><g:message code="optionalText"/></label>
-            <g:textField type="text" id="multiUserLog" name="userLog" />
-            <g:actionSubmit class="save" action="updateParticipationStatus" value="${message(code: 'update')}"/>
+    <%-- Invitations --%>
+    <section class="fx-manage-group">
+        <h4><g:message code="management.participations.invite"/></h4>
+        <div class="fx-manage-actions">
+            <details class="fx-manage-more">
+                <summary class="fx-manage-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+                    <span><g:message code="management.participations.requestInternalPlayer"/></span>
+                </summary>
+                <div class="fx-manage-panel fx-manage-inline">
+                    <label class="fx-field">
+                        <span><g:message code="player"/></span>
+                        <g:select name="internalUserId" from="${sessionInstance.group.defaultTeams.first().members}" optionKey="id" noSelection="['': '']"/>
+                    </label>
+                    <button type="submit" class="btn btn-primary" name="_action_requestExtraPlayer" value="requestExtraPlayer"><g:message code="fx.manage.invite"/></button>
+                </div>
+            </details>
+            <button type="submit" class="fx-manage-btn" name="_action_requestAllRegulars" value="requestAllRegulars">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span><g:message code="management.participations.requestAllRegulars"/></span>
+            </button>
+            <button type="submit" class="fx-manage-btn" name="_action_requestAllTourists" value="requestAllTourists">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                <span><g:message code="management.participations.requestAllTourists"/></span>
+            </button>
         </div>
-    </g:form>
+    </section>
+
+    <%-- Messages --%>
+    <section class="fx-manage-group">
+        <h4><g:message code="management.participations.send"/></h4>
+        <div class="fx-manage-actions">
+            <details class="fx-manage-more">
+                <summary class="fx-manage-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    <span><g:message code="management.participations.sendCustomizedMessage"/></span>
+                </summary>
+                <div class="fx-manage-panel">
+                    <fieldset class="fx-manage-recipients">
+                        <legend><g:message code="fx.manage.recipients"/></legend>
+                        <label class="fx-check"><input type="radio" name="recipients" value="ONE_PARTICIPANT" checked> <span><g:message code="management.participations.sendToSpecificParticipant"/></span></label>
+                        <g:select name="recipientId" from="${sessionInstance.participations*.player}" optionKey="id" aria-label="${message(code: 'player')}" class="fx-manage-recipient"/>
+                        <label class="fx-check"><input type="radio" name="recipients" value="AVAILABLE_PARTICIPANTS"> <span><g:message code="management.participations.sendToAllParticipantsAvailable"/></span></label>
+                        <label class="fx-check"><input type="radio" name="recipients" value="ALL_PARTICIPANTS"> <span><g:message code="management.participations.sendToAllParticipants"/></span></label>
+                    </fieldset>
+                    <label class="fx-field">
+                        <span><g:message code="fx.manage.message"/></span>
+                        <g:textArea name="message" rows="4"/>
+                    </label>
+                    <button type="submit" class="btn btn-primary" name="_action_sendMessage" value="sendMessage"><g:message code="fx.manage.sendMessage"/></button>
+                </div>
+            </details>
+            <button type="submit" class="fx-manage-btn" name="_action_sendGoGoGoMessage" value="sendGoGoGoMessage"
+                    data-fx-confirm="${message(code: 'management.participations.areYouSureToSendGoGoGo')}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                <span><g:message code="management.participations.sendGoGoGoMessage"/></span>
+            </button>
+        </div>
+    </section>
+
+    <%-- Statuses: everybody at once, or the players ticked in the list above --%>
+    <section class="fx-manage-group">
+        <h4><g:message code="management.participations.update"/></h4>
+        <div class="fx-manage-actions">
+            <button type="submit" class="fx-manage-btn" name="_action_approveAvailableParticipants" value="approveAvailableParticipants">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><g:message code="management.participations.approveAvailableParticipants"/></span>
+            </button>
+            <button type="submit" class="fx-manage-btn" name="_action_validateApprovedParticipants" value="validateApprovedParticipants">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>
+                <span><g:message code="management.participations.validateApprovedParticipants"/></span>
+            </button>
+        </div>
+        <div class="fx-manage-selected">
+            <p class="fx-manage-sub"><g:message code="management.participations.multiUpdate"/></p>
+            <p class="fx-hint"><g:message code="fx.manage.tickHint"/></p>
+            <div class="fx-manage-inline">
+                <label class="fx-field">
+                    <span><g:message code="fx.manage.newStatus"/></span>
+                    <g:select id="multiStatusCode" name="statusCode" from="${flexygames.Participation.constrainedProperties.statusCode.inList}" valueMessagePrefix="participation.status"/>
+                </label>
+                <label class="fx-field fx-manage-grow">
+                    <span><g:message code="optionalText"/></span>
+                    <g:textField id="multiUserLog" name="userLog"/>
+                </label>
+                <button type="submit" class="btn btn-primary" name="_action_updateParticipationStatus" value="updateParticipationStatus"><g:message code="update"/></button>
+            </div>
+        </div>
+    </section>
+</g:form>

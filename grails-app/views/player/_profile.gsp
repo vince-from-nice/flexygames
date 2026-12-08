@@ -1,31 +1,10 @@
-
-<table class="profile-table">
-		<tbody>
-			<tr class="prop">
-				<td valign="top" class="name"><g:message code="firstName" default="First Name" /></td>
-				<td valign="top" class="value">${fieldValue(bean: playerInstance, field: "firstName")}</td>
-			</tr>
-			<tr class="prop">
-				<td valign="top" class="name"><g:message code="lastName" default="Last Name" /></td>
-				<td valign="top" class="value">${fieldValue(bean: playerInstance, field: "lastName")}</td>
-			</tr>
-			<tr class="prop">
-				<td valign="top" class="name"><g:message code="company" default="Company" /></td>
-				<td valign="top" class="value">${fieldValue(bean: playerInstance, field: "company")}</td>
-			</tr>
-			<tr class="prop">
-				<td valign="top" class="name"><g:message code="city" default="City" /></td>
-				<td valign="top" class="value">${fieldValue(bean: playerInstance, field: "city")}</td>
-			</tr>
-			<tr class="prop">
-				<td valign="top" class="name"><g:message code="birthYear" default="Year Date" /></td>
-				<td valign="top" class="value">${playerInstance?.yearBirthDate}</td>
-			</tr>
-			<g:if test="${playerInstance.isManagedBy(request.currentUser?.username)}" >
-				<tr class="prop">
-					<td valign="top" class="name"><g:message code="email" default="Email" /></td>
-					<td valign="top" class="value"><a href="mailto:${playerInstance.email}">${fieldValue(bean: playerInstance, field: "email")}</a></td>
-				</tr>
-			</g:if>
-		</tbody>
-</table>
+<dl class="fx-info">
+	<div><dt><g:message code="firstName" default="First Name" /></dt><dd>${fieldValue(bean: playerInstance, field: "firstName") ?: '–'}</dd></div>
+	<div><dt><g:message code="lastName" default="Last Name" /></dt><dd>${fieldValue(bean: playerInstance, field: "lastName") ?: '–'}</dd></div>
+	<div><dt><g:message code="company" default="Company" /></dt><dd>${fieldValue(bean: playerInstance, field: "company") ?: '–'}</dd></div>
+	<div><dt><g:message code="city" default="City" /></dt><dd>${fieldValue(bean: playerInstance, field: "city") ?: '–'}</dd></div>
+	<div><dt><g:message code="birthYear" default="Year Date" /></dt><dd>${playerInstance?.yearBirthDate ?: '–'}</dd></div>
+	<g:if test="${playerInstance.isManagedBy(request.currentUser?.username)}" >
+		<div><dt><g:message code="email" default="Email" /></dt><dd><a href="mailto:${playerInstance.email}">${fieldValue(bean: playerInstance, field: "email")}</a></dd></div>
+	</g:if>
+</dl>

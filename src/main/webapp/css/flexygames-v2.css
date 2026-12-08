@@ -1,0 +1,2788 @@
+/* FlexyGames responsive redesign: gauge, status chips, session cards, mobile navigation and the session page.
+   Loads after flexygames-modern.css and reuses its tokens, so the dark theme follows. */
+
+:root {
+	/* One color per participation status, as on the former site: solid for dots and borders,
+	   a light tint for the player rows and chips, and the text color that goes on the tint */
+	--s-REQUESTED: #9aa3b2; --s-REQUESTED-bg: #f1f3f6; --s-REQUESTED-fg: #454e5e;
+	--s-AVAILABLE: #1a9ad6; --s-AVAILABLE-bg: #e2f3fc; --s-AVAILABLE-fg: #0b6390;
+	--s-DECLINED: #d9475d; --s-DECLINED-bg: #fdecef; --s-DECLINED-fg: #a8233a;
+	--s-REMOVED: #e0861b; --s-REMOVED-bg: #fdf0df; --s-REMOVED-fg: #9a5205;
+	--s-WAITING_LIST: #4b63d4; --s-WAITING_LIST-bg: #eceffd; --s-WAITING_LIST-fg: #2f44a8;
+	--s-APPROVED: #10a36b; --s-APPROVED-bg: #e7f6ef; --s-APPROVED-fg: #0b7a4f;
+	--s-APPROVED_EXTRA: #0f9b8e; --s-APPROVED_EXTRA-bg: #d9f4f0; --s-APPROVED_EXTRA-fg: #0b6b62;
+	--s-DONE_GOOD: #16672f; --s-DONE_GOOD-bg: #cde9d5; --s-DONE_GOOD-fg: #0f5124;
+	--s-DONE_LATE: #b3a500; --s-DONE_LATE-bg: #f8f4c8; --s-DONE_LATE-fg: #6b6200;
+	--s-DONE_BAD: #c2410c; --s-DONE_BAD-bg: #fbe5d8; --s-DONE_BAD-fg: #8f2f07;
+	--s-UNDONE: #9b1c1c; --s-UNDONE-bg: #f7dcdc; --s-UNDONE-fg: #7f1414;
+	/* Gauge: accepted, available, waiting list */
+	--st-acc: var(--s-APPROVED);
+	--st-pen: var(--s-AVAILABLE);
+	--st-wl: var(--s-WAITING_LIST);
+	--st-req: var(--s-REQUESTED);
+	--st-undone: var(--s-UNDONE);
+	--card-radius: 16px;
+	--bottom-nav-height: 64px;
+}
+
+@media screen {
+	:root[data-theme="dark"] {
+		--s-REQUESTED: #6b7486; --s-REQUESTED-bg: #262d3a; --s-REQUESTED-fg: #c3cad6;
+		--s-AVAILABLE: #3fb3ea; --s-AVAILABLE-bg: #13303f; --s-AVAILABLE-fg: #8fd2f5;
+		--s-DECLINED: #f0778a; --s-DECLINED-bg: #3a1820; --s-DECLINED-fg: #ffa3b1;
+		--s-REMOVED: #f2a54a; --s-REMOVED-bg: #3a2812; --s-REMOVED-fg: #f6c07d;
+		--s-WAITING_LIST: #8496f2; --s-WAITING_LIST-bg: #1d2446; --s-WAITING_LIST-fg: #aab7ff;
+		--s-APPROVED: #34c98b; --s-APPROVED-bg: #0f2e22; --s-APPROVED-fg: #7ee2b8;
+		--s-APPROVED_EXTRA: #2cc9b6; --s-APPROVED_EXTRA-bg: #0f2f2c; --s-APPROVED_EXTRA-fg: #74e3d4;
+		--s-DONE_GOOD: #2f9e4f; --s-DONE_GOOD-bg: #0f3b1d; --s-DONE_GOOD-fg: #8fe0a6;
+		--s-DONE_LATE: #d6c93a; --s-DONE_LATE-bg: #33300e; --s-DONE_LATE-fg: #ebe07a;
+		--s-DONE_BAD: #f07a3e; --s-DONE_BAD-bg: #3d1f10; --s-DONE_BAD-fg: #f7a97f;
+		--s-UNDONE: #e05656; --s-UNDONE-bg: #3d1414; --s-UNDONE-fg: #f59a9a;
+	}
+}
+
+/* ---------- Gauge ---------- */
+
+.fx-gauge {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.fx-gauge-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 10px;
+	font-size: 0.95rem;
+}
+
+.fx-gauge-count strong {
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: var(--text-strong);
+}
+
+.fx-gauge-unit {
+	color: var(--gray-500);
+}
+
+.fx-gauge-need {
+	font-weight: 600;
+	font-size: 0.9rem;
+	text-align: right;
+}
+
+.fx-need--low, .fx-need--canceled { color: var(--red-700); }
+.fx-need--ok { color: var(--green-700); }
+.fx-need--full { color: var(--navy-500); }
+.fx-need--past { color: var(--gray-500); }
+
+.fx-gauge-bar {
+	position: relative;
+	display: flex;
+	height: 10px;
+	border-radius: 5px;
+	background: var(--gray-200);
+}
+
+.fx-seg { display: block; height: 100%; }
+.fx-seg:first-child { border-radius: 5px 0 0 5px; }
+.fx-seg--acc { background: var(--st-acc); }
+.fx-seg--pen { background: var(--st-pen); }
+.fx-seg--wl { background: var(--st-wl); }
+
+.fx-gauge-min {
+	position: absolute;
+	top: -3px;
+	width: 2px;
+	height: 16px;
+	border-radius: 1px;
+	background: var(--gray-700);
+}
+
+.fx-gauge-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 14px;
+	font-size: 0.85rem;
+	color: var(--gray-700);
+}
+
+.fx-key::before {
+	content: "";
+	display: inline-block;
+	width: 9px;
+	height: 9px;
+	margin-right: 6px;
+	border-radius: 3px;
+	vertical-align: 0;
+}
+
+.fx-key--acc::before { background: var(--st-acc); }
+.fx-key--pen::before { background: var(--st-pen); }
+.fx-key--wl::before { background: var(--st-wl); }
+.fx-key-min { color: var(--gray-500); }
+
+.fx-gauge--compact .fx-gauge-head { font-size: 0.85rem; }
+.fx-gauge--compact .fx-gauge-count strong { font-size: 1rem; }
+.fx-gauge--compact .fx-gauge-bar { height: 8px; }
+.fx-gauge--compact .fx-gauge-min { height: 14px; }
+.fx-gauge--compact .fx-gauge-legend { font-size: 0.8rem; }
+.fx-gauge.is-muted .fx-gauge-bar { opacity: 0.55; }
+
+/* ---------- Status chips and buttons ---------- */
+
+.fx-chip {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 0.82rem;
+	font-weight: 600;
+	white-space: nowrap;
+	background: var(--s-REQUESTED-bg);
+	color: var(--s-REQUESTED-fg);
+}
+
+.fx-st-REQUESTED { background: var(--s-REQUESTED-bg); color: var(--s-REQUESTED-fg); }
+.fx-st-AVAILABLE { background: var(--s-AVAILABLE-bg); color: var(--s-AVAILABLE-fg); }
+.fx-st-DECLINED { background: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
+.fx-st-REMOVED { background: var(--s-REMOVED-bg); color: var(--s-REMOVED-fg); }
+.fx-st-WAITING_LIST { background: var(--s-WAITING_LIST-bg); color: var(--s-WAITING_LIST-fg); }
+.fx-st-APPROVED { background: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
+.fx-st-APPROVED_EXTRA { background: var(--s-APPROVED_EXTRA-bg); color: var(--s-APPROVED_EXTRA-fg); }
+.fx-st-DONE_GOOD { background: var(--s-DONE_GOOD-bg); color: var(--s-DONE_GOOD-fg); }
+.fx-st-DONE_LATE { background: var(--s-DONE_LATE-bg); color: var(--s-DONE_LATE-fg); }
+.fx-st-DONE_BAD { background: var(--s-DONE_BAD-bg); color: var(--s-DONE_BAD-fg); }
+.fx-st-UNDONE { background: var(--s-UNDONE-bg); color: var(--s-UNDONE-fg); }
+
+.fx-status-form {
+	display: flex;
+	gap: 8px;
+	margin: 0;
+}
+
+.fx-btn {
+	flex: 1;
+	min-height: 40px;
+	padding: 0 14px;
+	border-radius: 10px;
+	border: 1.5px solid currentColor;
+	background: var(--surface);
+	font: inherit;
+	font-size: 0.92rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.fx-btn--available { color: var(--navy-500); }
+.fx-btn--declined { color: var(--red-700); }
+.fx-btn:hover { background: var(--gray-100); }
+.fx-btn:focus-visible { outline: 3px solid var(--sky-300); outline-offset: 2px; }
+.fx-status-form--large .fx-btn { min-height: 48px; font-size: 1rem; border-radius: 12px; }
+
+/* ---------- Cards and sections ---------- */
+
+.fx-card {
+	background: var(--surface);
+	border: 1px solid var(--gray-200);
+	border-radius: var(--card-radius);
+	padding: 20px 22px;
+	margin-bottom: 20px;
+}
+
+.fx-section-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 6px 16px;
+	margin-bottom: 12px;
+}
+
+.fx-section-head h2 {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.fx-hint {
+	margin: 0;
+	font-size: 0.88rem;
+	color: var(--gray-500);
+}
+
+.fx-eyebrow {
+	margin: 0 0 8px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--gray-500);
+}
+
+/* ---------- Home ---------- */
+
+.fx-home {
+	display: grid;
+	gap: 20px;
+	align-items: start;
+	grid-template-areas: "welcome" "main";
+}
+
+.fx-home > * { margin-bottom: 0; min-width: 0; }
+.fx-home-main { grid-area: main; }
+.fx-home-welcome { grid-area: welcome; }
+
+/* Desktop: one column as wide as the session page, the next session right under the welcome banner */
+
+/* Welcome text: the blue banner of the former home page, above the sessions */
+.fx-welcome {
+	padding: 28px 32px;
+	border-radius: 16px;
+	background: var(--hero-from);
+	color: var(--white);
+}
+
+.fx-welcome h1 {
+	margin: 0 0 10px;
+	color: var(--white);
+	font-size: 2rem;
+}
+
+.fx-welcome p {
+	max-width: 70ch;
+	margin: 0 0 8px;
+	color: rgba(255, 255, 255, 0.88);
+}
+
+.fx-welcome p:last-child { margin-bottom: 0; }
+.fx-welcome .lead { font-size: 1.1rem; color: var(--white); }
+.fx-welcome a { color: var(--sky-300); font-weight: 600; }
+
+/* Phones: no welcome banner, the home page starts with the sessions */
+@media (max-width: 759px) {
+	.fx-home-welcome { display: none; }
+}
+
+
+/* ---------- Session cards (home and list) ---------- */
+
+.fx-day {
+	margin: 18px 0 8px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--gray-500);
+}
+
+.fx-day:first-child { margin-top: 0; }
+
+.fx-now {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 18px 0 6px;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--red-700);
+}
+
+.fx-now::after {
+	content: "";
+	flex: 1;
+	height: 2px;
+	background: var(--red-700);
+	opacity: 0.5;
+}
+
+.fx-sessions {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.fx-session {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 10px 14px;
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: var(--surface);
+	border: 1px solid var(--gray-200);
+}
+
+/* Hover or tap: a darker neutral frame and a light lift, the keyboard focus keeps a visible ring */
+.fx-session { transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
+.fx-session:hover, .fx-session:active { border-color: var(--gray-500); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); }
+.fx-session a.fx-stretch:focus { outline: none; }
+.fx-session:has(a.fx-stretch:focus-visible) { outline: 3px solid var(--navy-500); outline-offset: 2px; }
+
+.fx-session-time {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	min-width: 52px;
+}
+
+.fx-session-time strong {
+	font-size: 1.05rem;
+	color: var(--text-strong);
+}
+
+.fx-session-main {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.fx-session-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 10px;
+}
+
+.fx-session-title a.fx-stretch {
+	font-weight: 600;
+	color: var(--text-strong);
+}
+
+/* The whole card opens the session; the inner links and buttons stay above that link. */
+.fx-session a.fx-stretch::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 14px;
+}
+
+.fx-session .fx-status-form,
+.fx-session .fx-session-meta a,
+.fx-session .fx-chip {
+	position: relative;
+	z-index: 1;
+}
+
+.fx-session-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	font-size: 0.85rem;
+	color: var(--gray-500);
+}
+
+.fx-session.is-canceled { opacity: 0.7; }
+.fx-session.is-canceled a.fx-stretch { text-decoration: line-through; }
+
+.fx-session .fx-status-form { max-width: 340px; }
+
+.fx-past {
+	margin-bottom: 6px;
+}
+
+.fx-past > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 0 14px;
+	border-radius: 10px;
+	border: 1px solid var(--gray-300);
+	background: var(--surface);
+	color: var(--gray-700);
+	font-weight: 600;
+	font-size: 0.9rem;
+	cursor: pointer;
+	list-style: none;
+}
+
+.fx-past > summary::-webkit-details-marker { display: none; }
+.fx-past[open] > summary { margin-bottom: 8px; }
+.fx-past .fx-session { opacity: 0.85; }
+
+/* Session card: logo, group and team, big hour on the right; places; my status and the last message */
+.fx-session { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 18px; }
+.fx-session-head { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.fx-session-logo { flex: none; line-height: 0; }
+.fx-session-logo .team-logo, .fx-session-logo .team-monogram { width: 48px; height: 48px; margin: 0; border-radius: 12px; font-size: 1rem; }
+.fx-session-main { flex: 1; gap: 2px; }
+.fx-session-group { font-size: 1.05rem; line-height: 1.25; }
+.fx-session .fx-session-meta { gap: 2px 10px; font-size: .88rem; }
+.fx-session-hour { flex: none; font-size: 1.5rem; font-weight: 600; line-height: 1.1; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.fx-session-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.fx-session-foot .fx-comment-pill { margin-left: auto; position: relative; z-index: 1; }
+.fx-session > .fx-gauge { grid-column: 1 / -1; }
+
+/* Session lists measure their own width, so a card only goes on one row when the list itself is wide enough */
+.fx-sessions { container: fx-sessions / inline-size; }
+
+@container fx-sessions (min-width: 860px) {
+	/* Wide lists, one row per session: logo | group with my status and the last message | hour | places */
+	.fx-session {
+		grid-template-columns: auto minmax(200px, 1fr) auto minmax(280px, 440px);
+		grid-template-areas: "logo main hour gauge" "logo foot hour gauge" "actions actions actions actions";
+		column-gap: 24px;
+		row-gap: 8px;
+		align-items: center;
+		padding: 16px 20px;
+	}
+	.fx-session-head { display: contents; }
+	.fx-session-logo { grid-area: logo; }
+	.fx-session-main { grid-area: main; align-self: end; }
+	.fx-session-foot { grid-area: foot; align-self: start; justify-content: flex-start; }
+	.fx-session-foot .fx-comment-pill { margin-left: 0; }
+	.fx-session .fx-session-foot { flex-wrap: wrap; }
+	.fx-session:not(:has(.fx-session-foot)) .fx-session-main { grid-row: 1 / 3; align-self: center; }
+	.fx-session-hour { grid-area: hour; align-self: stretch; padding: 0 24px; border-left: 1px solid var(--gray-200); border-right: 1px solid var(--gray-200); }
+	.fx-session-hour .fx-icon { display: block; color: var(--gray-500); }
+	.fx-session > .fx-gauge {
+		grid-area: gauge;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: "count need" "bar need" "legend need";
+		column-gap: 20px;
+		row-gap: 6px;
+		align-items: center;
+	}
+	.fx-session .fx-gauge-head { display: contents; }
+	.fx-session .fx-gauge-count { grid-area: count; }
+	.fx-session .fx-gauge-bar { grid-area: bar; }
+	.fx-session .fx-gauge-legend { grid-area: legend; }
+	.fx-session .fx-gauge-need { grid-area: need; }
+	.fx-session > .fx-status-actions, .fx-session > .fx-status-form { grid-area: actions; }
+}
+
+/* ---------- Session list filters ---------- */
+
+.fx-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 16px;
+	align-items: end;
+	margin-bottom: 16px;
+}
+
+.fx-filters form {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 1 1 220px;
+	margin: 0;
+}
+
+.fx-filters label {
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--gray-500);
+}
+
+.fx-filters select {
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: 10px;
+	border: 1px solid var(--gray-300);
+	background: var(--surface);
+	color: var(--gray-900);
+	font: inherit;
+}
+
+/* ---------- Mobile bottom navigation ---------- */
+
+.fx-bottom-nav,
+.fx-sheet {
+	display: none;
+}
+
+@media (max-width: 759px) {
+	body.fx-has-bottom-nav {
+		padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+	}
+
+	.fx-has-bottom-nav .nav-toggle-label,
+	.fx-has-bottom-nav .main-nav,
+	.fx-has-bottom-nav .account-register {
+		display: none !important;
+	}
+
+	.fx-bottom-nav {
+		position: fixed;
+		z-index: 50;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+		background: var(--surface);
+		border-top: 1px solid var(--gray-200);
+		box-shadow: 0 -2px 12px rgba(16, 40, 92, 0.06);
+	}
+
+	.fx-bottom-nav a,
+	.fx-bottom-nav button {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		border: 0;
+		background: transparent;
+		color: var(--gray-500);
+		font: inherit;
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.fx-bottom-nav svg {
+		width: 24px;
+		height: 24px;
+	}
+
+	.fx-bottom-nav .active {
+		color: var(--navy-500);
+	}
+
+	.fx-sheet[open] {
+		display: block;
+	}
+
+	.fx-sheet {
+		position: fixed;
+		inset: auto 0 0 0;
+		width: 100%;
+		max-width: none;
+		max-height: 80vh;
+		margin: 0;
+		padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+		border: 0;
+		border-radius: 20px 20px 0 0;
+		background: var(--surface);
+		color: var(--gray-900);
+		overflow-y: auto;
+	}
+
+	.fx-sheet::backdrop {
+		background: rgba(10, 18, 34, 0.45);
+	}
+
+	.fx-sheet-handle {
+		display: block;
+		width: 40px;
+		height: 4px;
+		margin: 4px auto 12px;
+		border-radius: 2px;
+		background: var(--gray-300);
+	}
+
+	.fx-sheet h2 {
+		margin: 14px 4px 6px;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--gray-500);
+	}
+
+	.fx-sheet ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-radius: 14px;
+		background: var(--gray-100);
+		overflow: hidden;
+	}
+
+	.fx-sheet li + li {
+		border-top: 1px solid var(--gray-200);
+	}
+
+	.fx-sheet li a {
+		display: flex;
+		align-items: center;
+		min-height: 50px;
+		padding: 0 16px;
+		color: var(--gray-900);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.fx-sheet .fx-sheet-close {
+		width: 100%;
+		min-height: 48px;
+		margin-top: 14px;
+		border: 1px solid var(--gray-300);
+		border-radius: 12px;
+		background: var(--surface);
+		color: var(--gray-700);
+		font: inherit;
+		font-weight: 600;
+	}
+
+	.fx-has-bottom-nav .site-footer {
+		padding-bottom: 12px;
+	}
+}
+
+/* ---------- Session page ---------- */
+
+
+.fx-head {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.fx-head-top {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.fx-head-team {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--gray-700);
+}
+
+.fx-head-team .team-logo,
+.fx-head-team .team-monogram {
+	width: 26px;
+	height: 26px;
+	font-size: 0.7rem;
+}
+
+.fx-head h1 {
+	margin: 6px 0 0;
+	font-size: clamp(1.5rem, 4vw, 2rem);
+	font-weight: 600;
+	
+}
+
+.fx-head-nav {
+	display: flex;
+	gap: 8px;
+}
+
+.fx-head-nav .btn { white-space: nowrap; }
+
+.fx-times {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.fx-times li {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: var(--gray-100);
+}
+
+.fx-times li span {
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--gray-500);
+}
+
+.fx-times li strong {
+	font-size: 1.15rem;
+	color: var(--text-strong);
+}
+
+.fx-times li.is-lock { background: var(--amber-100); }
+
+.fx-facts {
+	display: grid;
+	gap: 10px 24px;
+	margin: 0;
+}
+
+@media (min-width: 760px) {
+	.fx-facts { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+
+.fx-facts > div { min-width: 0; }
+
+.fx-facts dt {
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--gray-500);
+}
+
+.fx-facts dd {
+	margin: 2px 0 0;
+	color: var(--gray-700);
+}
+
+.fx-facts dd strong { color: var(--gray-900); }
+
+.fx-facts .forecast-panel h3 { display: none; }
+
+.fx-layout {
+	display: grid;
+	gap: 20px;
+	align-items: start;
+}
+
+@media (min-width: 1080px) {
+	.fx-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+}
+
+.fx-layout > div { min-width: 0; }
+
+.fx-mystatus {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 18px 32px;
+	align-items: center;
+}
+
+.fx-mystatus-side {
+	flex: 1 1 280px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.fx-mystatus-side .fx-status-form { max-width: 360px; }
+
+.fx-mystatus-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 600;
+	color: var(--text-strong);
+}
+
+.fx-mystatus .fx-gauge { flex: 1 1 300px; }
+
+.fx-fees { font-size: 0.85rem; font-weight: 600; }
+.fx-fees.is-ok { color: var(--green-700); }
+.fx-fees.is-ko { color: var(--red-700); }
+
+/* Sticky jump links on phones */
+.fx-jump {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	display: flex;
+	gap: 8px;
+	margin: 0 -16px 16px;
+	padding: 10px 16px;
+	overflow-x: auto;
+	background: var(--page);
+	scrollbar-width: none;
+}
+
+.fx-jump::-webkit-scrollbar { display: none; }
+
+.fx-jump a {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	height: 34px;
+	padding: 0 12px;
+	border-radius: 999px;
+	border: 1px solid var(--gray-300);
+	background: var(--surface);
+	color: var(--gray-700);
+	font-size: 0.88rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* The session sub-menu stays under the site header while scrolling and shows the zone being read */
+.fx-jump { top: var(--fx-header-h, 64px); transition: box-shadow .2s; }
+.fx-jump.is-stuck { box-shadow: 0 6px 12px -10px rgba(15, 23, 42, .35); }
+.fx-jump a[aria-current="true"] { border-color: var(--navy-700, #1d3f87); background: var(--navy-700, #1d3f87); color: #fff; }
+:root[data-theme="dark"] .fx-jump a[aria-current="true"] { border-color: var(--sky-300); background: var(--sky-300); color: #0b1830; }
+
+/* Jumping to a zone leaves room for the site header and the sub-menu */
+html:has(.fx-jump) { scroll-padding-top: calc(var(--fx-header-h, 64px) + 62px); }
+html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-top: 0; }
+[id].fx-card, .fx-anchor { scroll-margin-top: 64px; }
+
+/* Existing session zones become cards */
+.fx-session-page .sessionZone {
+	background: var(--surface);
+	border: 1px solid var(--gray-200);
+	border-radius: var(--card-radius);
+	padding: 18px 20px;
+	margin: 0 0 20px;
+	box-shadow: none;
+}
+
+.fx-session-page .sessionZoneHeader {
+	padding: 0;
+	margin-bottom: 10px;
+	background: none;
+	border: 0;
+}
+
+.fx-session-page .sessionZoneHeader h2 {
+	margin: 0;
+	font-size: 1.2rem;
+	font-weight: 600;
+}
+
+.fx-session-page .sessionZoneContent { padding: 0; }
+.fx-session-page .zone-hint { display: none; }
+.fx-session-page .table-wrap { overflow-x: auto; }
+
+/* ---------- Participants ---------- */
+
+.fx-tabs {
+	display: flex;
+	gap: 18px;
+	margin-bottom: 14px;
+	overflow-x: auto;
+	border-bottom: 1px solid var(--gray-200);
+	scrollbar-width: none;
+}
+
+.fx-tabs::-webkit-scrollbar { display: none; }
+
+.fx-tab {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 36px;
+	margin-bottom: -1px;
+	padding: 0 1px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	color: var(--gray-500);
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.fx-tab[aria-selected="true"] {
+	color: var(--text-strong);
+	font-weight: 600;
+	border-bottom-color: var(--text-strong);
+}
+
+.fx-tab-count { color: var(--gray-500); font-weight: 500; }
+
+.fx-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 4px;
+	background: var(--st-req);
+}
+
+.fx-players {
+	display: grid;
+	gap: 8px;
+	align-items: start;
+}
+
+
+.fx-player {
+	border-radius: 12px;
+	border: 1px solid var(--gray-200);
+	border-left: 4px solid var(--st-req);
+	background: var(--surface);
+}
+
+/* The current user: a "Moi" badge next to the name instead of a frame */
+.fx-me-badge { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--navy-700); color: #fff; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; }
+:root[data-theme="dark"] .fx-me-badge { background: var(--sky-300); color: #0b1830; }
+.fx-player[open] { border-top-color: var(--sky-300); border-right-color: var(--sky-300); border-bottom-color: var(--sky-300); }
+
+.fx-player > summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 58px;
+	padding: 8px 12px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.fx-player > summary::-webkit-details-marker { display: none; }
+
+.fx-player-avatar img {
+	width: 38px;
+	height: 38px;
+	border-radius: 19px;
+	object-fit: cover;
+	display: block;
+}
+
+.fx-player-who {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.fx-player-name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	font-weight: 600;
+	color: var(--gray-900);
+}
+
+.fx-player-name > :first-child {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.fx-player-sub {
+	font-size: 0.8rem;
+	color: var(--gray-500);
+}
+
+.fx-player-sub .is-ok { color: var(--green-700); }
+.fx-player-sub .is-ko { color: var(--red-700); }
+.fx-player-sub .fx-player-status { font-weight: 600; }
+
+.fx-chevron {
+	flex-shrink: 0;
+	color: var(--gray-500);
+	transition: transform 0.15s;
+}
+
+.fx-player[open] .fx-chevron { transform: rotate(180deg); }
+
+.fx-player-details {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 0 12px 12px 62px;
+	font-size: 0.88rem;
+	color: var(--gray-700);
+}
+
+.fx-history {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.fx-history span {
+	padding: 2px 8px;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	font-size: 0.78rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.fx-history .is-recent { border-color: currentColor; font-weight: 600; }
+.fx-h-abs { background: var(--s-UNDONE-bg); color: var(--s-UNDONE-fg); }
+.fx-h-late { background: var(--s-DONE_LATE-bg); color: var(--s-DONE_LATE-fg); }
+.fx-h-bad { background: var(--s-DONE_BAD-bg); color: var(--s-DONE_BAD-fg); }
+
+.fx-player-log { font-size: 0.8rem; color: var(--gray-500); }
+.fx-player-log em { color: var(--gray-700); }
+.fx-player-manage select { min-height: 36px; border-radius: 8px; }
+
+.fx-free {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 58px;
+	border-radius: 12px;
+	border: 1.5px dashed var(--st-acc);
+	color: var(--green-700);
+	font-size: 0.88rem;
+	font-weight: 600;
+}
+
+.fx-players-empty {
+	padding: 14px 4px;
+	color: var(--gray-500);
+}
+
+.fx-note {
+	margin: 12px 0 0;
+	font-size: 0.8rem;
+	color: var(--gray-500);
+}
+
+.fx-join {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+}
+
+/* Status colors on the player rows: a colored edge and a light tint of the status */
+.fx-player[data-status="REQUESTED"] { --row: var(--s-REQUESTED); --row-bg: var(--s-REQUESTED-bg); }
+.fx-player[data-status="AVAILABLE"] { --row: var(--s-AVAILABLE); --row-bg: var(--s-AVAILABLE-bg); }
+.fx-player[data-status="DECLINED"] { --row: var(--s-DECLINED); --row-bg: var(--s-DECLINED-bg); }
+.fx-player[data-status="REMOVED"] { --row: var(--s-REMOVED); --row-bg: var(--s-REMOVED-bg); }
+.fx-player[data-status="WAITING_LIST"] { --row: var(--s-WAITING_LIST); --row-bg: var(--s-WAITING_LIST-bg); }
+.fx-player[data-status="APPROVED"] { --row: var(--s-APPROVED); --row-bg: var(--s-APPROVED-bg); }
+.fx-player[data-status="APPROVED_EXTRA"] { --row: var(--s-APPROVED_EXTRA); --row-bg: var(--s-APPROVED_EXTRA-bg); }
+.fx-player[data-status="DONE_GOOD"] { --row: var(--s-DONE_GOOD); --row-bg: var(--s-DONE_GOOD-bg); }
+.fx-player[data-status="DONE_LATE"] { --row: var(--s-DONE_LATE); --row-bg: var(--s-DONE_LATE-bg); }
+.fx-player[data-status="DONE_BAD"] { --row: var(--s-DONE_BAD); --row-bg: var(--s-DONE_BAD-bg); }
+.fx-player[data-status="UNDONE"] { --row: var(--s-UNDONE); --row-bg: var(--s-UNDONE-bg); }
+.fx-player[data-status] { border-left-color: var(--row); background: var(--row-bg); }
+
+.fx-dot[data-status="REQUESTED"] { background: var(--s-REQUESTED); }
+.fx-dot[data-status="AVAILABLE"] { background: var(--s-AVAILABLE); }
+.fx-dot[data-status="DECLINED"] { background: var(--s-DECLINED); }
+.fx-dot[data-status="REMOVED"] { background: var(--s-REMOVED); }
+.fx-dot[data-status="WAITING_LIST"] { background: var(--s-WAITING_LIST); }
+.fx-dot[data-status="APPROVED"] { background: var(--s-APPROVED); }
+.fx-dot[data-status="APPROVED_EXTRA"] { background: var(--s-APPROVED_EXTRA); }
+.fx-dot[data-status="DONE_GOOD"] { background: var(--s-DONE_GOOD); }
+.fx-dot[data-status="DONE_LATE"] { background: var(--s-DONE_LATE); }
+.fx-dot[data-status="DONE_BAD"] { background: var(--s-DONE_BAD); }
+.fx-dot[data-status="UNDONE"] { background: var(--s-UNDONE); }
+
+/* The status word under the name only shows in the "Tous" tab */
+.fx-player-status { display: none; }
+[data-filter="ALL"] .fx-player-status { display: inline; }
+.fx-player-sub .fx-player-status { padding: 0; background: none; }
+
+/* ---------- Comments ---------- */
+
+.fx-session-page .comment-form textarea {
+	width: 100%;
+	min-height: 90px;
+	border-radius: 12px;
+}
+
+.fx-session-page .comment-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* ---------- Phone adjustments ---------- */
+
+@media (max-width: 759px) {
+	.fx-card { padding: 16px; border-radius: 14px; }
+	.fx-home-main { padding: 0; border: 0; background: transparent; }
+	.fx-head-nav { flex-wrap: wrap; width: 100%; }
+	.fx-head-nav .btn { flex: 1; justify-content: center; padding-left: 8px; padding-right: 8px; }
+	.fx-session-page .sessionZone { padding: 16px; }
+	.fx-player-details { padding-left: 12px; }
+}
+
+@media (max-width: 520px) {
+	.fx-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.fx-session-page, .fx-home { overflow-wrap: anywhere; }
+.fx-session-page .manager-actions .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* The free places only show in the "Acceptés" tab */
+.fx-players[data-filter="ALL"] .fx-free { display: none; }
+
+/* Long team or group names must not widen the page on phones */
+.fx-filters form { min-width: 0; }
+.fx-filters select { width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+
+/* Tasks: the table and the "Je peux aider" select stay inside the narrow column */
+#tasksDetailedZone { width: 100%; table-layout: fixed; }
+#tasksDetailedZone td { overflow-wrap: anywhere; }
+.task-offer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.task-offer label { flex-basis: 100%; }
+.task-offer select { flex: 1; min-width: 0; max-width: 100%; }
+
+/* ---------- Status menu: the chip opens the statuses the player may switch to ---------- */
+
+.fx-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.fx-chip--large { padding: 6px 14px; font-size: 0.95rem; }
+
+.fx-status-menu {
+	position: relative;
+	display: inline-block;
+}
+
+.fx-status-menu > summary {
+	gap: 4px;
+	list-style: none;
+	cursor: pointer;
+	min-height: 28px;
+	box-shadow: inset 0 0 0 1px currentColor;
+	transition: filter 150ms ease-out;
+}
+
+.fx-status-menu > summary::-webkit-details-marker { display: none; }
+.fx-status-menu > summary:hover { filter: brightness(0.96); }
+.fx-status-menu > summary:focus-visible { outline: 3px solid var(--sky-300); outline-offset: 2px; }
+.fx-status-menu > summary svg { transition: transform 150ms ease-out; }
+.fx-status-menu[open] > summary svg { transform: rotate(180deg); }
+.fx-status-menu--large > summary { min-height: 40px; padding: 6px 14px; font-size: 0.95rem; }
+
+.fx-status-pop {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	z-index: 30;
+	width: max-content;
+	min-width: 230px;
+	max-width: min(320px, calc(100vw - 32px));
+	padding: 8px;
+	border: 1px solid var(--gray-200);
+	border-radius: 14px;
+	background: var(--surface);
+	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.fx-status-pop-title {
+	margin: 2px 8px 6px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--gray-500);
+}
+
+.fx-status-options { flex-direction: column; gap: 2px; }
+
+.fx-status-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 48px;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: var(--text-strong);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.fx-status-option:hover, .fx-status-option:focus-visible { background: var(--gray-100); }
+.fx-status-option:focus-visible { outline: 2px solid var(--sky-300); }
+.fx-status-option .fx-dot { flex: none; width: 12px; height: 12px; }
+.fx-status-option span { display: flex; flex-direction: column; }
+.fx-status-option small { color: var(--gray-500); font-size: 0.82rem; font-weight: 400; }
+
+/* In the session cards the menu stays above the link that covers the card */
+.fx-session .fx-status-menu { z-index: 2; }
+.fx-session .fx-status-menu[open] { z-index: 31; }
+
+/* ---------- Dialog (message before a Forfait) ---------- */
+
+.fx-dialog {
+	width: min(440px, calc(100vw - 32px));
+	padding: 0;
+	border: 0;
+	border-radius: 18px;
+	background: var(--surface);
+	color: var(--text-strong);
+	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+}
+
+.fx-dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
+.fx-dialog[open] { animation: fx-dialog-in 200ms ease-out; }
+
+@keyframes fx-dialog-in {
+	from { opacity: 0; transform: translateY(12px) scale(0.98); }
+	to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fx-dialog[open] { animation: none; }
+}
+
+.fx-dialog form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 22px;
+}
+
+.fx-dialog h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.fx-dialog label { font-weight: 600; color: var(--text-strong); }
+
+.fx-dialog textarea {
+	width: 100%;
+	min-height: 84px;
+	padding: 10px 12px;
+	border: 1px solid var(--gray-300);
+	border-radius: 10px;
+	background: var(--surface);
+	color: var(--text-strong);
+	font: inherit;
+	font-size: 1rem;
+	resize: vertical;
+}
+
+.fx-dialog textarea:focus { outline: 3px solid var(--sky-300); outline-offset: 1px; border-color: var(--navy-500); }
+
+.fx-dialog-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 6px;
+}
+
+.fx-dialog-actions .fx-btn { flex: 0 1 auto; min-height: 44px; }
+.fx-btn--ghost { color: var(--gray-700); border-color: var(--gray-300); }
+.fx-btn--primary { color: #fff; background: #b42318; border-color: #b42318; }
+.fx-btn--primary:hover { background: #9a1d14; }
+
+@media (max-width: 759px) {
+	/* On a phone the dialog sits at the bottom, within reach of the thumb, and stays compact */
+	.fx-dialog { width: calc(100vw - 24px); margin: auto auto calc(12px + env(safe-area-inset-bottom)); border-radius: 16px; }
+	.fx-dialog form { gap: 8px; padding: 16px; }
+	.fx-dialog h2 { margin: 0; font-size: 1.05rem; }
+	.fx-dialog label { font-size: 0.875rem; font-weight: 500; color: var(--gray-700); }
+	.fx-dialog-text { font-size: 0.95rem; }
+	.fx-dialog textarea { min-height: 64px; padding: 8px 10px; resize: none; }
+	.fx-dialog textarea:focus { outline-width: 2px; }
+	.fx-dialog-actions { margin-top: 4px; }
+	.fx-dialog-actions .fx-btn { flex: 0 0 auto; min-height: 44px; padding: 8px 16px; font-size: 0.95rem; white-space: nowrap; }
+	.fx-dialog-actions .fx-btn:last-child { flex: 1 1 auto; }
+}
+
+/* Home: the whole "next session" card opens the session */
+
+/* ---------- Confirmation dialog and small helpers ---------- */
+
+.fx-dialog-text { margin: 0; font-size: 1.05rem; color: var(--text-strong); }
+.fx-btn--confirm { color: #fff; background: var(--navy-700); border-color: var(--navy-700); }
+.fx-btn--confirm:hover { background: var(--navy-900); }
+.fx-inline-form { margin: 0; }
+.fx-btn-small { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 14px; font-size: 0.9rem; }
+
+.fx-link-danger {
+	min-height: 40px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--red-700);
+	font: inherit;
+	font-size: 0.9rem;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.fx-link-danger:hover { background: none; color: var(--red-700); text-decoration-thickness: 2px; }
+
+/* ---------- Compositions ---------- */
+
+.fx-compo-list {
+	display: grid;
+	gap: 20px;
+}
+
+@media (min-width: 900px) {
+	.fx-compo-list { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+}
+
+.fx-compo {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	padding: 14px;
+	border: 1px solid var(--gray-200);
+	border-radius: 14px;
+	background: var(--surface-alt);
+	scroll-margin-top: 64px;
+}
+
+.fx-compo-form { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+
+.fx-compo-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.fx-compo-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fx-compo-name h3 { margin: 0; font-size: 1.05rem; }
+.fx-compo-rename { display: none; }
+.fx-compo-rename input { width: 100%; min-height: 44px; font-size: 1rem; }
+.fx-compo.is-editing .fx-compo-name h3 { display: none; }
+.fx-compo.is-editing .fx-compo-rename { display: block; }
+.fx-compo.is-editing .fx-compo-edit { display: none; }
+
+.fx-compo-help { display: none; margin: 0; }
+.fx-compo.is-editing .fx-compo-help { display: block; }
+
+.fx-compo-actions { display: none; gap: 8px; }
+.fx-compo.is-editing .fx-compo-actions { display: flex; }
+.fx-compo-actions .btn { flex: 1; min-height: 44px; justify-content: center; }
+.fx-compo-delete { margin: 0; text-align: right; }
+
+/* The pitch keeps its proportions; players are placed in percent of its size */
+.fx-pitch {
+	position: relative;
+	width: 100%;
+	max-width: 460px;
+	margin: 0 auto;
+	aspect-ratio: 2 / 3;
+	border-radius: 12px;
+	touch-action: manipulation;
+}
+
+.fx-pitch--foot {
+	color: rgba(255, 255, 255, 0.75);
+	background:
+		repeating-linear-gradient(180deg, transparent 0 8.33%, rgba(255, 255, 255, 0.045) 8.33% 16.66%),
+		#1f6b35;
+}
+
+.fx-pitch--volley {
+	color: rgba(255, 255, 255, 0.85);
+	background: #d9824a;
+}
+
+.fx-pitch-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fx-pitch.is-target { box-shadow: inset 0 0 0 4px var(--sky-300); }
+.fx-compo.has-selection .fx-pitch { cursor: crosshair; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.8); }
+
+.fx-token {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	width: 64px;
+	min-height: 48px;
+	padding: 2px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: var(--text-strong);
+	font: inherit;
+	cursor: default;
+}
+
+.fx-token img {
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	object-fit: cover;
+	background: var(--surface);
+	border: 2px solid var(--surface);
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.fx-token span {
+	max-width: 100%;
+	padding: 1px 5px;
+	border-radius: 6px;
+	font-size: 0.72rem;
+	font-weight: 600;
+	line-height: 1.3;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fx-pitch .fx-token {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	z-index: 1;
+}
+
+.fx-pitch .fx-token span { background: rgba(15, 23, 42, 0.72); color: #fff; }
+
+.fx-bench {
+	padding: 10px;
+	border-radius: 12px;
+	background: var(--surface);
+	border: 1px dashed var(--gray-300);
+}
+
+.fx-bench h4 { margin: 0 0 6px; font-size: 0.85rem; color: var(--gray-700); }
+.fx-bench-players { display: flex; flex-wrap: wrap; gap: 4px; min-height: 52px; }
+
+/* Edit mode: players can be grabbed and tapped */
+.fx-compo.is-editing .fx-token { cursor: grab; touch-action: none; }
+.fx-compo.is-editing .fx-token:hover img { border-color: var(--sky-300); }
+.fx-token:focus-visible { outline: 3px solid var(--sky-300); outline-offset: 1px; }
+.fx-token.is-selected img { border-color: var(--navy-500); box-shadow: 0 0 0 3px var(--sky-300); }
+.fx-token.is-dragging { position: relative; z-index: 40; cursor: grabbing; opacity: 0.9; }
+.fx-pitch .fx-token.is-dragging { position: absolute; }
+.fx-compo-edit { flex: none; white-space: nowrap; }
+
+/* ---------- Forms with a label above each field ---------- */
+
+.fx-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	text-align: left;
+}
+
+.fx-form h3 { margin: 0; font-size: 1.05rem; }
+.fx-field { display: flex; flex-direction: column; gap: 4px; }
+.fx-field label { font-weight: 600; font-size: 0.92rem; color: var(--text-strong); }
+
+.fx-field input,
+.fx-field select,
+.fx-field textarea {
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 12px;
+	border: 1px solid var(--gray-300);
+	border-radius: 10px;
+	background: var(--surface);
+	color: var(--text-strong);
+	font: inherit;
+	font-size: 1rem;
+}
+
+.fx-field input[type="number"] { max-width: 120px; }
+.fx-field input:focus, .fx-field select:focus, .fx-field textarea:focus { outline: 3px solid var(--sky-300); outline-offset: 1px; border-color: var(--navy-500); }
+.fx-form input[type="submit"] { align-self: flex-start; min-height: 44px; }
+
+.fx-session-page td.carpool-action { text-align: left; vertical-align: top; }
+
+/* ---------- Drop-down lists: one look everywhere, the arrow close to the text ---------- */
+
+select:not([multiple]):not([size]) {
+	-webkit-appearance: none;
+	appearance: none;
+	min-height: 40px;
+	padding: 6px 34px 6px 12px;
+	border-radius: 10px;
+	background-color: var(--surface);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235d6778' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	background-size: 14px 14px;
+	color: var(--text-strong);
+	cursor: pointer;
+	text-overflow: ellipsis;
+}
+
+@media screen {
+	:root[data-theme="dark"] select:not([multiple]):not([size]) {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b7c0ce' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+}
+
+select:not([multiple]):not([size]):hover { border-color: var(--gray-500); }
+select option:disabled { color: var(--gray-500); }
+
+/* ---------- My account: one card per team membership ---------- */
+
+.fx-memberships { display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+
+.fx-membership {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px 12px;
+	align-items: end;
+	margin: 0;
+	padding: 14px;
+	border: 1px solid var(--gray-200);
+	border-radius: 14px;
+	background: var(--surface);
+}
+
+.fx-membership-team { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.fx-membership-team.fx-field { flex-direction: column; align-items: stretch; gap: 4px; }
+.fx-membership .fx-field select { width: 100%; }
+.fx-membership-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-membership-actions input { min-height: 44px; }
+
+@media (min-width: 760px) {
+	.fx-membership { grid-template-columns: minmax(180px, 2fr) 1fr 1fr auto; }
+	.fx-membership-team, .fx-membership-actions { grid-column: auto; }
+	.fx-membership--join .fx-membership-team { grid-column: auto; }
+}
+.fx-session a.fx-stretch, .fx-status-menu > summary, .fx-token { -webkit-tap-highlight-color: transparent; }
+
+/* Composition: empty spots of the chosen format, one color per team */
+.fx-spot {
+	position: absolute;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	transform: translate(-50%, -50%);
+	border: 2px dashed rgba(255, 255, 255, 0.75);
+	background: rgba(255, 255, 255, 0.08);
+	pointer-events: none;
+}
+
+.fx-spot--team1 { border-color: rgba(255, 214, 102, 0.9); }
+.fx-spot.is-taken { display: none; }
+.fx-compo.has-selection .fx-spot { background: rgba(255, 255, 255, 0.22); }
+
+/* New composition: format and pitch chosen in a small panel */
+.fx-compo-new { position: relative; }
+.fx-compo-new > summary { list-style: none; cursor: pointer; }
+.fx-compo-new > summary::-webkit-details-marker { display: none; }
+
+.fx-compo-new-form {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 8px);
+	z-index: 30;
+	width: min(320px, calc(100vw - 48px));
+	padding: 16px;
+	border: 1px solid var(--gray-200);
+	border-radius: 14px;
+	background: var(--surface);
+	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.fx-compo-new-form .fx-hint { margin: 0; }
+.fx-compo-new-form .btn { min-height: 44px; justify-content: center; }
+
+/* ---------- Session list: period switch, team chips and group filter ---------- */
+
+.fx-list-filters { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+
+.fx-segmented {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	max-width: 360px;
+	padding: 4px;
+	border-radius: 12px;
+	background: var(--gray-200);
+}
+
+.fx-segmented a {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	border-radius: 9px;
+	color: var(--gray-700);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.fx-segmented a[aria-current="page"] { background: var(--surface); color: var(--text-strong); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15); }
+
+.fx-chips {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	padding-bottom: 4px;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.fx-chips::-webkit-scrollbar { display: none; }
+/* Filter chips go to the next line instead of scrolling sideways (the alphabet keeps its single scrolling row); a very long team name is cut */
+.fx-chips:not(.fx-letters) { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; }
+.fx-chips:not(.fx-letters) .fx-chip-link { display: block; flex: 0 1 auto; max-width: 100%; line-height: 36px; overflow: hidden; text-overflow: ellipsis; }
+
+.fx-chip-link {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	min-height: 38px;
+	padding: 0 14px;
+	border-radius: 999px;
+	border: 1px solid var(--gray-300);
+	background: var(--surface);
+	color: var(--gray-700);
+	font-size: 0.92rem;
+	font-weight: 600;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.fx-chip-link:hover { border-color: var(--gray-500); }
+.fx-chip-link[aria-current="true"] { background: var(--navy-700); border-color: var(--navy-700); color: #fff; }
+
+.fx-group-filter { display: flex; flex-direction: column; gap: 4px; max-width: 420px; margin: 0; }
+.fx-group-filter label { font-size: 0.85rem; font-weight: 600; color: var(--gray-700); }
+.fx-group-filter select { width: 100%; }
+.fx-empty { padding: 24px; border: 1px dashed var(--gray-300); border-radius: 14px; text-align: center; color: var(--gray-500); }
+
+@media screen {
+	:root[data-theme="dark"] .fx-chip-link[aria-current="true"] { background: var(--sky-300); border-color: var(--sky-300); color: #0b1830; }
+}
+.fx-chips a.fx-chip-link, .fx-segmented a { text-decoration: none; }
+/* The two teams of a composition: bottom half in dark labels, top half in amber labels */
+.fx-pitch .fx-token.is-top span { background: rgba(255, 196, 61, 0.95); color: #2b1d00; }
+.fx-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-weight: 600; color: var(--text-strong); cursor: pointer; }
+.fx-check input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--navy-700); }
+
+/* ---------- Cards opening a page: the whole card is the link, the inner links and buttons stay above it ---------- */
+
+.fx-linkcard { position: relative; transition: border-color 0.15s, box-shadow 0.15s; }
+.fx-linkcard a.fx-stretch { color: var(--text-strong); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.fx-linkcard a.fx-stretch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.fx-linkcard a.fx-stretch:focus { outline: none; }
+.fx-linkcard:has(a.fx-stretch:focus-visible) { outline: 3px solid var(--navy-500); outline-offset: 2px; }
+.fx-linkcard a:not(.fx-stretch), .fx-linkcard button, .fx-linkcard input, .fx-linkcard select, .fx-linkcard summary { position: relative; z-index: 1; }
+@media (hover: hover) {
+	.fx-linkcard:hover { border-color: var(--gray-500); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); }
+}
+
+/* ---------- Sorting chips ---------- */
+
+.fx-sort { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.fx-sort-label { font-size: 0.875rem; font-weight: 600; color: var(--gray-500); }
+.fx-chip-link span[aria-hidden] { margin-left: 6px; }
+
+/* ---------- Teams list ---------- */
+
+.fx-teams {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+	gap: 12px;
+	margin: 0 0 20px;
+	padding: 0;
+	list-style: none;
+}
+
+.fx-team-card {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 14px;
+	padding: 16px;
+	border: 1px solid var(--gray-200);
+	border-radius: 16px;
+	background: var(--surface);
+}
+
+.fx-team-card .team-logo-large,
+.fx-team-card .team-monogram.team-logo-large { width: 56px; height: 56px; max-width: none; border-radius: 14px; font-size: 1.15rem; object-fit: contain; }
+.fx-team-card-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fx-team-card-name { font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
+.fx-team-card-stats { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.fx-team-card-stats > div { padding: 8px 12px; border-radius: 10px; background: var(--gray-100); }
+.fx-team-card-stats dt { font-size: 0.78rem; font-weight: 600; color: var(--gray-500); }
+.fx-team-card-stats dd { margin: 0; font-size: 0.82rem; color: var(--gray-500); }
+.fx-team-card-stats dd strong { margin-right: 2px; font-size: 1.15rem; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+
+/* ---------- Team page ---------- */
+
+.fx-team-hero { padding-bottom: 18px; }
+.fx-team-id { display: flex; align-items: center; gap: 16px; }
+.fx-team-id .team-logo-large,
+.fx-team-id .team-monogram.team-logo-large { flex: none; width: 72px; height: 72px; max-width: none; border-radius: 18px; font-size: 1.5rem; object-fit: contain; }
+.fx-team-id-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fx-team-id h1 { margin: 0; font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 600;  line-height: 1.15; overflow-wrap: anywhere; }
+.fx-team-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--gray-700); font-weight: 600; }
+.fx-team-meta a { overflow-wrap: anywhere; }
+
+.fx-badge {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: var(--s-APPROVED-bg);
+	color: var(--s-APPROVED-fg);
+	font-size: 0.78rem;
+	font-weight: 600;
+}
+
+.fx-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+	gap: 8px;
+	margin: 18px 0 0;
+}
+
+.fx-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--gray-100); }
+.fx-stats dd { margin: 0; font-size: 1.35rem; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.fx-stats dt { font-size: 0.78rem; font-weight: 600; line-height: 1.25; color: var(--gray-500); }
+
+.fx-team-logo-edit { margin-top: 14px; }
+.fx-team-logo-edit > summary { list-style: none; display: inline-flex; cursor: pointer; }
+.fx-team-logo-edit > summary::-webkit-details-marker { display: none; }
+.fx-team-logo-edit .fx-form { max-width: 420px; margin-top: 12px; }
+.fx-team-logo-edit .btn { align-self: flex-start; min-height: 44px; }
+
+.fx-tabs--page { gap: 4px; margin-bottom: 18px; }
+.fx-tabs--page .fx-tab { height: 46px; padding: 0 12px; font-size: 0.95rem; font-weight: 600; text-decoration: none; }
+.fx-tabs--page .fx-tab:hover { color: var(--text-strong); }
+.fx-tab[aria-current="page"] { color: var(--text-strong); font-weight: 600; border-bottom-color: var(--text-strong); }
+.fx-tab:focus-visible { outline: 3px solid var(--sky-300); outline-offset: -3px; border-radius: 6px; }
+
+.fx-team-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.fx-team-toolbar .fx-group-filter { flex: 1 1 260px; }
+.fx-team-toolbar form { margin: 0; }
+.fx-team-toolbar .btn { min-height: 44px; }
+
+/* Next training and next match */
+.fx-upcoming-grid { display: grid; gap: 12px; margin-bottom: 16px; }
+@media (min-width: 760px) { .fx-upcoming-grid { grid-template-columns: 1fr 1fr; } }
+.fx-upcoming { margin: 0; border-top: 4px solid var(--navy-500); }
+.fx-upcoming.is-competition { border-top-color: var(--amber-600); }
+.fx-upcoming.is-empty { border-top-color: var(--gray-300); }
+.fx-upcoming h3 { margin: 0 0 4px; font-size: 1.15rem; font-weight: 600; }
+.fx-upcoming h3::first-letter { text-transform: uppercase; }
+.fx-upcoming-name { margin: 0 0 8px; font-weight: 600; color: var(--gray-700); }
+.fx-upcoming .fx-gauge { margin: 8px 0 4px; }
+.fx-upcoming-meta { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.fx-upcoming-meta li { display: grid; grid-template-columns: 104px 1fr; gap: 8px; }
+.fx-upcoming-meta li > span:first-child { color: var(--gray-500); font-weight: 600; }
+.fx-upcoming-comment q { color: var(--gray-700); font-style: italic; }
+
+/* Blog posts */
+.fx-blog-new { display: flex; justify-content: flex-end; margin: 0 0 16px; }
+.fx-blog-new .btn { min-height: 44px; }
+.fx-post { margin-bottom: 14px; }
+.fx-post.is-sticky { border-left: 4px solid var(--amber-600); }
+.fx-post-head { display: flex; align-items: center; gap: 10px; }
+.fx-post-avatar img { display: block; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.fx-post-by { margin: 0; font-size: 0.88rem; color: var(--gray-500); }
+.fx-post-by a { font-weight: 600; }
+.fx-post-title { margin: 12px 0 8px; font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
+.fx-post-title a { color: var(--text-strong); text-decoration: none; }
+.fx-post-title a:hover { text-decoration: underline; }
+.fx-post-body { line-height: 1.6; overflow-wrap: anywhere; }
+.fx-post-body img, .fx-post-body iframe, .fx-post-body video { max-width: 100%; height: auto; }
+.fx-post-body table { display: block; max-width: 100%; overflow-x: auto; }
+.fx-post-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--gray-200); font-size: 0.9rem; }
+.fx-post-comments { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-weight: 600; }
+.fx-post-actions { display: flex; align-items: center; gap: 16px; margin: 0 0 0 auto; }
+
+/* Match name and scores in the session cards */
+.fx-session-meta .fx-session-name { font-weight: 600; color: var(--gray-700); }
+.fx-scores { display: inline-flex; gap: 4px; }
+.fx-scores span { padding: 0 6px; border-radius: 6px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--gray-100); color: var(--gray-700); }
+.fx-scores .is-win { background: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
+.fx-scores .is-loss { background: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
+
+/* Members */
+.fx-members { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+@media (min-width: 900px) { .fx-members { grid-template-columns: 1fr 1fr; } }
+
+.fx-member {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--gray-200);
+	border-radius: 14px;
+	background: var(--surface);
+}
+
+.fx-member-avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.fx-member-main { flex: 1; min-width: 0; }
+.fx-member-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.fx-member-name { font-weight: 600; overflow-wrap: anywhere; }
+.fx-member-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.fx-member-counters { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0 0; font-size: 0.85rem; color: var(--gray-700); }
+.fx-member-counters b { color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.fx-counter { color: var(--c); font-weight: 600; }
+.fx-counter b { color: inherit; }
+.fx-member-login { flex: none; font-size: 0.78rem; color: var(--gray-500); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.fx-tag {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+	padding: 0 9px;
+	border-radius: 999px;
+	background: var(--gray-100);
+	color: var(--gray-700);
+	font-size: 0.78rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.fx-tag.is-ok { background: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
+.fx-tag.is-ko { background: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
+.fx-tag.is-regular { color: var(--text-strong); font-weight: 600; box-shadow: inset 0 0 0 1px var(--gray-300); background: var(--surface); }
+
+/* Managers' tools */
+.fx-team-manage h2 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 600; }
+.fx-team-manage .fx-form + .fx-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--gray-200); }
+.fx-team-manage > .fx-form-actions { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--gray-200); }
+.fx-form-grid { display: grid; gap: 12px; }
+@media (min-width: 600px) { .fx-form-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .fx-form-grid { grid-template-columns: repeat(4, 1fr); } }
+.fx-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.fx-form-actions .btn, .fx-form-actions input[type="submit"] { min-height: 44px; }
+.fx-form .fx-form-actions input[type="submit"] { align-self: auto; }
+
+/* Ranking */
+.fx-ranking-layout { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) { .fx-ranking-layout { grid-template-columns: 300px 1fr; } }
+.fx-ranking-layout > .fx-card { margin: 0; }
+.fx-ranking-form .btn { min-height: 44px; justify-content: center; }
+.fx-ranking { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+
+.fx-rank {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	padding: 8px 14px 8px 10px;
+	border: 1px solid var(--gray-200);
+	border-radius: 12px;
+	background: var(--surface);
+}
+
+.fx-rank-num { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--gray-100); color: var(--gray-700); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fx-rank-num.is-tie { background: transparent; color: var(--gray-500); }
+.fx-rank.is-rank1 .fx-rank-num { background: #f2c230; color: #3b2a00; }
+.fx-rank.is-rank2 .fx-rank-num { background: #c9d1db; color: #1b2333; }
+.fx-rank.is-rank3 .fx-rank-num { background: #dc9f72; color: #3a1d06; }
+.fx-rank-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.fx-rank-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fx-rank-value { flex: none; font-size: 1.05rem; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+/* Submit inputs are blue by default: the secondary and destructive ones keep their own look */
+input[type="submit"].btn:not(.btn-primary) { background: var(--surface); border-color: var(--gray-300); color: var(--gray-900); }
+input[type="submit"].btn:not(.btn-primary):hover { border-color: var(--navy-500); color: var(--link); }
+input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover { padding: 0 4px; border: 0; background: none; color: var(--red-700); font-weight: 600; text-decoration: underline; }
+
+/* ---------- Players list ---------- */
+
+.fx-letters .fx-chip-link { min-width: 40px; justify-content: center; padding: 0 10px; }
+.fx-people { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+@media (min-width: 1100px) { .fx-people { grid-template-columns: 1fr 1fr; } }
+
+.fx-person {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 10px 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--gray-200);
+	border-radius: 14px;
+	background: var(--surface);
+}
+
+.fx-person-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fx-person-teams { font-size: 0.85rem; color: var(--gray-700); }
+.fx-person-dates { font-size: 0.78rem; }
+.fx-person-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.fx-person-stats > div { display: flex; flex-direction: column-reverse; padding: 6px 10px; border-radius: 10px; background: var(--gray-100); }
+.fx-person-stats dt { font-size: 0.72rem; font-weight: 600; color: var(--gray-500); }
+.fx-person-stats dd { margin: 0; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+
+@media (min-width: 640px) {
+	.fx-person { grid-template-columns: auto 1fr auto; }
+	.fx-person-stats { grid-column: auto; grid-template-columns: repeat(3, 72px); }
+	.fx-person-stats > div { align-items: center; }
+}
+
+/* ---------- Player page ---------- */
+
+.fx-profile-id { display: flex; align-items: center; gap: 16px; }
+.fx-profile-avatar { flex: none; width: 80px; height: 80px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--gray-200); }
+.fx-profile-id h1 { margin: 0; font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 600; overflow-wrap: anywhere; }
+.fx-profile-actions { margin-top: 14px; }
+.fx-profile-actions .btn { min-height: 44px; }
+
+.fx-profile-grid { display: grid; gap: 0 20px; }
+@media (min-width: 860px) { .fx-profile-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+.fx-card-title { margin: 0 0 12px; font-size: 1.15rem; font-weight: 600; }
+.fx-card-title--next { margin-top: 20px; }
+
+.fx-info { display: grid; gap: 0; margin: 0; }
+.fx-info > div { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gray-200); }
+.fx-info > div:last-child { border-bottom: 0; }
+.fx-info dt { color: var(--gray-500); font-weight: 600; font-size: 0.9rem; }
+.fx-info dd { margin: 0; color: var(--text-strong); font-weight: 600; overflow-wrap: anywhere; }
+
+.fx-player-teams { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fx-player-teams li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 12px; }
+.fx-player-teams .team-logo { flex: none; margin: 0; }
+.fx-player-team-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fx-player-team-text .fx-stretch { font-weight: 600; }
+.fx-player-team-text .fx-member-tags { margin: 0; }
+
+.fx-activity { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fx-activity-item { display: flex; gap: 14px; padding: 12px 14px; border: 1px solid var(--gray-200); border-radius: 14px; background: var(--surface); }
+.fx-activity-item .fx-session-time { flex: none; min-width: 48px; }
+.fx-activity-year { font-size: 0.75rem; color: var(--gray-500); }
+.fx-activity-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.fx-activity-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.fx-activity-title .fx-stretch { font-weight: 600; }
+.fx-activity-scores { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; font-size: 0.85rem; color: var(--gray-700); }
+.fx-activity-scores .is-win { color: var(--s-APPROVED-fg); }
+.fx-activity-scores .is-loss { color: var(--s-DECLINED-fg); }
+.fx-activity-item .fx-session-time { gap: 0; }
+
+/* Participants: the player's message and the "did not play last time" mention, right under the name */
+.fx-player-sub:has(.fx-player-msg) { display: flex; flex-wrap: wrap; min-width: 0; white-space: nowrap; }
+.fx-player-sub:has(.fx-player-msg) > span { flex: none; white-space: pre; }
+.fx-player-sub:has(.fx-player-msg) > span.fx-player-msg { flex: 1 1 6em; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: italic; color: var(--gray-700); }
+.fx-player[open] .fx-player-sub:has(.fx-player-msg) { flex-wrap: wrap; white-space: normal; }
+.fx-player[open] .fx-player-sub:has(.fx-player-msg) > span.fx-player-msg { white-space: normal; }
+/* "Did not play last time": a small label next to the name; on a narrow row the name and then the label get cut */
+.fx-player-sub > .is-ok, .fx-player-sub > .is-ko, .fx-player-count { white-space: nowrap; }
+.fx-player-name > :first-child { flex: 0 1 auto; min-width: 3em; }
+.fx-person-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fx-rank-name { flex: 0 1 auto; }
+.fx-rank-value { margin-left: auto; }
+
+/* ---------- Pages from the former site, brought to the same look ---------- */
+
+/* Counters: compact tiles, three or more a row like the team and player pages */
+.stat-tiles { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-bottom: 20px; }
+.stat-tile { gap: 2px; padding: 10px 12px; border-radius: 12px; box-shadow: none; }
+.stat-tile strong { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat-tile span { display: flex; align-items: flex-start; gap: 6px; font-size: 0.78rem; font-weight: 600; line-height: 1.25; }
+.stat-tile .fx-dot { flex: none; margin-top: 3px; }
+
+/* Footer: the administrators' links folded */
+.fx-footer-admin > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.fx-footer-admin > summary::-webkit-details-marker { display: none; }
+.fx-footer-admin > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 0 0 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.15s; }
+.fx-footer-admin[open] > summary::after { margin-top: 3px; transform: rotate(225deg); }
+
+/* My sessions: four weeks */
+.fx-page-intro { margin: -6px 0 14px; }
+.fx-week-nav { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 18px; }
+.fx-week-nav .btn { min-height: 44px; }
+.fx-week { margin-bottom: 22px; }
+.fx-week-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 1.1rem; font-weight: 600; }
+.fx-week .fx-day:first-child { margin-top: 0; }
+.fx-copy { overflow-wrap: anywhere; }
+
+/* Sign in, account creation, password */
+.fx-auth { max-width: 440px; margin: 8px auto 24px; padding: 24px; }
+.fx-auth--wide { max-width: 620px; }
+.fx-auth h1 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 600; }
+.fx-auth > .fx-hint { margin-bottom: 18px; }
+.fx-auth .fx-form { gap: 14px; }
+.fx-auth .fx-auth-submit, .fx-auth .fx-form input.fx-auth-submit { align-self: stretch; width: 100%; min-height: 48px; justify-content: center; font-size: 1rem; }
+.fx-auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 16px; }
+.fx-auth-links a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; }
+.fx-form-grid--2 { grid-template-columns: 1fr; }
+@media (min-width: 560px) { .fx-form-grid--2 { grid-template-columns: 1fr 1fr; } }
+.fx-input-short { max-width: 140px; }
+.fx-auth .form-separator { margin: 0; text-align: center; color: var(--gray-500); font-weight: 600; }
+.fx-warn { display: block; margin-top: 4px; color: #b45309; font-weight: 600; }
+[data-theme="dark"] .fx-warn { color: #fbbf24; }
+.fx-auth h1 + .fx-form { margin-top: 14px; }
+#fxConfirmText { white-space: pre-line; }
+.fx-item-delete { margin-left: 8px; font-size: .9rem; }
+/* Small round cross to remove an item (task, carpool request) */
+.fx-x { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-left: 4px; border-radius: 50%; background: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); font-size: 18px; line-height: 1; font-weight: 600; text-decoration: none; vertical-align: middle; position: relative; }
+.fx-x::after { content: ""; position: absolute; inset: -9px; }
+.fx-x:hover { background: var(--s-DECLINED); color: #fff; text-decoration: none; }
+/* Blog entry editor: the toolbar groups its buttons instead of widening the page on a phone */
+.form-card form, .form-card .field { min-width: 0; max-width: 100%; }
+.form-card .ck.ck-editor { max-width: 100%; }
+.form-card .ck-editor__editable { min-height: 260px; }
+.form-card .check-row { align-items: flex-start; overflow-wrap: anywhere; }
+.form-card .field { grid-template-columns: minmax(0, 1fr); }
+
+/* Player stats: one card per session group, then the totals */
+.fx-stats-section { margin-top: 24px; }
+.fx-stats-section > h2 { margin: 0 0 12px; }
+.fx-group-stats { display: grid; gap: 10px; margin: 0 0 10px; padding: 0; list-style: none; }
+@media (min-width: 900px) { .fx-group-stats { grid-template-columns: 1fr 1fr; } }
+.fx-group-stat { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--gray-200); border-radius: 14px; background: var(--surface); }
+.fx-group-stat.is-total { margin-bottom: 14px; border-color: var(--navy-500); }
+.fx-group-stat-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fx-group-stat-text { display: flex; flex-direction: column; min-width: 0; }
+.fx-group-stat-head img { flex: none; width: 36px; height: 36px; object-fit: contain; }
+.fx-group-stat-name { font-weight: 600; color: var(--text-strong); }
+.fx-group-stat-team { font-size: .82rem; }
+.fx-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.fx-stat-grid > div { display: flex; flex-direction: column-reverse; padding: 6px 10px; border-radius: 10px; background: var(--gray-100); min-width: 0; }
+.fx-stat-grid dt { font-size: .72rem; font-weight: 600; color: var(--gray-500); }
+.fx-stat-grid dd { margin: 0; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.fx-stat-grid dd small { font-weight: 600; color: var(--gray-500); }
+.fx-stat-grid .is-win dd { color: var(--s-APPROVED-fg); }
+.fx-stat-grid .is-loss dd { color: var(--s-DECLINED-fg); }
+
+/* Playgrounds list */
+.fx-places { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.fx-place { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--gray-200); border-radius: 14px; background: var(--surface); }
+.fx-place-main { display: flex; flex-direction: column; min-width: 0; }
+.fx-place-name { font-weight: 600; }
+.fx-place-count { flex: none; font-size: .82rem; color: var(--gray-500); text-align: right; }
+.fx-place-count strong { display: block; font-size: 1.1rem; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.fx-stat-grid dt::first-letter { text-transform: uppercase; }
+.fx-group-stat-head .team-logo { margin: 0; }
+
+/* Session tasks: who brings what, then the offer to help */
+.fx-tasks { display: grid; gap: 12px; }
+.fx-task-alert { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--s-REMOVED-bg); color: var(--s-REMOVED-fg); font-weight: 600; font-size: .92rem; }
+.fx-task-alert.is-urgent { background: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
+.fx-task-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fx-task { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--gray-100); }
+.fx-task-type { font-weight: 600; color: var(--text-strong); font-size: .92rem; }
+.fx-task-people { display: flex; flex-wrap: wrap; gap: 6px; }
+.fx-task-person { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--gray-200); font-size: .9rem; }
+.fx-task-person img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.fx-task-person a:not(.fx-x) { font-weight: 600; padding-right: 4px; }
+.fx-task-person .fx-x { width: 22px; height: 22px; margin-left: 0; font-size: 15px; }
+.fx-task-offer { display: grid; gap: 6px; padding-top: 4px; }
+.fx-task-offer label { font-size: .88rem; font-weight: 600; color: var(--gray-700); }
+.fx-task-offer-row { display: flex; gap: 8px; }
+.fx-task-offer-row select { flex: 1; min-width: 0; }
+.fx-tasks, .fx-task-offer { grid-template-columns: minmax(0, 1fr); }
+.fx-task-offer-row select { width: auto; max-width: 100%; text-overflow: ellipsis; }
+
+/* Session header: logo beside the team, group and date, whatever the screen width */
+.fx-head-id { display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1 1 320px; }
+.fx-head-logo { flex: none; display: block; line-height: 0; }
+.fx-head-logo .team-logo, .fx-head-logo .team-monogram { width: 48px; height: 48px; margin: 0; border-radius: 12px; font-size: 1rem; }
+.fx-head-text { min-width: 0; }
+.fx-head-team { display: flex; flex-wrap: wrap; gap: 0 6px; font-size: .88rem; line-height: 1.35; color: var(--gray-500); font-weight: 500; }
+.fx-head-team strong { color: var(--gray-700); font-weight: 600; }
+.fx-head-text h1 { margin-top: 2px; line-height: 1.15; }
+@media (max-width: 760px) {
+	.fx-head-logo .team-logo, .fx-head-logo .team-monogram { width: 40px; height: 40px; border-radius: 10px; font-size: .85rem; }
+	.fx-head-text h1 { font-size: 1.45rem; }
+	.fx-head-nav { flex-wrap: nowrap; }
+	.fx-head-nav .btn { flex: 1 1 0; min-width: 0; min-height: 40px; white-space: normal; font-size: .85rem; line-height: 1.2; text-align: center; }
+}
+
+/* Messages posted on a session: easy to spot in the lists and in the session sub-menu */
+.fx-comment-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 10px 3px 8px; border-radius: 12px; line-height: 1.3; background: #e7efff; color: #1d3f87; font-weight: 600; text-decoration: none; }
+.fx-comment-pill:hover { background: #d6e3ff; text-decoration: none; }
+.fx-comment-pill b { font-weight: 600; }
+.fx-comment-pill svg { flex: none; }
+.fx-comment-pill span { font-weight: 500; }
+:root[data-theme="dark"] .fx-comment-pill { background: #1a2b4d; color: var(--sky-300); }
+/* Comment count: a plain figure next to the label */
+.fx-jump-count { margin-left: 6px; color: var(--gray-500); font-variant-numeric: tabular-nums; }
+.fx-jump a[aria-current="true"] .fx-jump-count { color: inherit; opacity: .75; }
+.fx-session-group, .fx-session a.fx-stretch.fx-session-group { font-weight: 600; color: var(--text-strong); text-decoration: none; }
+/* Status and message stay on one line: the message bubble may take two lines on narrow phones */
+.fx-session-foot { flex-wrap: nowrap; }
+.fx-session-foot > .fx-status-menu, .fx-session-foot > .fx-chip { flex: none; }
+.fx-session-foot .fx-comment-pill { min-width: 0; }
+/* The author and the time stay on one line, cut with an ellipsis when the card is narrow */
+.fx-comment-pill span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Phones: the player's links are in the bottom bar ("Plus"), so the header keeps only the logo, the theme switch and, for visitors, the sign-in button */
+.fx-me-avatar { display: none; }
+@media (max-width: 759px) {
+	.site-header .account .dropdown { display: none; }
+	.fx-me-avatar {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background: var(--navy-700, #1d3f87);
+		color: #fff;
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		cursor: pointer;
+		flex: none;
+	}
+	.fx-me-avatar.active { box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--navy-700, #1d3f87); }
+	.fx-me-avatar:focus-visible { outline: 3px solid var(--sky-300, #7dd3fc); outline-offset: 2px; }
+	:root[data-theme="dark"] .fx-me-avatar { background: var(--sky-300); color: #0b1830; }
+}
+
+/* Phones: the player's menu drops from the top, under their initials; the "Plus" sheet rises from the bottom */
+@media (max-width: 759px) {
+	.fx-sheet.fx-sheet--top {
+		inset: 0 0 auto 0;
+		padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 8px;
+		border-radius: 0 0 20px 20px;
+	}
+	.fx-sheet--top .fx-sheet-handle { margin: 12px auto 4px; }
+	.fx-sheet--top h2 { margin-top: 4px; }
+	.fx-sheet[open] { animation: fx-sheet-up .22s ease-out; }
+	.fx-sheet--top[open] { animation-name: fx-sheet-down; }
+}
+@keyframes fx-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fx-sheet-down { from { transform: translateY(-100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+	.fx-sheet[open] { animation: none; }
+}
+
+/* Small section labels (next session, days, facts, menus): sentence case at a readable size, set apart by colour, not by capitals */
+.fx-eyebrow, .fx-day, .fx-facts dt, .fx-status-pop-title, .fx-sheet h2,
+.footer-title, .hero-card h2, .info-grid h3, .legend-group h4, .participants-aside h3, .management > b, .form-separator {
+	font-size: 0.875rem;
+	letter-spacing: 0;
+}
+.fx-day, .fx-sheet h2 { color: var(--gray-700); }
+.fx-day::first-letter, .fx-eyebrow::first-letter, .fx-facts dt::first-letter, .fx-sheet h2::first-letter { text-transform: uppercase; }
+
+/* Line icons: one set, in the colour of their text */
+.fx-icon { flex: none; }
+.fx-chip { gap: 6px; }
+.fx-chip > .fx-icon { margin-left: -2px; }
+
+/* Session lists: title and explanation on the left, all sessions as a button on the right */
+.fx-sessions-head { align-items: center; margin-bottom: 16px; }
+.fx-sessions-head h2 { margin-bottom: 4px; }
+.fx-all-sessions { display: inline-flex; align-items: center; gap: 8px; }
+.fx-past > summary .fx-icon { color: var(--gray-500); }
+
+/* "Now": a light red band between the past and the coming sessions */
+.fx-now { margin: 16px 0 8px; padding: 10px 14px; border-radius: 12px; background: var(--red-100); font-weight: 500; justify-content: center; text-align: center; }
+.fx-now::after { content: none; }
+.fx-now strong { font-weight: 600; }
+
+/* Days: a calendar before the date */
+.fx-day { display: flex; align-items: center; gap: 8px; }
+.fx-day .fx-icon { color: var(--gray-500); }
+
+/* Hour of a card: the clock shows on wide screens only */
+.fx-session-hour { display: flex; align-items: center; gap: 10px; }
+.fx-session-hour .fx-icon { display: none; }
+
+/* Places: people before the count, the message as a tinted pill with its icon */
+.fx-gauge-count { display: inline-flex; align-items: center; gap: 4px; }
+.fx-gauge-count .fx-icon { margin-right: 4px; color: var(--gray-500); }
+.fx-gauge-need { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.fx-need--low, .fx-need--canceled { background: var(--red-100); }
+.fx-need--ok { background: var(--green-100); }
+.fx-need--full { background: var(--gray-100); }
+.fx-need--past { background: var(--gray-100); }
+
+/* ---------- Home and session cards, second pass ---------- */
+
+/* Welcome banner on desktop: the text, and the last registered players beside it */
+@media (min-width: 760px) {
+	.fx-welcome { display: grid; gap: 24px; align-items: start; }
+}
+@media (min-width: 1000px) {
+	.fx-welcome { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+}
+.fx-new-players h2 { margin: 0 0 4px; }
+.fx-new-players .user-list li { padding: 8px 0; }
+.fx-new-players .user-list .avatar { flex: none; line-height: 0; }
+.fx-new-players .user-list .avatar img { width: 36px !important; height: 36px; max-height: none !important; }
+.fx-new-players .user-list .who { display: flex; flex-direction: column; }
+.fx-new-players .user-list .teams { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fx-new-players .user-list .when { flex: none; }
+
+/* Days: the date reads first, a hairline runs to the edge */
+.fx-day { margin: 24px 0 10px; font-size: 1rem; color: var(--text-strong); }
+.fx-day .fx-icon { color: var(--navy-500); }
+.fx-day::after { content: ""; flex: 1; height: 1px; margin-left: 4px; background: var(--gray-200); }
+:root[data-theme="dark"] .fx-day .fx-icon { color: var(--sky-300); }
+
+/* Past sessions: a toggle with a chevron, open on the home page */
+.fx-past > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 0 0 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.fx-past[open] > summary::after { margin-top: 3px; transform: rotate(225deg); }
+
+/* Every card the same height: the group always takes two lines (cut with "…" beyond), the places legend one line, the message row always there */
+.fx-session-group { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 0.95rem; line-height: 1.3; }
+.fx-session-head { align-items: center; }
+@container fx-sessions (max-width: 859px) {
+	.fx-session-head .fx-session-main { align-self: stretch; justify-content: center; min-height: calc(2 * 1.3 * 0.95rem); }
+}
+.fx-session-hour { font-size: 1.35rem; }
+.fx-session .fx-gauge-legend { flex-wrap: nowrap; gap: 8px; overflow: hidden; white-space: nowrap; font-size: 0.75rem; }
+.fx-session .fx-key::before { margin-right: 4px; }
+
+/* Last message: on a card row, a bubble with its author and when; nothing when there is none */
+.fx-session-foot .fx-comment-pill { font-size: 0.85rem; }
+/* One line: the name is cut first when space runs out */
+.fx-comment-pill .fx-comment-line { flex: 0 1 auto; display: flex; min-width: 0; }
+.fx-comment-pill .fx-comment-line > * { flex: none; overflow: visible; white-space: pre; }
+.fx-comment-pill .fx-comment-line > .fx-comment-who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.fx-comment-pill .fx-comment-verb { display: none; }
+.fx-comment-pill .fx-comment-line time { font-weight: 500; }
+.fx-comment-pill.is-empty { display: none; }
+/* Signed out, without a message: no empty row under the places */
+@container fx-sessions (max-width: 1079px) {
+	.fx-session-foot:not(:has(> :not(.is-empty))) { display: none; }
+}
+
+/* Hour and place counts never break inside */
+.fx-session-hour, .fx-session .fx-gauge-count, .fx-session .fx-gauge-need { white-space: nowrap; }
+
+@container fx-sessions (min-width: 860px) {
+	/* Every card as tall as one with a group name on two lines; status and message bubble stay on one row */
+	.fx-session { min-height: 118px; grid-template-columns: auto minmax(220px, 1fr) auto minmax(260px, 340px); }
+	.fx-session .fx-session-foot { flex-wrap: nowrap; min-width: 0; }
+	/* Places: count and what is missing on one line, then the bar and its legend across the column */
+	.fx-session > .fx-gauge { grid-template-areas: "count need" "bar bar" "legend legend"; }
+	.fx-session .fx-gauge-need { justify-self: end; }
+}
+
+@container fx-sessions (min-width: 1080px) {
+	/* Very wide lists: logo | group and my status | hour | places | last message */
+	.fx-session {
+		grid-template-columns: auto minmax(180px, 1fr) auto minmax(320px, 1fr) minmax(240px, 0.8fr);
+		grid-template-areas: "logo main hour gauge msg" "logo foot hour gauge msg" "actions actions actions actions actions";
+	}
+	.fx-session-foot { display: contents; }
+	.fx-session-foot > .fx-status-menu, .fx-session-foot > .fx-chip { grid-area: foot; justify-self: start; align-self: start; }
+	.fx-session:not(:has(.fx-status-menu, .fx-session-foot > .fx-chip)) .fx-session-main { grid-row: 1 / 3; align-self: center; }
+	/* "toto a commenté il y a 1 h", or "Pas de commentaire", in its own column */
+	.fx-session-foot > .fx-comment-pill {
+		grid-area: msg;
+		align-self: stretch;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		padding: 0 0 0 24px;
+		border-left: 1px solid var(--gray-200);
+		border-radius: 0;
+		background: none;
+		color: var(--gray-700);
+		font-size: 0.85rem;
+		font-weight: 400;
+	}
+	.fx-session-foot > .fx-comment-pill:hover { background: none; }
+	.fx-session-foot > .fx-comment-pill svg { color: var(--navy-500); }
+	/* One line; a long name is cut first */
+	.fx-session-foot > .fx-comment-pill .fx-comment-line { flex: 1 1 auto; display: flex; min-width: 0; white-space: nowrap; }
+	.fx-session-foot > .fx-comment-pill .fx-comment-line > * { flex: none; white-space: pre; }
+	.fx-session-foot > .fx-comment-pill .fx-comment-who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+	.fx-session-foot > .fx-comment-pill .fx-comment-who { color: var(--text-strong); }
+	.fx-session-foot > .fx-comment-pill .fx-comment-sep { display: none; }
+	.fx-session-foot > .fx-comment-pill .fx-comment-verb { display: inline; }
+	.fx-session-foot > .fx-comment-pill time { font-weight: 400; }
+	.fx-session-foot > a.fx-comment-pill:hover .fx-comment-line { text-decoration: underline; }
+	:root[data-theme="dark"] .fx-session-foot > .fx-comment-pill { background: none; color: var(--gray-700); }
+	:root[data-theme="dark"] .fx-session-foot > .fx-comment-pill svg { color: var(--sky-300); }
+	.fx-session-foot > .fx-comment-pill.is-empty, :root[data-theme="dark"] .fx-session-foot > .fx-comment-pill.is-empty { display: flex; color: var(--gray-500); }
+}
+
+/* Very small phones (320px): "places" goes, the legend may take two lines */
+@container fx-sessions (max-width: 300px) {
+	.fx-session .fx-gauge-unit { display: none; }
+	.fx-session .fx-gauge-legend { flex-wrap: wrap; row-gap: 2px; }
+}
+
+/* Session information: the ℹ️ of the locking time opens its explanation below the times box, within the screen (the panel clips anything above) */
+.timeline li { position: relative; }
+.timeline .tooltip { position: static; cursor: pointer; }
+.timeline .tooltip .tooltiptext { display: none; z-index: 5; left: 0; top: calc(100% + 6px); bottom: auto; width: max-content; max-width: min(320px, calc(100vw - 72px)); margin-left: 0; padding: 8px 12px; border-radius: 8px; background: var(--gray-900); color: #fff; font-size: 0.8rem; font-weight: 400; line-height: 1.4; text-align: left; }
+.timeline .tooltip .tooltiptext::after { top: auto; bottom: 100%; left: 24px; border-color: transparent transparent var(--gray-900) transparent; }
+.timeline .tooltip:hover .tooltiptext, .timeline .tooltip:focus-within .tooltiptext { display: block; }
+:root[data-theme="dark"] .timeline .tooltip .tooltiptext { background: #2a3550; }
+:root[data-theme="dark"] .timeline .tooltip .tooltiptext::after { border-bottom-color: #2a3550; }
+
+/* Session times: an icon over each label and its hour; the locking time tinted, its "i" opens the explanation */
+.timeline { gap: 10px; }
+.timeline li { align-items: center; gap: 4px; padding: 12px 8px; border-radius: 12px; text-align: center; background: var(--surface); }
+.timeline li .timeline-icon { color: var(--gray-500); }
+.timeline li > span:first-of-type { color: var(--gray-700); font-size: 0.8rem; line-height: 1.3; }
+.timeline li strong { font-size: 1.15rem; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.timeline li.is-lock { background: var(--surface-alt); }
+.timeline .tooltip { margin-left: 2px; vertical-align: 1px; }
+.timeline .tooltip .info-dot { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 4px; background: var(--gray-500); color: var(--surface); font-size: 0.7rem; font-weight: 700; font-style: normal; line-height: 1; }
+.timeline .tooltip:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; border-radius: 4px; }
+:root[data-theme="dark"] .timeline li.is-lock { background: rgba(255, 255, 255, 0.04); }
+
+/* Weather: the sky, the temperature at the start hour, the day's range, then the wind with a compass */
+.fx-weather { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.fx-weather p { margin: 0; }
+.fx-weather-place { font-weight: 600; color: var(--text-strong); }
+.fx-weather-now { display: flex; align-items: center; gap: 12px; text-align: left; }
+.fx-weather-sky { display: inline-flex; line-height: 0; }
+.fx-weather-sky--sun { color: #f2a516; }
+.fx-weather-sky--night { color: #7c8db5; }
+.fx-weather-sky--cloud { color: var(--gray-500); }
+.fx-weather-sky--rain { color: #3b82c4; }
+.fx-weather-sky--snow { color: #7fb2e5; }
+.fx-weather-temp { display: block; font-size: 1.9rem; font-weight: 600; line-height: 1.1; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.fx-weather-desc { font-size: 0.85rem; color: var(--gray-500); }
+.fx-weather-range { display: flex; gap: 14px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.fx-weather-range span { display: inline-flex; align-items: center; gap: 2px; color: var(--gray-700); }
+.fx-weather-range .is-max svg { color: var(--red-700); }
+.fx-weather-range .is-min svg { color: #3b82c4; }
+.fx-weather-wind { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 260px; padding-top: 10px; border-top: 1px solid var(--gray-200); text-align: left; }
+.fx-weather-wind > span:nth-child(2) { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; font-size: 0.9rem; }
+.fx-weather-wind strong { color: var(--text-strong); font-weight: 600; }
+.fx-weather-wind small { color: var(--gray-500); font-size: 0.8rem; }
+.fx-weather-wind-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--gray-100); color: var(--navy-500); }
+.fx-weather-compass { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid currentColor; color: var(--navy-500); }
+.fx-weather-compass > span { display: inline-flex; line-height: 0; }
+.fx-weather-compass svg { stroke-width: 2.6; }
+:root[data-theme="dark"] .fx-weather-wind-icon, :root[data-theme="dark"] .fx-weather-compass { color: var(--sky-300); }
+
+/* ---------- Session page: compositions and comments in the side column on desktop; match sheet then votes in the main column, under the carpool ---------- */
+.fx-session-layout { row-gap: 0; }
+.fx-session-layout > * { min-width: 0; }
+.fx-session-bottom { display: grid; gap: 0 20px; align-items: start; }
+.fx-session-bottom > * { min-width: 0; }
+.fx-session-bottom > :not(:has(*)) { display: none; }
+@media (min-width: 1080px) {
+	/* The last row takes what the compositions add beyond the main column, so the cards on the left keep their spacing */
+	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: repeat(5, auto) 1fr; }
+	.fx-session-layout > * { grid-column: 1; }
+	.fx-session-layout > .fx-session-side { grid-column: 2; grid-row: 1 / -1; }
+	.fx-session-side .fx-compo-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Large screens (4K and wide monitors): a wider page, and a slightly bigger text on the widest ones ---------- */
+body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px */
+@media (min-width: 1800px) {
+	:root { --container: 1520px; }
+	/* Session page: still two columns, a wider side column for the compositions and the comments */
+	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 460px; }
+}
+@media (min-width: 2400px) {
+	:root { --container: 1760px; }
+	html { font-size: 112.5%; }
+	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 500px; }
+}
+
+/* ---------- Participants: the managers' tools (invitations, messages, statuses) ---------- */
+.fx-manage { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--gray-200); container-type: inline-size; }
+.fx-manage-title { margin: 0 0 12px; font-size: 1.05rem; font-weight: 600; color: var(--text-strong); }
+.fx-manage-form { display: grid; gap: 12px; margin: 0; }
+.fx-manage-group { padding: 14px 16px 16px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--surface-alt); }
+.fx-manage-group h4 { margin: 0 0 10px; color: var(--gray-700); font-size: 0.9rem; font-weight: 600; }
+.fx-manage-actions > * { min-width: 0; }
+.fx-manage-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; align-items: start; }
+/* An action: icon and label, left aligned, the whole width of its cell */
+.fx-manage-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 8px 12px; border: 1px solid var(--gray-300); border-radius: 10px; background: var(--surface); color: var(--text-strong); font: inherit; font-size: 0.9rem; font-weight: 500; line-height: 1.3; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; list-style: none; transition: border-color 0.15s, background-color 0.15s; }
+.fx-manage-btn::-webkit-details-marker { display: none; }
+.fx-manage-btn svg { flex: none; color: var(--gray-500); }
+.fx-manage-btn:hover { border-color: var(--gray-500); background: var(--gray-100); }
+.fx-manage-btn:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; }
+/* A button that opens a sub-panel: a chevron, and the panel takes the whole row */
+.fx-manage-more > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid var(--gray-500); border-bottom: 2px solid var(--gray-500); transform: rotate(45deg) translateY(-2px); transition: transform 0.15s; }
+.fx-manage-more[open] { grid-column: 1 / -1; }
+.fx-manage-more[open] > summary { border-color: var(--gray-500); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.fx-manage-more[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.fx-manage-panel { display: grid; gap: 12px; padding: 14px 12px; border: 1px solid var(--gray-500); border-top: 0; border-radius: 0 0 10px 10px; background: var(--surface); }
+.fx-manage-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.fx-manage-inline .fx-field { flex: 1 1 200px; min-width: 0; }
+.fx-manage-inline .fx-field > span, .fx-manage-panel .fx-field > span, .fx-manage-recipients legend { color: var(--gray-500); font-size: 0.8rem; font-weight: 600; }
+.fx-manage-inline .btn { min-height: 44px; }
+.fx-manage select, .fx-manage input[type="text"], .fx-manage textarea { width: 100%; min-height: 44px; margin: 0; font-size: 1rem; }
+.fx-manage textarea { min-height: 96px; resize: vertical; }
+.fx-manage-recipients { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.fx-manage-recipients legend { margin-bottom: 6px; padding: 0; }
+.fx-manage-recipients .fx-check { align-items: center; gap: 8px; min-height: 36px; font-size: 0.9rem; font-weight: 400; }
+.fx-manage-recipient { margin-left: 26px !important; width: calc(100% - 26px) !important; }
+.fx-manage-panel > .btn { justify-self: start; min-height: 44px; }
+.fx-manage-selected { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--gray-300); }
+.fx-manage-sub { margin: 0; color: var(--text-strong); font-size: 0.9rem; font-weight: 600; }
+.fx-manage-selected .fx-hint { margin: 2px 0 10px; }
+.fx-manage-selected .fx-manage-grow { flex: 2 1 220px; }
+@container (max-width: 420px) {
+	.fx-manage-inline .btn { width: 100%; justify-content: center; }
+	.fx-manage-panel > .btn { justify-self: stretch; justify-content: center; }
+}
+
+/* Managers' tools: a fold with its title as the handle */
+.fx-manage > .fx-manage-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0; cursor: pointer; list-style: none; }
+.fx-manage > .fx-manage-title::-webkit-details-marker { display: none; }
+.fx-manage[open] > .fx-manage-title { margin-bottom: 8px; }
+.fx-manage[open] > .fx-manage-title .fx-chevron { transform: rotate(180deg); }
+.fx-manage > .fx-manage-title:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; border-radius: 6px; }
+
+/* "Tous": players who have not answered an invitation stay folded behind a button; the "En attente" tab shows them */
+.fx-players[data-filter="ALL"]:not(.is-showing-requested) .fx-player[data-status="REQUESTED"] { display: none; }
+.fx-requested-toggle { display: none; }
+.fx-players[data-filter="ALL"] .fx-requested-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px dashed var(--gray-300); border-radius: 12px; background: transparent; color: var(--gray-700); font: inherit; font-size: 0.9rem; font-weight: 500; text-align: left; white-space: normal; cursor: pointer; }
+.fx-requested-toggle:hover { border-color: var(--gray-500); background: var(--gray-100); }
+.fx-requested-toggle [data-label] { flex: 1; }
+.fx-requested-toggle[aria-expanded="true"] .fx-chevron { transform: rotate(180deg); }
+
+/* The player rows take the width of the list: a long label in a row gets cut instead of widening every row */
+.fx-players { grid-template-columns: minmax(0, 1fr); }
+.fx-players > * { min-width: 0; }
+/* Phones: the number of participations goes on its own line under the status */
+@media (max-width: 480px) {
+	.fx-player-count, .fx-player-sub:has(.fx-player-msg) > .fx-player-count { display: block; flex: 0 0 100%; order: 9; }
+	.fx-player-count .fx-player-sep { display: none; }
+}
+
+/* ---------- Session page: the managers' buttons (edit, duplicate, cancel) ---------- */
+.fx-session-page .manager-actions .fx-session-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-session-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0; padding: 8px 16px; border: 1px solid var(--gray-300); border-radius: 10px; background: var(--surface); color: var(--text-strong); font: inherit; font-size: 0.95rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.fx-session-action svg { flex: none; color: var(--gray-500); }
+.fx-session-action:hover { border-color: var(--gray-500); background: var(--gray-100); }
+.fx-session-action:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; }
+.fx-session-action.is-primary { border-color: var(--navy-700); background: var(--navy-700); color: #fff; }
+.fx-session-action.is-primary svg { color: currentColor; }
+.fx-session-action.is-primary:hover { background: var(--navy-500); border-color: var(--navy-500); }
+.fx-session-action.is-danger { color: var(--red-700); }
+.fx-session-action.is-danger svg { color: currentColor; }
+.fx-session-action.is-danger:hover { border-color: var(--red-700); background: transparent; }
+.fx-session-action-form { margin-top: 12px; padding: 14px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--surface-alt); }
+.fx-session-action-form label { font-weight: 600; color: var(--text-strong); font-size: 0.9rem; }
+.fx-session-action-row { display: flex; gap: 8px; align-items: center; }
+.fx-session-action-row input { width: 6em; min-height: 44px; margin: 0; }
+.fx-session-action-form .btn { min-height: 44px; }
+.fx-btn-danger { border-color: var(--red-700); background: var(--red-700); color: #fff; }
+.fx-btn-danger:hover { filter: brightness(1.1); }
+/* Phones: three equal tiles, the icon over the label */
+@media (max-width: 600px) {
+	.fx-session-page .manager-actions .fx-session-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.fx-session-action { flex-direction: column; gap: 4px; min-height: 64px; padding: 10px 6px; font-size: 0.8rem; text-align: center; }
+	.fx-session-action svg { width: 20px; height: 20px; }
+}
+:root[data-theme="dark"] .fx-btn-danger { color: #2a0e0b; }
+
+/* Session zones that fold: the title carries a chevron, turned up while the details are shown */
+.sessionZoneHeader.fx-zone-toggle { cursor: pointer; border-radius: 6px; }
+.sessionZoneHeader.fx-zone-toggle { flex-wrap: nowrap; }
+.sessionZoneHeader.fx-zone-toggle .fx-zone-chevron { margin-left: auto; }
+.sessionZoneHeader.fx-zone-toggle[aria-expanded="true"] .fx-zone-chevron { transform: rotate(180deg); }
+.sessionZoneHeader.fx-zone-toggle:hover .fx-zone-chevron { color: var(--text-strong); }
+.sessionZoneHeader.fx-zone-toggle:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 4px; }
+
+/* Cards that fold (my status, tasks, participants, compositions): a chevron button at the top right of the title */
+.fx-fold-head { position: relative; padding-right: 40px; cursor: pointer; }
+.fx-fold-btn { position: absolute; top: -6px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--gray-500); cursor: pointer; }
+.fx-fold-btn:hover { background: var(--gray-100); color: var(--text-strong); }
+.fx-fold-btn:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 0; }
+.fx-fold-btn[aria-expanded="true"] .fx-chevron { transform: rotate(180deg); }
+[data-fx-fold]:not(.fx-mystatus).is-folded > :not(.fx-section-head) { display: none; }
+[data-fx-fold].is-folded > .fx-section-head { margin-bottom: 0; }
+/* My status: its title row is the handle; folded, only "Mon statut" and the status chip stay */
+.fx-mystatus[data-fx-fold] { position: relative; }
+.fx-mystatus .fx-fold-head { position: static; }
+.fx-mystatus .fx-fold-btn { top: 14px; right: 14px; }
+.fx-mystatus.is-folded > :not(.fx-mystatus-side), .fx-mystatus.is-folded .fx-mystatus-side > :not(.fx-mystatus-title) { display: none; }
+
+/* ---------- Home: past sessions read as done — dotted outline, flat card, colours kept ---------- */
+.fx-past .fx-day, .fx-past .fx-day .fx-icon { color: var(--gray-500); }
+.fx-past .fx-day::after { background: var(--gray-300); }
+.fx-past .fx-session { background: transparent; border: 2px dotted var(--gray-300); box-shadow: none; opacity: 1; }
+.fx-past .fx-session:hover, .fx-past .fx-session:focus-within { border-color: var(--gray-500); background: var(--surface); }
+
+/* Logo: bigger in the header bar (the image is 274x80, so it stays sharp up to 80px on ordinary screens) */
+.brand img { height: 50px; width: auto; }
+@media (max-width: 600px) {
+	.brand img { height: 42px; width: auto; }
+}
+
+/* "Click a player to see his history": nothing to click once the rows are spread out */
+#fx-participants:has(.fx-players.is-expanded) > .fx-section-head .fx-hint { display: none; }
+
+/* ---------- Participants on desktop: one row in columns (player, history, status and last update), nothing to unfold ---------- */
+.fx-desk { display: none; }
+.fx-player-link { color: inherit; text-decoration: none; }
+/* Phones: the name is not a link, a tap unfolds the row (the profile link is in the fold) */
+.fx-players:not(.is-expanded) .fx-player-link { pointer-events: none; }
+.fx-players.is-expanded .fx-player-link:hover { color: var(--navy-500); text-decoration: underline; text-underline-offset: 3px; }
+.fx-players.is-expanded .fx-player-link:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; border-radius: 4px; }
+.fx-players { container-type: inline-size; }
+/* Columns of the same width on every row, so that the rows line up: player, history, then status over the last update */
+.fx-players.is-expanded .fx-player > summary {
+	display: grid;
+	grid-template-columns: 44px 170px minmax(0, 1fr) 216px auto;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 14px;
+	cursor: default;
+}
+.fx-players.is-expanded .fx-player-who { min-width: 0; max-width: none; }
+@container (min-width: 900px) {
+	.fx-players.is-expanded .fx-player > summary { grid-template-columns: 48px 200px minmax(0, 1fr) 240px auto; gap: 20px; }
+}
+.fx-players.is-expanded .fx-player > summary .fx-chevron,
+.fx-players.is-expanded .fx-player-details { display: none; }
+.fx-players.is-expanded .fx-player-avatar img { width: 44px; height: 44px; border-radius: 22px; }
+.fx-players.is-expanded .fx-player-who { gap: 4px; }
+.fx-players.is-expanded .fx-player-name { font-size: 1rem; }
+/* Status and count have their own columns */
+.fx-players.is-expanded .fx-player-sub .fx-player-status,
+.fx-players.is-expanded .fx-player-count,
+.fx-players.is-expanded .fx-player-msg { display: none; }
+.fx-players.is-expanded .fx-player-sub .is-ok,
+.fx-players.is-expanded .fx-player-sub .is-ko { display: inline-flex; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--surface); }
+.fx-players.is-expanded .fx-desk { display: flex; }
+.fx-player-points { font-size: 0.8rem; color: var(--gray-500); }
+.fx-player-stats { flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; align-self: stretch; justify-content: center; padding-left: 18px; border-left: 1px solid color-mix(in srgb, var(--row, var(--gray-300)) 30%, transparent); }
+.fx-player-state { min-width: 0; }
+/* History: one chip per line, icons in one column */
+.fx-player-stats .fx-history { flex-direction: column; align-items: flex-start; gap: 4px; }
+.fx-history > span { display: inline-flex; align-items: center; gap: 6px; }
+.fx-history svg { flex: none; }
+/* Last update and message: a quiet box of their own */
+.fx-player-meta { flex-direction: column; gap: 4px; min-width: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.fx-player-meta:not(:has(*)) { display: none !important; }
+.fx-player-updated { display: flex; align-items: flex-start; gap: 6px; }
+.fx-player-updated svg { flex: none; margin-top: 2px; color: var(--gray-500); }
+.fx-player-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.8rem; font-style: italic; line-height: 1.35; color: var(--gray-700); }
+.fx-player-part { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--gray-900); }
+.fx-player-part svg { color: var(--gray-500); }
+.fx-player-state .fx-chip { font-size: 0.8rem; }
+.fx-player-updated { font-size: 0.78rem; line-height: 1.35; color: var(--gray-500); }
+.fx-player-status-select { max-width: 100%; min-height: 36px; padding: 4px 32px 4px 12px; border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 999px; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s; }
+.fx-player-status-select:hover { border-color: currentColor; box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16); transform: translateY(-1px); }
+.fx-player-status-select:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; }
+/* The status select looks like the status chip (the site's select style would make it white) */
+.fx-player-state select.fx-st-REQUESTED:not([multiple]):not([size]) { background-color: var(--s-REQUESTED-bg); color: var(--s-REQUESTED-fg); }
+.fx-player-state select.fx-st-AVAILABLE:not([multiple]):not([size]) { background-color: var(--s-AVAILABLE-bg); color: var(--s-AVAILABLE-fg); }
+.fx-player-state select.fx-st-DECLINED:not([multiple]):not([size]) { background-color: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
+.fx-player-state select.fx-st-APPROVED:not([multiple]):not([size]) { background-color: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
+.fx-player-state select.fx-st-APPROVED_EXTRA:not([multiple]):not([size]) { background-color: var(--s-APPROVED_EXTRA-bg); color: var(--s-APPROVED_EXTRA-fg); }
+.fx-player-state select.fx-st-WAITING_LIST:not([multiple]):not([size]) { background-color: var(--s-WAITING_LIST-bg); color: var(--s-WAITING_LIST-fg); }
+.fx-player-state select.fx-st-REMOVED:not([multiple]):not([size]) { background-color: var(--s-REMOVED-bg); color: var(--s-REMOVED-fg); }
+.fx-player-state select.fx-st-DONE_GOOD:not([multiple]):not([size]) { background-color: var(--s-DONE_GOOD-bg); color: var(--s-DONE_GOOD-fg); }
+.fx-player-state select.fx-st-DONE_LATE:not([multiple]):not([size]) { background-color: var(--s-DONE_LATE-bg); color: var(--s-DONE_LATE-fg); }
+.fx-player-state select.fx-st-DONE_BAD:not([multiple]):not([size]) { background-color: var(--s-DONE_BAD-bg); color: var(--s-DONE_BAD-fg); }
+.fx-player-state select.fx-st-UNDONE:not([multiple]):not([size]) { background-color: var(--s-UNDONE-bg); color: var(--s-UNDONE-fg); }
+
+/* ---------- Participants: quieter rows. Old incidents in grey, only the recent ones in colour with the date of the last one ---------- */
+.fx-history span { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; font-weight: inherit; white-space: normal; }
+.fx-history > span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 400; color: var(--gray-500); white-space: nowrap; }
+.fx-history > span svg { color: var(--gray-500); }
+.fx-history > span.is-recent { font-weight: 600; border: 0; }
+.fx-history > .fx-h-abs.is-recent, .fx-history > .fx-h-abs.is-recent svg { color: var(--s-UNDONE-fg); }
+.fx-history > .fx-h-late.is-recent, .fx-history > .fx-h-late.is-recent svg { color: var(--s-DONE_LATE-fg); }
+.fx-history > .fx-h-bad.is-recent, .fx-history > .fx-h-bad.is-recent svg { color: var(--s-DONE_BAD-fg); }
+/* Phones: the history lines wrap under each other in the fold */
+.fx-player-details .fx-history { flex-direction: column; align-items: flex-start; gap: 4px; }
+.fx-player-details .fx-history > span { white-space: normal; }
+/* Lighter text: weight only where it carries the meaning */
+.fx-players.is-expanded .fx-player-part { font-weight: 500; font-size: 0.85rem; color: var(--gray-700); }
+.fx-players.is-expanded .fx-player-sub .is-ok,
+.fx-players.is-expanded .fx-player-sub .is-ko { padding: 0; background: none; font-size: 0.78rem; font-weight: 500; }
+.fx-players.is-expanded .fx-player-points { display: block; font-size: 0.78rem; }
+.fx-player-meta { padding: 0; background: none; }
+.fx-player-updated { font-size: 0.76rem; }
+.fx-player-status-select { font-weight: 600; }
+.fx-player-state .fx-chip { font-weight: 600; }
+
+/* The player column stays as wide as its content (a long name is cut), the history gets the room */
+/* Incident icons keep their colour; the text is grey unless the incident is recent */
+.fx-history > .fx-h-abs svg { color: var(--s-UNDONE); }
+.fx-history > .fx-h-late svg { color: var(--s-DONE_LATE); }
+.fx-history > .fx-h-bad svg { color: var(--s-DONE_BAD); }
+.fx-history > span { color: var(--gray-700); }
+/* Fees: a small icon before the text */
+.fx-fees { display: inline-flex; align-items: center; gap: 4px; }
+.fx-fees svg { flex: none; }
+.fx-history > span { align-items: flex-start; }
+.fx-history > span > svg { margin-top: 2px; }
+
+/* ---------- Participants: the status stands out as a light pill (status-coloured text and ring) on the tinted row ---------- */
+.fx-player-state .fx-chip { min-height: 34px; padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15); }
+.fx-player-state .fx-chip svg { color: currentColor; }
+.fx-player-state select.fx-player-status-select { min-height: 36px; border-color: transparent; font-size: 0.85rem;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+.fx-player-state select.fx-player-status-select:hover { border-color: transparent; filter: brightness(1.08); }
+.fx-player-state select.fx-player-status-select option { background: var(--surface); color: var(--gray-900); }
+.fx-player-state .fx-st-REQUESTED, .fx-player-topstatus .fx-st-REQUESTED { --pill: var(--s-REQUESTED); --pill-fg: var(--s-REQUESTED-fg); }
+.fx-player-state .fx-st-AVAILABLE, .fx-player-topstatus .fx-st-AVAILABLE { --pill: var(--s-AVAILABLE); --pill-fg: var(--s-AVAILABLE-fg); }
+.fx-player-state .fx-st-DECLINED, .fx-player-topstatus .fx-st-DECLINED { --pill: var(--s-DECLINED); --pill-fg: var(--s-DECLINED-fg); }
+.fx-player-state .fx-st-APPROVED, .fx-player-topstatus .fx-st-APPROVED { --pill: var(--s-APPROVED); --pill-fg: var(--s-APPROVED-fg); }
+.fx-player-state .fx-st-APPROVED_EXTRA, .fx-player-topstatus .fx-st-APPROVED_EXTRA { --pill: var(--s-APPROVED_EXTRA); --pill-fg: var(--s-APPROVED_EXTRA-fg); }
+.fx-player-state .fx-st-WAITING_LIST, .fx-player-topstatus .fx-st-WAITING_LIST { --pill: var(--s-WAITING_LIST); --pill-fg: var(--s-WAITING_LIST-fg); }
+.fx-player-state .fx-st-REMOVED, .fx-player-topstatus .fx-st-REMOVED { --pill: var(--s-REMOVED); --pill-fg: var(--s-REMOVED-fg); }
+.fx-player-state .fx-st-DONE_GOOD, .fx-player-topstatus .fx-st-DONE_GOOD { --pill: var(--s-DONE_GOOD); --pill-fg: var(--s-DONE_GOOD-fg); }
+.fx-player-state .fx-st-DONE_LATE, .fx-player-topstatus .fx-st-DONE_LATE { --pill: var(--s-DONE_LATE); --pill-fg: var(--s-DONE_LATE-fg); }
+.fx-player-state .fx-st-DONE_BAD, .fx-player-topstatus .fx-st-DONE_BAD { --pill: var(--s-DONE_BAD); --pill-fg: var(--s-DONE_BAD-fg); }
+.fx-player-state .fx-st-UNDONE, .fx-player-topstatus .fx-st-UNDONE { --pill: var(--s-UNDONE); --pill-fg: var(--s-UNDONE-fg); }
+.fx-player-state .fx-chip[class*="fx-st-"],
+.fx-player-state select.fx-player-status-select:not([multiple]):not([size]) { background-color: var(--surface); color: var(--pill-fg, var(--gray-900));
+	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pill, var(--gray-500)) 55%, transparent), 0 1px 2px rgba(15, 23, 42, 0.08); }
+.fx-player-state select.fx-player-status-select:not([multiple]):not([size]):hover { filter: none; background-color: color-mix(in srgb, var(--pill, var(--gray-500)) 8%, var(--surface)); }
+
+/* ---------- Recent incidents (last 10 days) blink, like on the former site ---------- */
+@keyframes fx-blink { 0%, 55% { opacity: 1; } 70%, 85% { opacity: 0.25; } 100% { opacity: 1; } }
+.fx-history > span.is-recent { animation: fx-blink 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+	.fx-history > span.is-recent { animation: none; }
+}
+
+/* ---------- Participants: each incident in a soft halo, text and icon in its colour; the fees in the same kind of halo ---------- */
+.fx-history > span { padding: 2px 10px 2px 8px; border-radius: 999px; font-weight: 500; align-items: center; }
+.fx-history > span > svg { margin-top: 0; }
+.fx-history > .fx-h-abs, .fx-history > .fx-h-abs svg { color: var(--s-UNDONE-fg); }
+.fx-history > .fx-h-late, .fx-history > .fx-h-late svg { color: var(--s-DONE_LATE-fg); }
+.fx-history > .fx-h-bad, .fx-history > .fx-h-bad svg { color: var(--s-DONE_BAD-fg); }
+.fx-history > .fx-h-abs { background: var(--s-UNDONE-bg); }
+.fx-history > .fx-h-late { background: var(--s-DONE_LATE-bg); }
+.fx-history > .fx-h-bad { background: var(--s-DONE_BAD-bg); }
+.fx-history > span.is-recent { font-weight: 700; }
+.fx-players .fx-player-sub .fx-fees.fx-fees.fx-fees { padding: 1px 8px 1px 6px; border-radius: 999px; font-weight: 500; }
+.fx-players .fx-player-sub .fx-fees.is-ok { background: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
+.fx-players .fx-player-sub .fx-fees.is-ko { background: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
+
+/* Status over the update, centred, with the same separator as the history */
+.fx-players.is-expanded .fx-player-side { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; align-self: stretch; padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--row, var(--gray-300)) 30%, transparent); }
+.fx-players.is-expanded .fx-player-stats { padding-left: 16px; }
+.fx-player-side .fx-player-meta { display: flex; }
+.fx-players.is-expanded .fx-player-who { max-width: none; }
+.fx-player-side .fx-player-state { display: flex; }
+
+/* Fees halo: a shade stronger than the row and a thin ring, so it still shows on a row of the same colour (accepted, declined) */
+.fx-players .fx-player-sub .fx-fees.fx-fees.is-ok { background: color-mix(in srgb, var(--s-APPROVED) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-APPROVED) 40%, transparent); }
+.fx-players .fx-player-sub .fx-fees.fx-fees.is-ko { background: color-mix(in srgb, var(--s-DECLINED) 16%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-DECLINED) 35%, transparent); }
+
+/* Managers: played last time (a quiet grey halo) or absent last time (red, like the absences), above the status */
+.fx-player-lasttime { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 6px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.fx-player-lasttime.is-played { background: color-mix(in srgb, var(--gray-500) 14%, var(--surface)); color: var(--gray-700); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gray-500) 30%, transparent); }
+.fx-player-lasttime.is-absent { background: color-mix(in srgb, var(--s-UNDONE) 14%, var(--surface)); color: var(--s-UNDONE-fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-UNDONE) 35%, transparent); }
+.fx-player-lasttime svg { flex: none; }
+
+/* "Played / absent last time": above the status when the list is wide, at the end of the history row when it is narrow */
+.fx-player-stats > .fx-player-lasttime { display: none; }
+
+/* Narrow list (tablets, a laptop's main column): the player on the left, the status and its last update on the right,
+   then a row with the participations, the incidents and "played / absent last time" at its end */
+@container (max-width: 719px) {
+	.fx-players.is-expanded .fx-player > summary { grid-template-columns: 44px minmax(0, 1fr) auto auto; column-gap: 12px; row-gap: 8px; padding: 12px; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-avatar { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-who { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-side { display: contents; }
+	.fx-players.is-expanded .fx-player-side > .fx-player-lasttime { display: none; }
+	.fx-players.is-expanded .fx-player-side > .fx-player-state { grid-column: 3; grid-row: 1; justify-self: end; }
+	.fx-players.is-expanded .fx-player-state select.fx-player-status-select { width: 136px; }
+	.fx-players.is-expanded .fx-player-side > .fx-player-meta { grid-column: 3 / -1; grid-row: 2; justify-self: end; align-items: flex-end; max-width: 180px; text-align: right; }
+	.fx-players.is-expanded .fx-player > summary > input[type="checkbox"] { grid-column: 4; grid-row: 1; align-self: center; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-stats { grid-column: 1 / -1; grid-row: 3; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px; padding-left: 0; border-left: 0; }
+	.fx-players.is-expanded .fx-player > summary > .fx-player-stats .fx-history { display: contents; }
+	.fx-players.is-expanded .fx-player-stats > .fx-player-lasttime { display: inline-flex; margin-left: auto; }
+	.fx-players.is-expanded .fx-player-part { border-radius: 999px; background: color-mix(in srgb, var(--gray-500) 12%, var(--surface)); }
+	/* Every chip of the row the same height, padding and text size, so the row reads as one line of tags */
+	.fx-players.is-expanded .fx-player-stats > .fx-player-part,
+	.fx-players.is-expanded .fx-player-stats .fx-history > span,
+	.fx-players.is-expanded .fx-player-stats > .fx-player-lasttime { box-sizing: border-box; min-height: 26px; padding: 0 10px 0 8px; gap: 6px; font-size: 0.8rem; line-height: 1.2; align-items: center; }
+}
+.fx-player-details .fx-player-lasttime { align-self: flex-start; }
+
+/* The participation count, with the same people icon as on wide screens */
+.fx-player-count svg { vertical-align: -2px; margin-right: 4px; color: var(--gray-500); }
+
+/* Status then fees, side by side without a separator dot; the unpaid fees have no icon, so even padding */
+.fx-player-sub .fx-player-status { margin-right: 6px; }
+.fx-players .fx-player-sub .fx-fees.fx-fees.fx-fees.is-ko { padding-left: 8px; }
+
+/* Phones: the status as a small light pill at the top right of the row, instead of a line under the name */
+.fx-player-sub .fx-player-status { display: none; }
+.fx-player-topstatus { flex: none; }
+/* Phones (rows that fold): the player beside the avatar, the status pill in the top right corner, the tick box and the chevron under it */
+.fx-players:not(.is-expanded) .fx-player > summary { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; grid-template-rows: auto 1fr; column-gap: 10px; row-gap: 6px; align-items: center; }
+.fx-players:not(.is-expanded) .fx-player > summary > .fx-player-avatar { grid-column: 1; grid-row: 1 / span 2; }
+.fx-players:not(.is-expanded) .fx-player > summary > .fx-player-who { grid-column: 2; grid-row: 1 / span 2; }
+.fx-players:not(.is-expanded) .fx-player > summary > .fx-player-topstatus { grid-column: 3 / span 2; grid-row: 1; justify-self: end; align-self: start; }
+.fx-players:not(.is-expanded) .fx-player > summary > input[type="checkbox"] { grid-column: 3; grid-row: 2; justify-self: end; margin: 0; }
+.fx-players:not(.is-expanded) .fx-player > summary > .fx-chevron { grid-column: 4; grid-row: 2; justify-self: end; }
+.fx-players:not(.is-expanded) .fx-player-avatar img { width: 40px; height: 40px; border-radius: 20px; }
+.fx-player-topstatus .fx-chip { min-height: 24px; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--surface); color: var(--pill-fg, var(--gray-700)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pill, var(--gray-500)) 55%, transparent); }
+.fx-player-topstatus .fx-chip svg { display: none; }
+.fx-players.is-expanded .fx-player-topstatus { display: none; }
+/* Phones (folded rows): smaller labels under the name, the message on the last line, under the participations */
+.fx-players:not(.is-expanded) .fx-player-sub { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; font-size: 0.75rem; }
+.fx-players:not(.is-expanded) .fx-player-sub .fx-fees.fx-fees.fx-fees { padding: 0 7px; font-size: 0.7rem; line-height: 1.5; }
+.fx-players:not(.is-expanded) .fx-player-sub .fx-fees svg { width: 11px; height: 11px; }
+.fx-players:not(.is-expanded) .fx-player-sub > .fx-player-count { display: block; flex: 0 0 100%; order: 9; }
+.fx-players:not(.is-expanded) .fx-player-count .fx-player-sep { display: none; }
+.fx-players:not(.is-expanded) .fx-player-count svg { width: 13px; height: 13px; }
+.fx-players:not(.is-expanded) .fx-player-sub > .fx-player-msg { display: block; flex: 0 0 100%; order: 10; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fx-players:not(.is-expanded) .fx-player[open] .fx-player-sub > .fx-player-msg { white-space: normal; }
+.fx-players:not(.is-expanded) .fx-player-topstatus .fx-chip { min-height: 22px; padding: 1px 8px; font-size: 0.7rem; }
+.fx-player-sub:has(.fx-player-msg) { column-gap: 6px; }
+
+/* Status menu open: the rest of the page is dimmed (a wide shadow around the bubble), the chip no longer folds it, Annuler closes it */
+.fx-status-menu[open] > .fx-status-pop { box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 0 0 100vmax rgba(15, 23, 42, 0.35); }
+.fx-status-menu[open] > summary { cursor: default; }
+.fx-status-menu[open] > summary:hover { filter: none; }
+
+/* ---------- Playgrounds: a bigger map on large screens ---------- */
+/* List: the map grows with the screen height */
+@media (min-width: 1400px) {
+	.map-layout:not(.map-layout--place) .map { height: clamp(560px, 68vh, 900px); }
+}
+/* A playground: wide screens put the map across the page, the facts under it, then its teams as tiles */
+@media (min-width: 1200px) {
+	.map-layout--place { grid-template-columns: minmax(0, 1fr); }
+	.map-layout--place .map-card { position: static; }
+	.map-layout--place .map { height: clamp(420px, 50vh, 680px); }
+	.map-layout--place .side-stack { grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); align-items: stretch; }
+	.map-layout--place .pg-teams { grid-column: 1 / -1; }
+}
+.pg-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+.pg-team-grid li, .pg-team-grid li:last-child { min-width: 0; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--surface); }
+.pg-team-grid li > a:first-child { flex: none; line-height: 0; }
+.pg-team-grid li > a:last-child { min-width: 0; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+
+/* Phones: the header stays on one line (logo, theme switch, avatar); on a very narrow screen the logo shrinks instead of pushing the buttons under it */
+@media (max-width: 759px) {
+	.site-header .header-bar { flex-wrap: nowrap; gap: 8px; }
+	.site-header .brand { flex: 0 1 auto; min-width: 0; }
+	.site-header .brand img { width: 100%; max-width: 144px; height: auto; max-height: 42px; object-fit: contain; object-position: left center; }
+	.site-header .account { flex: none; }
+}
+
+/* Theme switch: a small round button, lighter than the account buttons beside it (the touch area stays 44px) */
+.site-header .theme-toggle { position: relative; width: 32px; height: 32px; min-height: 0; border-color: var(--gray-200); }
+.site-header .theme-toggle::after { content: ""; position: absolute; inset: -6px; }
+.site-header .theme-toggle .theme-icon { width: 16px; height: 16px; }
+
+/* Teams list: logo and name aligned at the top of the card, the members / sessions boxes at the bottom, so they line up from one card to the next */
+.fx-team-card { grid-template-rows: 1fr auto; align-items: start; }
+.fx-team-card-stats { align-self: end; }
+
+/* Canceled session: every text of the card struck through, except the "Session annulée" chip that says why */
+.fx-session.is-canceled :is(a, span, strong, small, p, dd, dt) { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.fx-session.is-canceled a.fx-stretch.fx-session-group { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.fx-session.is-canceled .fx-need--canceled, .fx-session.is-canceled .fx-need--canceled *,
+.fx-session.is-canceled .fx-session-logo, .fx-session.is-canceled .fx-session-logo * { text-decoration: none; }
+
+/* "Maintenant": a bright red line across the list, not a pill (pills are the session states: annulée, il manque...) */
+:root { --now-red: #e11d2e; }
+:root[data-theme="dark"] { --now-red: #ff5a5f; }
+.fx-now { gap: 10px; margin: 20px 0 10px; padding: 0; border-radius: 0; background: none; color: var(--now-red); font-size: 0.85rem; font-weight: 500; }
+.fx-now::before, .fx-now::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: var(--now-red); opacity: 1; }
+.fx-now strong { font-weight: 700; text-transform: none; }
+.fx-now .fx-icon { flex: none; color: var(--now-red); }
+
+/* Finished sessions (played or canceled): greyed out, so the coming ones stand out. The gauge turns grey, the texts too,
+   and the "Session annulée" chip is grey like "Session terminée" */
+.fx-session:is(.is-past, .is-canceled) { --st-acc: #94a3b8; --st-pen: #cbd5e1; --st-wl: #e2e8f0; }
+:root[data-theme="dark"] .fx-session:is(.is-past, .is-canceled) { --st-acc: #64748b; --st-pen: #475569; --st-wl: #334155; }
+.fx-session:is(.is-past, .is-canceled) .fx-gauge.is-muted .fx-gauge-bar { opacity: 1; }
+.fx-session:is(.is-past, .is-canceled) .fx-gauge-min { background: var(--gray-500); }
+.fx-session:is(.is-past, .is-canceled) :is(a.fx-stretch.fx-session-group, .fx-session-hour, .fx-session-hour .fx-icon, .fx-gauge-count, .fx-gauge-count strong, .fx-gauge-count svg, .fx-gauge-legend, .fx-key-min, .fx-comment-pill) { color: var(--gray-500); }
+.fx-session:is(.is-past, .is-canceled) :is(.fx-session-logo, .fx-session-foot .fx-chip, .fx-scores) { filter: grayscale(1); opacity: 0.75; }
+.fx-need--canceled { color: var(--gray-500); background: var(--gray-100); }
+
+/* ---------- Footer: the site in a line and who is online, then a thin credits bar ---------- */
+.site-footer.fx-footer { padding: 36px 0 0; background: var(--surface); border-top: 1px solid var(--gray-200); color: var(--gray-500); font-size: 0.875rem; }
+.fx-footer-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px 48px; align-items: start; padding-bottom: 28px; }
+.fx-footer-brand p { max-width: 44ch; margin: 0; line-height: 1.55; }
+.fx-footer-title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; color: var(--gray-700); font-size: 0.875rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.fx-footer-online p { margin: 0 0 10px; }
+.fx-footer-online b { color: var(--gray-700); }
+.fx-footer-online .inline-list a { font-weight: 500; }
+.fx-footer-admin-wrap { padding-bottom: 16px; }
+.fx-footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 14px; padding-bottom: 18px; border-top: 1px solid var(--gray-200); font-size: 0.8rem; }
+.fx-footer-powered { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fx-footer-powered img { display: block; width: auto; height: 20px; filter: grayscale(1); opacity: 0.55; mix-blend-mode: multiply; transition: opacity 0.15s, filter 0.15s; }
+.fx-footer-powered a:hover img, .fx-footer-powered a:focus-visible img { filter: none; opacity: 1; }
+/* Dark theme: the credit images keep their light background, as small grey badges */
+:root[data-theme="dark"] .fx-footer-powered img { border-radius: 4px; filter: grayscale(1); mix-blend-mode: normal; opacity: 0.45; }
+:root[data-theme="dark"] .fx-footer-powered a:hover img { opacity: 0.85; }
+.fx-footer .page-stats { margin-top: 0; margin-bottom: 0; padding-bottom: 14px; }
+/* Phones: the text, then who is online, under each other */
+@media (max-width: 759px) {
+	.site-footer.fx-footer { padding-top: 28px; }
+	.fx-footer-top { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 20px; }
+	.fx-footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+ 

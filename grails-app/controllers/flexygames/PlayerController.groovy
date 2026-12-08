@@ -96,7 +96,7 @@ class PlayerController {
 	def save () {
 		User user = new User(params)
 		if (params.botChalenge != "21") {
-			flash.error = "Sorry Mr Bot, your response to the chalenge is incorrect :)"
+			flash.error = message(code: 'fx.flash.botAnswerWrong')
 			return render(view: "register", model: [user: user])
 		}
 		User similarUser = User.findByUsernameIlike(params.username.toLowerCase())
@@ -123,7 +123,7 @@ class PlayerController {
 		if (params.teamId) {
 			team = Team.get(params.teamId)
 			if (!team) {
-				flash.error = "Team with id [$params.teamId] doesn't exist !"
+				flash.error = message(code: 'fx.flash.teamIdNotFound', args: [params.teamId])
 				return render(view: "register", model: [user: user])
 			}
 		}
@@ -158,7 +158,7 @@ class PlayerController {
 		user.passwordResetToken = UUID.randomUUID().toString()
 		user.passwordResetExpiration = new Date() + 1
 		if (!user.save()) {
-			flash.message = "Sorry, unable to save password token ! <br><br>$user.errors"
+			flash.message = message(code: 'fx.flash.passwordTokenError', args: [user.errors])
 			return redirect(action: "remindPassword")
 		}
 		def body = 'Hi ' + user + ', for reset your password please follow that <a href="' +
@@ -191,7 +191,7 @@ class PlayerController {
 		user.passwordResetToken = "Reset already done"
 		user.passwordResetExpiration = new Date()
 		if (!user.save()) {
-			flash.message = "Sorry, unable to save your new password ! <br><br>$user.errors"
+			flash.message = message(code: 'fx.flash.newPasswordError', args: [user.errors])
 			return redirect(action: "resetPassword")
 		}
 		flash.message = "${message(code: 'resetPassword.success')}"
@@ -205,7 +205,7 @@ class PlayerController {
 			return redirect(action: "list")
 		}
 		if (player.calendarToken != params.token) {
-			flash.message = "Sorry, your calendar link is invalid.. are you trying to spy $player ? :)"
+			flash.message = message(code: 'fx.flash.calendarLinkInvalid', args: [player])
 			return redirect(action: "show", id: player.id)
 		}
 		String calendar = calendarService.getPlayerCalendar(player)

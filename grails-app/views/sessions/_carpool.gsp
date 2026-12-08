@@ -199,9 +199,9 @@
 										<div class="buttons">
 											<g:actionSubmit class="save" id="updateButtonForProposal${proposal.id}" action="updateCarpoolProposal" value="${message(code:'update')}" />
 											<g:actionSubmit class="create" action="cancelAllCarpoolAcceptances" value="${message(code:'session.show.carpool.proposal.seatCancel')}"
-													onclick="return confirm('${message(code:'session.show.carpool.proposal.areYouSureToReset')}')"/>
+													data-fx-confirm="${message(code:'session.show.carpool.proposal.areYouSureToReset')}"/>
 											<g:actionSubmit class="delete" action="removeCarpoolProposal" value="${message(code:'delete')}"
-													onclick="return confirm('${message(code:'session.show.carpool.proposal.areYouSureToDelete')}')" />
+													data-fx-confirm="${message(code:'session.show.carpool.proposal.areYouSureToDelete')}" />
 										</div>
 									</g:if>
 								</g:form>
@@ -228,9 +228,9 @@
 										<br>
 										<span class="carpool-request-name">${username}</span>
 										<g:if test="${sessionIsManagedByCurrentUser || r.enquirer == request.currentUser}">
-											<g:link action="removeCarpoolRequest" id="${r.id}"
-													onclick="return confirm('${message(code:'session.show.carpool.request.areYouSureToDelete')}')" >
-												<img src="${resource(dir:'images/skin',file:'database_delete.png')}" alt="Delete"  />
+											<g:link action="removeCarpoolRequest" id="${r.id}" class="fx-x" title="${message(code: 'delete')}" aria-label="${message(code: 'delete')}"
+													data-fx-confirm="${message(code:'session.show.carpool.request.areYouSureToDelete')}" >
+												<span aria-hidden="true">×</span>
 											</g:link>
 										</g:if>
 										<g:if test="${r.pickupLocation}">
@@ -252,24 +252,17 @@
 							<p><b><g:message code="session.show.carpool.proposal.needLogin" /></b></p>
 						</shiro:notUser>
 						<shiro:user>
-						<b><g:message code="session.show.carpool.proposal.title" /></b>
-						<br>
-						<br>
-						<g:form action="proposeCarpool">
+						<g:form action="proposeCarpool" class="fx-form">
+							<h3><g:message code="session.show.carpool.proposal.title" /></h3>
 							<g:hiddenField name="id" value="${sessionInstance.id}" />
-							<label for="freePlaceNbr"><g:message code="session.show.carpool.proposal.freePlaces.prefix" /></label>
-							<g:field name="freePlaceNbr" type="number" value="3" required="" min="1" max="9" class="seat-count" />
-							<g:message code="session.show.carpool.proposal.freePlaces.suffix" />
-							<br>
-							<label for="carDescription"><g:message code="session.show.carpool.proposal.carDescription" /></label>
-							<g:field name="carDescription" placeholder="ex: 307cc grise" required=""/>
-							<!--
-							<br>
-							<g:message code="session.show.carpool.proposal.rdvDescription" />
-							<g:field name="rdvDescription" placeholder="ex: Devant AirFrance à 11h55" required="" size="30"/>
-							-->
-							<br>
-							<br>
+							<div class="fx-field">
+								<label for="freePlaceNbr"><g:message code="fx.carpool.seats" /></label>
+								<g:field name="freePlaceNbr" type="number" inputmode="numeric" value="3" required="" min="1" max="9" />
+							</div>
+							<div class="fx-field">
+								<label for="carDescription"><g:message code="session.show.carpool.proposal.carDescription" /></label>
+								<g:field name="carDescription" placeholder="ex : 307 grise" required="" maxlength="50" />
+							</div>
 							<g:actionSubmit class="save" action="addCarpoolProposal" value="${message(code:'session.show.carpool.proposal.validate')}"/>
 						</g:form>
 						</shiro:user>
@@ -279,20 +272,13 @@
 							<p><b><g:message code="session.show.carpool.request.needLogin" /></b></p>
 						</shiro:notUser>
 						<shiro:user>
-						<g:form action="proposeCarpool">
+						<g:form action="proposeCarpool" class="fx-form">
+							<h3><g:message code="session.show.carpool.request.title" /></h3>
 							<g:hiddenField name="id" value="${sessionInstance.id}" />
-							<b><g:message code="session.show.carpool.request.title" /></b>
-							<br>
-							<br>
-							<label for="pickupLocation"><g:message code="session.show.carpool.request.pickupLocation" /></label>
-							<g:field name="pickupLocation" placeholder="ex: Devant le portail d'Air France" required="" maxlength="30"/>
-							<!--
-							<br>
-							<g:message code="session.show.carpool.request.pickupTimeRange" />
-							<g:field name="pickupTime" placeholder="ex: 11h50-12h00" required=""/>
-							-->
-							<br>
-							<br>
+							<div class="fx-field">
+								<label for="pickupLocation"><g:message code="session.show.carpool.request.pickupLocation" /></label>
+								<g:field name="pickupLocation" placeholder="ex : devant le portail d'Air France" required="" maxlength="30" />
+							</div>
 							<g:actionSubmit class="save" action="addCarpoolRequest" value="${message(code:'session.show.carpool.request.validate')}" />
 						</g:form>
 						</shiro:user>

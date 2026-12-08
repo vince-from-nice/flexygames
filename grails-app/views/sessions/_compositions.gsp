@@ -1,250 +1,141 @@
-<div class="sessionZone">
-	<div class="sessionZoneHeader" onclick="toggleDisplay('compositionsSummaryZone'); toggleDisplay('compositionsDetailedZone'); return false">
-		<h2>
-			<g:message code="session.show.compositions" />
-		</h2>
-		<span class="zone-hint"><g:message code="clickForShowOrHideDetails" /></span>
-	</div>
-	<div class="sessionZoneContent">
-		<g:set var="defaultDisplayForSummaryZone" value="block" />
-		<g:set var="defaultDisplayForDetailedZone" value="none" />
-		<g:if test="${sessionInstance.compositions.size() > 0}">
-			<g:set var="defaultDisplayForSummaryZone" value="none" />
-			<g:set var="defaultDisplayForDetailedZone" value="block" />
-		</g:if>
-		<div id="compositionsSummaryZone" style="display: ${defaultDisplayForSummaryZone};">
-			<g:if test="${sessionInstance.compositions.size() > 0}">
-				<g:message code="session.show.compositions.compositionsNbr" /> : <b> ${sessionInstance.compositions.size()}
-				</b>
-			</g:if>
-			<g:else>
-				<g:message code="session.show.compositions.noComposition" />
-			</g:else>
-		</div>
-		<div id="compositionsDetailedZone" style="display: ${defaultDisplayForDetailedZone}; ">
-			<g:if test="${sessionInstance.compositions.size() > 0}">
-				<g:javascript>
-// On attend que tout le DOM soit complètement chargé afin que les éléments soient bien trouvables
-document.addEventListener("DOMContentLoaded", function(event) {
-    //console.log("DOM fully loaded and parsed, adding restriction for composition drag and drop");
-	//initCompositionDragging();
-	//translateCompositionPlayers();
-});
-
-function initCompositionDragging(compositionId) {
-	interact('.draggableCompoPlayer')
-	  .draggable({
-	    inertia: true,
-	    restrict: {
-	      endOnly: true,
-	      elementRect: { top: 0, left: 0, bottom: 1, right: 1 },
-	      //restriction: "parent",
-	      //restriction: ".compoDropZone",
-	      restriction: '#compo-' + compositionId,
-	      //restriction: document.getElementById('compo-148928'),
-	      //restriction: document.getElementsByClassName("compoDropZone"),
-	    },	
-	    onmove: compositionPlayerDragMoveListener,
-	    onend: function (event) {
-	      var textEl = event.target.querySelector('p');
-	      /*textEl && (textEl.textContent = 'moved a distance of ' + (Math.sqrt(event.dx * event.dx + event.dy * event.dy)|0) + 'px');*/
-	    }
-	  });
-}
-
-interact('.compoDropZone').dropzone({
-  overlap: 0.75,
-  ondropactivate: function (event) {
-    // add active dropzone feedback
-    event.target.classList.add('drop-active');
-  },
-  ondragenter: function (event) {
-    var draggableElement = event.relatedTarget,
-        dropzoneElement = event.target;
-    // feedback the possibility of a drop
-    dropzoneElement.classList.add('drop-target');
-    draggableElement.classList.add('can-drop');
-    //draggableElement.textContent = 'Dragged in';
-  },
-  ondragleave: function (event) {
-    // remove the drop feedback style
-    event.target.classList.remove('drop-target');
-    event.relatedTarget.classList.remove('can-drop');
-    //event.relatedTarget.textContent = 'Dragged out';
-  },
-  ondrop: function (event) {
-    //event.relatedTarget.textContent = 'Dropped';
-  },
-  ondropdeactivate: function (event) {
-    // remove active dropzone feedback
-    event.target.classList.remove('drop-active');
-    event.target.classList.remove('drop-target');
-  }
-});
-
-function editComposition(compositionId) {
-	initCompositionDragging(compositionId);
-	toggleTableDisplay('edit-zone-for-compo-' + compositionId);
-	//var compoDescription = document.getElementById('description-for-compo-' + compositionId);
-	//compoDescription.removeAttribute('readonly');
-	var compoForm = document.forms["form-for-composition-" + compositionId];
-	compoForm["description"].removeAttribute('readonly');
-}
-
-function saveComposition(compositionId) {
-	var compoForm = document.forms["form-for-composition-" + compositionId];
-	//var compoDescription = document.getElementById('description-for-compo-' + compositionId);
-	//compoDescription.setAttribute('readonly', 'readonly');
-	compoForm["description"].setAttribute('readonly', 'readonly');
-	toggleTableDisplay('edit-zone-for-compo-' + compositionId);
-	var idPattern = 'compo-' + compositionId + '-player';
-	var eligiblePlayers = document.querySelectorAll('[id^=' + idPattern + ']');
-	var eligiblePlayer, x = 0, y = 0, playerId = 0, xInput, yInput, ids;
-	var data = '{"compositionId": ' + compositionId + ', "players": [';
-	for (var i = 0; i < eligiblePlayers.length; i++) {
-		eligiblePlayer = eligiblePlayers[i];
-    	x = (parseFloat(eligiblePlayer.getAttribute('data-x')) || 0);
-    	y = (parseFloat(eligiblePlayer.getAttribute('data-y')) || 0);
-    	//ids = eligiblePlayer.id.substring('compo-player-'.length);
-    	//playerId = ids.substring(ids.indexOf('-') + 1);
-    	playerId = eligiblePlayer.id.substring(idPattern.length + 1);
-    	//compoForm['compo-player-' + playerId + '-x'].value = x;0000
-    	//compoForm['compo-player-' + playerId + '-y'].value = y;
-    	data += '{"id": '+ playerId + ', "x": ' + x + ', "y": ' + y + '}';
-    	if (i < eligiblePlayers.length - 1) {
-    		data += ', ';
-    	}
-    	//alert('player#' + i + ' id= ' + playerId + ' coords:' + x + ' ' + y);
-    }
-    data += ']}';
-    compoForm['data'].value = data;
-    compoForm.submit();
-}
-
-function compositionPlayerDragMoveListener(event, x, y) {
-	moveCompositionPlayerElement(event.target, event.dx, event.dy);
-}
-
-function moveCompositionPlayerElement(target, x, y) {
-  var x = (parseFloat(target.getAttribute('data-x')) || 0) + x;
-  var y = (parseFloat(target.getAttribute('data-y')) || 0) + y;
-  target.style.webkitTransform =
-  target.style.transform =
-    'translate(' + x + 'px, ' + y + 'px)';  
-  target.setAttribute('data-x', x);
-  target.setAttribute('data-y', y);  
-  //console.log('Player has been translated of [' + x + ', ' + y + ']');
-}
-
-// http://stackoverflow.com/questions/8840580/force-dom-redraw-refresh-on-chrome-mac
-var forceRedraw = function(element){
-    if (!element) { return; }
-    var n = document.createTextNode(' ');
-    var disp = element.style.display;  // don't worry about previous display style
-    element.appendChild(n);
-    element.style.display = 'none';
-    setTimeout(function(){
-        element.style.display = disp;
-        n.parentNode.removeChild(n);
-    },20); // you can play with this timeout to make it as short as possible
-}
-				</g:javascript>
-				<div class="compo-row">
-					<g:each in="${sessionInstance.compositions}" var="composition">
-						<div class="compo-card">
-							<!--form name="form-for-composition-${composition.id}" method="post" action="../../manager/index"-->
-							<g:form name="form-for-composition-${composition.id}" controller="manager">
-								<g:hiddenField name="id" value="${composition.id}" />
-								<g:hiddenField name="data" value="[]" />
-								<!--g:hiddenField name="_action_updateComposition" value="save" /-->
-								<table style="width: 400px; padding: 20px; margin: 0px; ">
-									<tr>
-										<td style="width: 400px; padding: 10px; margin: 0px; text-align: center; ">
-											<g:textField name="description" style="width: 90%;"  maxlength="100" readonly="readonly" value="${composition.description}" />
-										</td>
-									</tr>
-									<tr>
-										<td class="compoDropZone" style="width: 400px; padding: 0px; margin: 0px; ">
-											<table id="compo-${composition.id}" style="width: 400px; padding: 0px; margin: 0px; border: 0px; ">
-												<tr>
-													<td style="width: 400px; height: 540px; padding: 0px; margin: 0px; " background="${resource(dir: 'images/composition',file: sessionInstance.type.name + 'Background.png')}"> </td>
-												</tr>
-												<tr>
-													<td style="width: 400px; padding: 0px; margin: 0px; text-align: center; background-color: var(--gray-100)">
-														<h3><g:message code="session.show.compositions.bench" /> :</h3>
-														<div >
-															<g:each in="${composition.allPlayersIncludingEligibleNotYetPresent}" var="item">
-																<div id="compo-${composition.id}-player-${item.player.id}" class="draggableCompoPlayer" style="width: 60px; " >
-																	<img style="max-width:45px; max-height: 45px; vertical-align: middle; " src="${resource(dir:'images/user',file:item.player.avatarName)}" alt="Player avatar" />
-																	<g:set var="username" value="${item.player.username}" />
-																	<g:if test="${username.length() > 8}">
-																	      <g:set var="username" value="${username.substring(0, 7)}.." />
-																	</g:if>
-																	<span style="font-size: x-small; vertical-align: top">${username}</span>
-																</div>
-																<g:javascript>moveCompositionPlayerElement(document.getElementById('compo-${composition.id}-player-${item.player.id}'), ${item.x}, ${item.y});</g:javascript>
-															</g:each>
-														</div>														
-													</td>
-												</tr>
-											</table>
-											<g:javascript>
-// Try to recalculate table dimensions (for the bench TD) but nothing is working for now :(
-var el = document.getElementById('compo-${composition.id}');
-
-el.style.display='none';
-el.offsetHeight; // no need to store this anywhere, the reference is enough
-el.style.display='table';
-
-el.style.cssText += ';-webkit-transform:rotateZ(0deg)';
-el.offsetHeight;
-el.style.cssText += ';-webkit-transform:none';
-
-forceRedraw(el);
-											</g:javascript>
-										</td>
-									</tr>
-									<tr>
-										<td style="font-size: small; text-align: center">
-											<g:message code="session.show.compositions.lastUpdateBy" 
-											args="[composition.lastUpdater, grailsApplication.mainContext.getBean('flexygames.FlexyTagLib').formatDate(composition.lastUpdate.time, true)]"/>
-										</td>
-									</tr>
-									<tr id="edit-zone-for-compo-${composition.id}" class="compo-edit-zone" style="display: none;">
-										<td>
-											<g:message code="session.show.compositions.editMode"/>
-											<g:actionSubmit class="edit" action="updateComposition" value="${message(code:'save')}" onclick="saveComposition(${composition.id}); return true; " />
-										</td>
-									</tr>
-									<tr>
-										<td style="padding: 0px; margin: 0px; ">
-											<g:if test="${sessionIsManagedByCurrentUser}">
-												<div class="buttons" style="margin: 5px; ">
-													<input id="edit-button-for-compo-${composition.id}" type="button" class="edit" onclick="editComposition(${composition.id})" value="${message(code:'edit')}" />
-													<g:actionSubmit class="create" action="duplicateComposition" value="${message(code:'duplicate')}" onclick="alert('Sorry, not yet implemented'); return false; " />
-													<g:actionSubmit class="delete" action="deleteComposition" value="${message(code:'delete')}" onclick="return confirm('${message(code:'management.compositions.areYouSureToDelete')}')" />
-												</div>
-											</g:if>
-										</td>
-									</tr>
-								</table>
-							</g:form>
-						</div>
-					</g:each>
-				</div>
-			</g:if>
-			<g:else>
-				<p class="muted"><g:message code="session.show.compositions.noComposition"/></p>
-			</g:else>
-			<g:if test="${sessionIsManagedByCurrentUser}">
-				<g:form controller="manager">
-					<g:hiddenField name="id" value="${sessionInstance?.id}" />
-					<div class="buttons">
-						<g:actionSubmit class="create" action="addComposition" value="${message(code:'management.compositions.addNewCompositions')}" />
+<%-- Compositions: one pitch per composition, the players placed on it and the others on the bench.
+     Managers place the players by dragging them, or on a phone by tapping a player then a spot of the pitch.
+     Positions are stored per mille of the pitch width and height (0 to 1000); a player without a position in
+     that range, such as one of the compositions made with the former editor, waits on the bench. --%>
+<%-- A 2nd pitch when players are accepted on it; it is proposed once the main pitch has its composition --%>
+<g:set var="hasSecondPitch" value="${sessionInstance.participations.any { it.statusCode == flexygames.Participation.Status.APPROVED_EXTRA.code }}" />
+<g:set var="secondPitchExpected" value="${hasSecondPitch && sessionInstance.compositions.any { (it.field ?: 1) == 1 } && !sessionInstance.compositions.any { it.field == 2 }}" />
+<%-- Default format: half of the players accepted on that pitch (or of the group's maximum), between 5 and 11 per team --%>
+<g:set var="acceptedOnPitch" value="${sessionInstance.participations.count { it.statusCode in flexygames.Composition.eligibleStatusesFor(secondPitchExpected ? 2 : 1) }}" />
+<g:set var="defaultPlayersPerTeam" value="${Math.max(5, Math.min(11, (int) ((acceptedOnPitch >= 10 ? acceptedOnPitch : (sessionInstance.group.defaultMaxPlayerNbr ?: 10)) / 2)))}" />
+<g:set var="isVolley" value="${sessionInstance.type?.name == 'Volleyball'}" />
+<section class="fx-card fx-compos" data-fx-fold>
+	<div class="fx-section-head">
+		<h2><g:message code="session.show.compositions" /></h2>
+		<g:if test="${sessionIsManagedByCurrentUser}">
+			<details class="fx-compo-new">
+				<summary class="btn btn-primary fx-btn-small">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+					<g:message code="fx.compo.add" />
+				</summary>
+				<g:form controller="manager" action="addComposition" method="post" class="fx-form fx-compo-new-form">
+					<g:hiddenField name="id" value="${sessionInstance.id}" />
+					<div class="fx-field">
+						<label for="compoFormat${sessionInstance.id}"><g:message code="fx.compo.formatLabel" /></label>
+						<select id="compoFormat${sessionInstance.id}" name="playersPerTeam">
+							<g:each in="${5..11}" var="n">
+								<option value="${n}" ${n == defaultPlayersPerTeam ? 'selected' : ''}><g:message code="fx.compo.format" args="[n]" /></option>
+							</g:each>
+							<option value=""><g:message code="fx.compo.free" /></option>
+						</select>
 					</div>
+					<g:if test="${hasSecondPitch}">
+						<div class="fx-field">
+							<label for="compoField${sessionInstance.id}"><g:message code="fx.compo.fieldLabel" /></label>
+							<select id="compoField${sessionInstance.id}" name="field">
+								<option value="1" ${secondPitchExpected ? '' : 'selected'}><g:message code="fx.compo.field.1" /></option>
+								<option value="2" ${secondPitchExpected ? 'selected' : ''}><g:message code="fx.compo.field.2" /></option>
+							</select>
+						</div>
+					</g:if>
+					<label class="fx-check">
+						<input type="checkbox" name="autoPlace" value="true" />
+						<span><g:message code="fx.compo.autoPlace" /></span>
+					</label>
+					<p class="fx-hint"><g:message code="fx.compo.createHint" /></p>
+					<button type="submit" class="btn btn-primary"><g:message code="fx.compo.create" /></button>
 				</g:form>
-			</g:if>
-
-		</div>
+			</details>
+		</g:if>
 	</div>
-</div>
+
+	<g:if test="${!sessionInstance.compositions}">
+		<p class="fx-hint"><g:message code="session.show.compositions.noComposition" /></p>
+		<g:if test="${sessionIsManagedByCurrentUser}">
+			<p class="fx-hint"><g:message code="fx.compo.howTo" /></p>
+		</g:if>
+	</g:if>
+
+	<div class="fx-compo-list">
+		<g:each in="${sessionInstance.compositions}" var="composition">
+			<g:set var="eligiblePlayers" value="${composition.eligiblePlayers}" />
+			<g:set var="placed" value="${composition.items.findAll { it.player in eligiblePlayers && it.x > 0 && it.x < 1000 && it.y > 0 && it.y < 1000 }}" />
+			<g:set var="placedPlayers" value="${placed*.player}" />
+			<g:set var="bench" value="${eligiblePlayers.findAll { !(it in placedPlayers) }}" />
+			<article class="fx-compo" data-fx-compo id="compo-${composition.id}">
+				<g:form controller="manager" action="updateComposition" method="post" class="fx-compo-form">
+					<g:hiddenField name="id" value="${composition.id}" />
+					<input type="hidden" name="data" value="" />
+					<header class="fx-compo-head">
+						<div class="fx-compo-name">
+							<h3 data-fx-compo-title>${composition.description?.encodeAsHTML() ?: message(code: 'session.show.compositions')}</h3>
+							<g:if test="${sessionIsManagedByCurrentUser}">
+								<label class="fx-compo-rename">
+									<span class="fx-visually-hidden"><g:message code="fx.compo.name" /></span>
+									<input type="text" name="description" maxlength="100" value="${composition.description?.encodeAsHTML()}" />
+								</label>
+							</g:if>
+							<span class="fx-hint"><g:message code="fx.compo.lastUpdate" args="[composition.lastUpdater, flexy.humanDate(date: composition.lastUpdate.time)]" /></span>
+						</div>
+						<g:if test="${sessionIsManagedByCurrentUser}">
+							<button type="button" class="btn fx-btn-small fx-compo-edit" data-fx-compo-edit><g:message code="fx.compo.edit" /></button>
+						</g:if>
+					</header>
+
+					<p class="fx-compo-help fx-hint"><g:message code="fx.compo.help" /></p>
+
+					<div class="fx-pitch ${isVolley ? 'fx-pitch--volley' : 'fx-pitch--foot'}" data-fx-pitch>
+						<svg class="fx-pitch-lines" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
+							<g fill="none" stroke="currentColor" stroke-width="2.5">
+								<g:if test="${isVolley}">
+									<rect x="40" y="30" width="320" height="540" />
+									<line x1="20" y1="300" x2="380" y2="300" stroke-width="5" />
+									<line x1="40" y1="210" x2="360" y2="210" />
+									<line x1="40" y1="390" x2="360" y2="390" />
+								</g:if>
+								<g:else>
+									<rect x="20" y="20" width="360" height="560" rx="4" />
+									<line x1="20" y1="300" x2="380" y2="300" />
+									<circle cx="200" cy="300" r="48" />
+									<rect x="110" y="20" width="180" height="80" />
+									<rect x="155" y="20" width="90" height="30" />
+									<rect x="110" y="500" width="180" height="80" />
+									<rect x="155" y="550" width="90" height="30" />
+								</g:else>
+							</g>
+						</svg>
+						<g:each in="${composition.spots}" var="spot">
+							<span class="fx-spot fx-spot--team${spot[2]}" data-x="${spot[0]}" data-y="${spot[1]}" style="left: ${spot[0] / 10}%; top: ${spot[1] / 10}%;" title="${message(code: 'fx.compo.spot')}"></span>
+						</g:each>
+						<g:each in="${placed}" var="item">
+							<g:render template="compositionToken" model="[player: item.player, x: item.x, y: item.y]" />
+						</g:each>
+					</div>
+
+					<div class="fx-bench" data-fx-bench>
+						<h4><g:message code="session.show.compositions.bench" /> <span class="fx-tab-count">${bench.size()}</span></h4>
+						<div class="fx-bench-players">
+							<g:each in="${bench}" var="player">
+								<g:render template="compositionToken" model="[player: player, x: null, y: null]" />
+							</g:each>
+						</div>
+					</div>
+
+					<g:if test="${sessionIsManagedByCurrentUser}">
+						<div class="fx-compo-actions">
+							<button type="submit" class="btn btn-primary"><g:message code="save" /></button>
+							<button type="button" class="btn" data-fx-compo-cancel><g:message code="cancel" /></button>
+						</div>
+					</g:if>
+				</g:form>
+				<g:if test="${sessionIsManagedByCurrentUser}">
+					<g:form controller="manager" action="deleteComposition" method="post" class="fx-compo-delete"
+						data-fx-confirm="${message(code: 'management.compositions.areYouSureToDelete')}">
+						<g:hiddenField name="id" value="${composition.id}" />
+						<button type="submit" class="fx-link-danger"><g:message code="fx.compo.delete" /></button>
+					</g:form>
+				</g:if>
+			</article>
+		</g:each>
+	</div>
+</section>

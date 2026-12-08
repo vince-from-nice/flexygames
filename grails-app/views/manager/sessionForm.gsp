@@ -7,7 +7,7 @@
 		<title><g:message code="management.session.add" /></title>
 	</g:if>
 	<g:else>
-		<title><g:message code="default.edit.label" args="[entityName]" /></title>
+		<title><g:message code="session.edit.title" /></title>
 	</g:else>
 </head>
 <body>
@@ -127,9 +127,7 @@
 							<li>
 								<strong><g:message code="${task.type.code}" /></strong>
 								<g:link controller="player" action="show" id="${task.user.id}">${task.user}</g:link>
-								<g:link controller="manager" action="deleteTask" id="${task.id}" class="item-delete">
-									<img src="${resource(dir:'images/skin',file:'database_delete.png')}" alt="Delete" />
-								</g:link>
+								<g:link controller="manager" action="deleteTask" id="${task.id}" class="fx-link-danger fx-item-delete"><g:message code="delete" /></g:link>
 							</li>
 						</g:each>
 					</ul>
@@ -155,9 +153,7 @@
 								<li>
 									<strong>${reminder.minutesBeforeSession / 60} <g:message code="hours" /></strong>
 									<g:message code="session.reminders.beforeStart" />
-									<g:link controller="manager" action="deleteReminder" id="${reminder.id}" class="item-delete">
-										<img src="${resource(dir:'images/skin',file:'database_delete.png')}" alt="Delete" />
-									</g:link>
+									<g:link controller="manager" action="deleteReminder" id="${reminder.id}" class="fx-link-danger fx-item-delete"><g:message code="delete" /></g:link>
 								</li>
 							</g:each>
 						</ul>
@@ -174,11 +170,11 @@
 
 			<div class="form-actions">
 				<g:if test="${params.create == '1'}">
-					<g:actionSubmit class="create" action="addSession" value="${message(code: 'add')}" />
+					<g:actionSubmit class="btn btn-primary" action="addSession" value="${message(code: 'add')}" />
 				</g:if>
 				<g:else>
-					<g:actionSubmit class="save" action="updateSession" value="${message(code: 'update')}" />
-					<g:actionSubmit class="delete" onclick="return confirm('${message(code:'management.session.areYouSureToDelete')}')" action="deleteSession" value="${message(code:'management.session.delete')}" />
+					<g:actionSubmit class="btn btn-primary" action="updateSession" value="${message(code: 'update')}" />
+					<g:actionSubmit class="fx-link-danger" data-fx-confirm="${message(code:'management.session.areYouSureToDelete')}" action="deleteSession" value="${message(code:'management.session.delete')}" />
 				</g:else>
 			</div>
 		</g:form>

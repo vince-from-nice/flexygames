@@ -34,7 +34,12 @@ function flexyPlaygroundMap(targetId, places, options) {
 	var map = new ol.Map({
 		target: target,
 		layers: [
-			new ol.layer.Tile({ source: new ol.source.OSM() }),
+			// OpenStreetMap "Humanitarian" style (hosted by OpenStreetMap France): softer than the default one, free and without key
+			new ol.layer.Tile({ source: new ol.source.XYZ({
+				url: 'https://{a-c}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+				maxZoom: 19,
+				attributions: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, style <a href="https://www.hotosm.org/">HOT</a> hosted by <a href="https://openstreetmap.fr/">OSM France</a>'
+			}) }),
 			new ol.layer.Vector({
 				source: source,
 				style: new ol.style.Style({
@@ -109,8 +114,9 @@ function flexyPlaygroundMap(targetId, places, options) {
 		map.getView().fit(source.getExtent(), { padding: [48, 48, 48, 48], maxZoom: 13 });
 	}
 
+	// The popup pans the map to stay visible, which needs the map drawn once: wait for that before opening it
 	if (options.openPopup && features.length > 0) {
-		showPopup(features[0]);
+		map.once('postrender', function () { showPopup(features[0]); });
 	}
 	return map;
 }

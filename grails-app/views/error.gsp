@@ -1,14 +1,14 @@
 <!doctype html>
 <html>
 <head>
-	<title>Error</title>
+	<title><g:message code="fx.error.title" /></title>
 	<g:render template="/common/layout" />
 </head>
 <body>
 	<div class="card form-card status-card">
 		<p class="status-code">${request.'jakarta.servlet.error.status_code' ?: 500}</p>
-		<h1>Sorry, something went wrong</h1>
-		<p class="muted">The error has been logged. Please try again, or go back to the homepage.</p>
+		<h1><g:message code="fx.error.heading" /></h1>
+		<p class="muted"><g:message code="fx.error.text" /></p>
 		<div class="form-actions">
 			<g:link controller="site" action="home" class="btn btn-primary"><g:message code="layout.backToHome"/></g:link>
 		</div>

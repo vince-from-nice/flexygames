@@ -20,7 +20,7 @@ class MyselfController {
 		if (!user.calendarToken) {
 			user.calendarToken = UUID.randomUUID().toString()
 			if (!user.save()) {
-				flash.message = "Sorry, unable to generate user calendar token ! <br><br>$user.errors"
+				flash.message = message(code: 'fx.flash.calendarTokenError', args: [user.errors])
 				return redirect(controller:"site", action: "home")
 			}
 		}
@@ -107,13 +107,13 @@ class MyselfController {
 		if (user) {
 			def oldPasswordHash = new Sha512Hash(params.oldPassword).toHex()
 			if (user.passwordHash != oldPasswordHash) {
-				flash.message = "Sorry, wrong old password !"
+				flash.message = message(code: 'fx.flash.wrongOldPassword')
 			} else {
 				user.passwordHash = new Sha512Hash(params.newPassword).toHex()
 				if (user.save()) {
-					flash.message = "Ok your new password has been saved !"
+					flash.message = message(code: 'fx.flash.passwordSaved')
 				} else {
-					flash.message = "Sorry, your new password hasn't been saved.<br><br>$user.errors"
+					flash.message = message(code: 'fx.flash.passwordNotSaved', args: [user.errors])
 				}
 			}
 		} else {
@@ -133,15 +133,15 @@ class MyselfController {
 			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'team.label', default: 'Team')])}"
 			redirect(action: "myAccount")
 		} else if (user.allSubscribedTeams.contains(team)) {
-			flash.message = "Hey you've already joined $team !"
+			flash.message = message(code: 'fx.flash.alreadyJoined', args: [team])
 			redirect(action: "myAccount")
 		} else {
 			def regularString = message(code:'regular')
 			Membership ms = new Membership(user: user, team: team, manager: false,
 					regularForTraining: params.regularForTraining == regularString,
 					regularForCompetition: params.regularForCompetition == regularString)
-			if (ms.save()) flash.message = "Ok you have joined $ms.team"
-			else flash.message = "Sorry, you haven't joined $team.<br><br>$ms.errors"
+			if (ms.save()) flash.message = message(code: 'fx.flash.joined', args: [ms.team])
+			else flash.message = message(code: 'fx.flash.notJoined', args: [team, ms.errors])
 			redirect(action: "myAccount")
 		}
 	}
@@ -154,14 +154,14 @@ class MyselfController {
 			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player')])}"
 			redirect(action: "list")
 		} else if (!ms) {
-			flash.message = "Sorry but you don't have any membership with that team !"
+			flash.message = message(code: 'fx.flash.noMembership')
 			redirect(action: "myAccount")
 		} else {
 			def regularString = message(code:'regular') 
 			ms.regularForTraining = (params.regularForTraining == regularString)
 			ms.regularForCompetition = (params.regularForCompetition == regularString)
-			if (ms.save()) flash.message = "Ok you have updated your membership for $ms.team"
-			else flash.message = "Sorry, you haven't updated your membership for $team.<br><br>$ms.errors"
+			if (ms.save()) flash.message = message(code: 'fx.flash.myMembershipUpdated', args: [ms.team])
+			else flash.message = message(code: 'fx.flash.myMembershipNotUpdated', args: [team, ms.errors])
 			redirect(action: "myAccount")
 		}
 	}
@@ -176,17 +176,17 @@ class MyselfController {
 			return redirect(action: "list")
 		}
 		if (!ms) {
-			flash.message = "Sorry but you don't have any membership with that team !"
+			flash.message = message(code: 'fx.flash.noMembership')
 			return redirect(action: "myAccount")
 		} 
 		def teamName = ms.team.name
 		user.removeFromMemberships(ms)
 		if (!user.save()) {
-			flash.message = "Unable to leave that team !<br>$user.errors"
+			flash.message = message(code: 'fx.flash.notLeft', args: [user.errors])
 			return redirect(action: "myAccount")
 		}
 		ms.delete()
-		flash.message = "Ok you have left $teamName"
+		flash.message = message(code: 'fx.flash.left', args: [teamName])
 		redirect(action: "myAccount")
 	}
 
@@ -201,7 +201,7 @@ class MyselfController {
 			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'gameSkill.label', default: 'GameSkill')])}"
 			redirect(action: "myAccount")
 		} else if (user.skills.contains(skill)) {
-			flash.message = "You already have the skill $skill"
+			flash.message = message(code: 'fx.flash.skillAlready', args: [skill])
 			render(view: "myAccount", model:  [playerInstance: user])
 		} else {
 			user.addToSkills(skill)
@@ -222,7 +222,7 @@ class MyselfController {
 			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'gameSkill.label', default: 'GameSkill')])}"
 			redirect(action: "myAccount")
 		} else if (!user.skills.contains(skill)) {
-			flash.message = "Error : $user doesn't have the skill $skill"
+			flash.message = message(code: 'fx.flash.skillMissing', args: [user, skill])
 			redirect(action: "myAccount")
 		} else {
 			user.removeFromSkills(skill)
@@ -233,12 +233,12 @@ class MyselfController {
 	}
 
 	def changeAvatarSuccess() {
-		flash.message = "Your new avatar has been uploaded"
+		flash.message = message(code: 'fx.flash.avatarUploaded')
 		redirect(action: "myAccount")
 	}
 
 	def changeAvatarError() {
-		flash.message = "Sorry, your new avatar has NOT been uploaded : $flash.message"
+		flash.message = message(code: 'fx.flash.avatarNotUploaded', args: [flash.message])
 		redirect(action: "myAccount")
 	}
 }

@@ -6,7 +6,7 @@
 <body>
 	<div class="page-header">
 		<h1><g:message code="management.attendenceSheets.title" args="${team}" /></h1>
-		<button type="button" class="btn btn-ghost no-print" onclick="window.print()"><g:message code="print" /></button>
+		<button type="button" class="btn no-print" onclick="window.print()"><g:message code="print" /></button>
 	</div>
 	<g:if test="${flash.message}">
 		<div class="message">${flash.message}</div>
@@ -18,9 +18,13 @@
 			<g:select name="groupId" from="${team.sessionGroups}" optionKey="id" value="${flexygames.SessionGroup.get(params.groupId)?.id}" noSelection="${['':'']}" />
 			<label for="valueToDispatch"><g:message code="management.attendenceSheets.valuetoDispatch" /></label>
 			<g:field type="number" name="valueToDispatch" min="0" value="${params.valueToDispatch}" class="number-input"/>
-			<g:submitButton name="Go" />
+			<g:submitButton name="Go" class="btn btn-primary" value="${message(code: 'fx.attendance.show')}" />
 		</g:form>
 	</section>
+	<g:if test="${!sessions}">
+		<p class="fx-empty no-print"><g:message code="fx.attendance.pickGroup" /></p>
+	</g:if>
+	<g:else>
 	<section class="card">
 		<div class="table-wrap">
 			<table class="flexyTab attendance-sheet">
@@ -49,5 +53,6 @@
 			</table>
 		</div>
 	</section>
+	</g:else>
 </body>
 </html>
