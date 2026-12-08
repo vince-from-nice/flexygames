@@ -2737,3 +2737,52 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 /* Teams list: logo and name aligned at the top of the card, the members / sessions boxes at the bottom, so they line up from one card to the next */
 .fx-team-card { grid-template-rows: 1fr auto; align-items: start; }
 .fx-team-card-stats { align-self: end; }
+
+/* Canceled session: every text of the card struck through, except the "Session annulée" chip that says why */
+.fx-session.is-canceled :is(a, span, strong, small, p, dd, dt) { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.fx-session.is-canceled a.fx-stretch.fx-session-group { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.fx-session.is-canceled .fx-need--canceled, .fx-session.is-canceled .fx-need--canceled *,
+.fx-session.is-canceled .fx-session-logo, .fx-session.is-canceled .fx-session-logo * { text-decoration: none; }
+
+/* "Maintenant": a bright red line across the list, not a pill (pills are the session states: annulée, il manque...) */
+:root { --now-red: #e11d2e; }
+:root[data-theme="dark"] { --now-red: #ff5a5f; }
+.fx-now { gap: 10px; margin: 20px 0 10px; padding: 0; border-radius: 0; background: none; color: var(--now-red); font-size: 0.85rem; font-weight: 500; }
+.fx-now::before, .fx-now::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: var(--now-red); opacity: 1; }
+.fx-now strong { font-weight: 700; text-transform: none; }
+.fx-now .fx-icon { flex: none; color: var(--now-red); }
+
+/* Finished sessions (played or canceled): greyed out, so the coming ones stand out. The gauge turns grey, the texts too,
+   and the "Session annulée" chip is grey like "Session terminée" */
+.fx-session:is(.is-past, .is-canceled) { --st-acc: #94a3b8; --st-pen: #cbd5e1; --st-wl: #e2e8f0; }
+:root[data-theme="dark"] .fx-session:is(.is-past, .is-canceled) { --st-acc: #64748b; --st-pen: #475569; --st-wl: #334155; }
+.fx-session:is(.is-past, .is-canceled) .fx-gauge.is-muted .fx-gauge-bar { opacity: 1; }
+.fx-session:is(.is-past, .is-canceled) .fx-gauge-min { background: var(--gray-500); }
+.fx-session:is(.is-past, .is-canceled) :is(a.fx-stretch.fx-session-group, .fx-session-hour, .fx-session-hour .fx-icon, .fx-gauge-count, .fx-gauge-count strong, .fx-gauge-count svg, .fx-gauge-legend, .fx-key-min, .fx-comment-pill) { color: var(--gray-500); }
+.fx-session:is(.is-past, .is-canceled) :is(.fx-session-logo, .fx-session-foot .fx-chip, .fx-scores) { filter: grayscale(1); opacity: 0.75; }
+.fx-need--canceled { color: var(--gray-500); background: var(--gray-100); }
+
+/* ---------- Footer: the site in a line and who is online, then a thin credits bar ---------- */
+.site-footer.fx-footer { padding: 36px 0 0; background: var(--surface); border-top: 1px solid var(--gray-200); color: var(--gray-500); font-size: 0.875rem; }
+.fx-footer-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px 48px; align-items: start; padding-bottom: 28px; }
+.fx-footer-brand p { max-width: 44ch; margin: 0; line-height: 1.55; }
+.fx-footer-title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; color: var(--gray-700); font-size: 0.875rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.fx-footer-online p { margin: 0 0 10px; }
+.fx-footer-online b { color: var(--gray-700); }
+.fx-footer-online .inline-list a { font-weight: 500; }
+.fx-footer-admin-wrap { padding-bottom: 16px; }
+.fx-footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 14px; padding-bottom: 18px; border-top: 1px solid var(--gray-200); font-size: 0.8rem; }
+.fx-footer-powered { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fx-footer-powered img { display: block; width: auto; height: 20px; filter: grayscale(1); opacity: 0.55; mix-blend-mode: multiply; transition: opacity 0.15s, filter 0.15s; }
+.fx-footer-powered a:hover img, .fx-footer-powered a:focus-visible img { filter: none; opacity: 1; }
+/* Dark theme: the credit images keep their light background, as small grey badges */
+:root[data-theme="dark"] .fx-footer-powered img { border-radius: 4px; filter: grayscale(1); mix-blend-mode: normal; opacity: 0.45; }
+:root[data-theme="dark"] .fx-footer-powered a:hover img { opacity: 0.85; }
+.fx-footer .page-stats { margin-top: 0; margin-bottom: 0; padding-bottom: 14px; }
+/* Phones: the text, then who is online, under each other */
+@media (max-width: 759px) {
+	.site-footer.fx-footer { padding-top: 28px; }
+	.fx-footer-top { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 20px; }
+	.fx-footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+ 

@@ -7,7 +7,7 @@
             <g:set var="part" value="${request.currentUser ? s.getParticipationOf(request.currentUser.username) : null}" />
             <g:set var="isPast" value="${s.date < new Date()}" />
             <%-- Card: logo, group, hour; then the places; then my status and the last message. Wide screens put them in one row: logo, group and status, hour, places --%>
-            <li class="fx-session ${s.canceled ? 'is-canceled' : ''}">
+            <li class="fx-session ${s.canceled ? 'is-canceled' : ''} ${isPast ? 'is-past' : ''}">
                 <div class="fx-session-head">
                     <g:if test="${team}"><span class="fx-session-logo"><flexy:teamLogo team="${team}" /></span></g:if>
                     <div class="fx-session-main">

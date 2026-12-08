@@ -83,10 +83,16 @@
     <g:layoutBody />
 </main>
 
-<footer class="site-footer">
-    <div class="container footer-grid">
-        <section>
-            <h2 class="footer-title"><g:message code="layout.whoIsOnline" /></h2>
+<%-- Footer: the site in a line, who is online, then the credits --%>
+<footer class="site-footer fx-footer">
+    <div class="container fx-footer-top">
+        <div class="fx-footer-brand">
+            <p><g:message code="home.whatisit.text1" /></p>
+        </div>
+
+        <%-- Who is online: the same texts and list as on the former site --%>
+        <section class="fx-footer-online">
+            <h2 class="fx-footer-title"><g:message code="layout.whoIsOnline" /></h2>
             <g:set var="onlineUsers" value="${grails.web.context.ServletContextHolder.getServletContext().onlineUsers}" />
             <g:if test="${onlineUsers && !onlineUsers.isEmpty()}">
                 <p>
@@ -112,9 +118,10 @@
                 <p><g:message code="layout.whoIsOnline.text.noPlayer" /></p>
             </g:else>
         </section>
+    </div>
 
-        <shiro:hasRole name="Administrator">
-            <details class="fx-footer-admin">
+    <shiro:hasRole name="Administrator">
+        <div class="container fx-footer-admin-wrap"><details class="fx-footer-admin">
                 <summary class="footer-title"><g:message code="layout.adminMenu" /></summary>
                 <ul class="inline-list">
                     <g:each var="c" in="${grailsApplication.controllerClasses.sort { it.logicalPropertyName }}">
@@ -124,15 +131,18 @@
                         </g:if>
                     </g:each>
                 </ul>
-            </details>
-        </shiro:hasRole>
+            </details></div>
+    </shiro:hasRole>
 
-        <section class="powered">
+    <div class="container fx-footer-bottom">
+        <span>© <g:formatDate date="${new Date()}" format="yyyy" /> FlexyGames</span>
+        <span class="fx-footer-powered">
+            <span><g:message code="fx.footer.poweredBy" /></span>
             <a href="https://grails.apache.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-grails.gif')}" alt="Grails" /></a>
             <a href="https://groovy-lang.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-groovy.jpg')}" alt="Groovy" /></a>
             <a href="https://tomcat.apache.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-tomcat.jpg')}" alt="Tomcat" /></a>
             <a href="https://www.debian.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-debian.jpg')}" alt="Debian" /></a>
-        </section>
+        </span>
     </div>
 
     <shiro:hasRole name="Administrator">

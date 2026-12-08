@@ -51,7 +51,7 @@
                 <g:link controller="sessions" action="list" class="btn btn-primary fx-all-sessions"><g:message code="home.sessions.all" /><fx:icon name="arrow" /></g:link>
             </div>
             <g:if test="${sessions}">
-                <g:render template="/common/sessionCards" model="[sessionInstanceList: sessions, collapsePast: true, pastOpen: true, showActions: true]" />
+                <g:render template="/common/sessionCards" model="[sessionInstanceList: sessions, collapsePast: true, showActions: true]" />
             </g:if>
             <g:else>
                 <p><g:message code="home.sessions.none" /></p>
