@@ -8,7 +8,7 @@
 <g:set var="acceptedNbr" value="${(byStatus['APPROVED']?.size() ?: 0) + (byStatus['APPROVED_EXTRA']?.size() ?: 0)}" />
 <%-- For the managers, above the status: whether the player played (accepted, present, late, gatecrasher) or was absent in the group's previous
      session, the last one before this one that was not canceled. Only once it has been played: if it is still to come, nothing is shown. --%>
-<g:set var="previousSession" value="${!sessionIsManagedByCurrentUser ? null : flexygames.Session.findAll('from Session s where s.group = :g and s.date < :d and (s.canceled is null or s.canceled = false) order by s.date desc', [g: sessionInstance.group, d: sessionInstance.date], [max: 1])[0]}" />
+<g:set var="previousSession" value="${!sessionIsManagedByCurrentUser ? null : sessionInstance.previousNonCanceledSessionInGroup}" />
 <g:if test="${previousSession && previousSession.date > new Date()}"><g:set var="previousSession" value="${null}" /></g:if>
 <g:set var="previousStatusById" value="${previousSession ? previousSession.participations.findAll { it.statusCode in ['APPROVED', 'APPROVED_EXTRA', 'DONE_GOOD', 'DONE_LATE', 'DONE_BAD', 'UNDONE'] }.collectEntries { [(it.player.id): it.statusCode] } : [:]}" />
 <g:set var="amnestyTime" value="${System.currentTimeMillis() - Integer.valueOf(grailsApplication.config.flexygames.amnestyDaysNbr) * 24L * 60 * 60 * 1000}" />

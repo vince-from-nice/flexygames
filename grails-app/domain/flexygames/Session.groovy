@@ -84,6 +84,7 @@ class Session implements Comparable {
 		'effectiveParticipants',
 		'allVotes',
         'previousSessionInGroup',
+        'previousNonCanceledSessionInGroup',
         'nextSessionInGroup'
     ]
 	
@@ -222,6 +223,16 @@ class Session implements Comparable {
         for (Session session : group.sessions) {
             if (found) return session
             if(session.id == id) found = true
+        }
+        return null
+    }
+
+    /** Same walk as getPreviousSessionInGroup(), but skips canceled sessions. */
+    Session getPreviousNonCanceledSessionInGroup() {
+        def found = false
+        for (Session session : group.sessions) {
+            if (found && !session.canceled) return session
+            if (session.id == id) found = true
         }
         return null
     }
