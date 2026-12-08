@@ -90,3 +90,7 @@ assets {
     minifyJs = true
     minifyCss = true
 }
+
+bootRun {
+    standardInput = System.in
+}
