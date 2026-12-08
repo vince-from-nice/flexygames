@@ -221,7 +221,7 @@ class SessionsController {
 			def newStatus = message(code: 'participation.status.' + params.statusCode)
 			flash.message = "${message(code: 'session.show.update.success', args: [newStatus])}"
 		} catch (Exception e) {
-			println "Exception on status update: " + e.getMessage()
+			log.error "Exception on status update: ${e.message}", e
 			flash.error = "${message(code: 'session.show.update.error', args: [e.message])}"
 			return redirect(action: "show", id:participation.session.id)
 		}
@@ -247,7 +247,7 @@ class SessionsController {
 			flash.message = "${message(code: 'session.show.participants.join.success')}"
 		} catch (Exception e) {
 			flash.error = e.message
-			println flash.error
+			log.warn flash.error
 		}
 		redirect(action: "show", id: params.id)
 	}
@@ -303,7 +303,7 @@ class SessionsController {
 			comment = forumService.postSessionComment(request.currentUser, session, params.comment)
 			flash.message = message(code: 'fx.flash.commentPosted')
 		} catch (Exception e) {
-			e.printStackTrace()
+			log.error "Exception posting session comment: ${e.message}", e
 			flash.error = "${message(code: 'session.show.comments.update.error', args: [e.message])}"
 			return redirect(action: "show", id: session.id)
 		}

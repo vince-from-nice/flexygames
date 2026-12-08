@@ -19,7 +19,7 @@ class OnlineUserInterceptor {
                 def user = User.findByUsername(SecurityUtils.getSubject().getPrincipal().toString())
                 // if user isn't not already in session (which could happen with the "remember me" feature?), do it now
                 if (user.username != session.currentUser?.username) {
-                    println "Adding $username into session"
+                    log.debug "Adding $username into session"
                     session.currentUser = user
                 }
                 // Set the current user in the request scope

@@ -94,7 +94,7 @@ class TeamsController {
 			comment = forumService.postBlogComment(user, be, params.comment)
 			flash.message = message(code: 'fx.flash.commentPosted')
 		} catch (Exception e) {
-			e.printStackTrace()
+			log.error "Exception posting blog comment: ${e.message}", e
 			flash.error = "${message(code: 'team.show.blog.comments.update.error', args: [e.message])}"
 			return redirect(action: "displayBlogEntry", id: be.id)
 		}

@@ -49,8 +49,8 @@ class MyselfController {
 			cal.add(Calendar.DAY_OF_YEAR, 7)
 			Date end = cal.getTime()
 			def sessions = user.getAllSubscribedSessions(start, end)
-			//println "start: $start"
-			//println "end: $end"
+			//log.debug "start: $start"
+			//log.debug "end: $end"
 			allSessions.add(sessions)
 		}
 		render (view:"mySessions", model:[allSessions: allSessions, year: year, week: firstWeek])

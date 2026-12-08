@@ -4,7 +4,6 @@ package flexygames
 import grails.converters.JSON
 import grails.gorm.transactions.Transactional
 
-import java.text.SimpleDateFormat
 import java.util.regex.Matcher
 
 import org.apache.shiro.crypto.hash.Sha512Hash
@@ -211,7 +210,7 @@ class PlayerController {
 		String calendar = calendarService.getPlayerCalendar(player)
 		// TODO mettre un bon filename dans la réponse
 		response.addHeader("content-disposition", String.format("attachment;filename=%s", "FlexyCalendarFor"+player.username + ".ics"))
-		println new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) + " FlexyGames : Calendar generated for $player"
+		log.info "Calendar generated for $player"
 		render(text: calendar, contentType: 'text/calendar', encoding: 'UTF-8')
 	}
 }

@@ -1,8 +1,5 @@
 package flexygames
 
-import java.text.SimpleDateFormat
-
-
 class SessionReminderJob {
 	
     //def timeout = 5000l // execute job once in 5 seconds
@@ -14,7 +11,7 @@ class SessionReminderJob {
     }
 
     def execute() {
-        println new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) + " FlexyGames : SessionReminderJob is triggering !!"
+        log.info "SessionReminderJob is triggering !!"
 		reminderService.remindParticipants()
     }
 }

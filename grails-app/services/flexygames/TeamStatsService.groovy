@@ -12,9 +12,9 @@ class TeamStatsService {
         if (!sessionGroup) {
             // TODO preload in one shot the default teams of session group for all sessions *of all members* of the team
             def sessions = team.getSessions()
-//            println "Team sessions nbr: " + sessions.size()
+//            log.debug "Team sessions nbr: ${sessions.size()}"
 //            sessions.each { session ->
-//                println "\tFor session $session.id, the default teams of the group are : " + session.group.defaultTeams*.id
+//                log.debug "\tFor session $session.id, the default teams of the group are : ${session.group.defaultTeams*.id}"
 //            }
         }
 

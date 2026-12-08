@@ -34,10 +34,10 @@ class OldForecastService {
 		try {
 			resp = rest.get(query)
 		} catch (Exception e) {
-			System.out.println("Unable to fetch weather data: " + e.getMessage())
+			log.error "Unable to fetch weather data: ${e.message}", e
 			return null
 		}
-		//println "resp.json: " + resp.json
+		//log.debug "resp.json: ${resp.json}"
 		def results = resp?.json?.query?.results
 		// TODO Why JSONObject.NULL is not accessible ?
 		if (results == null || results instanceof org.grails.web.json.JSONObject/*.NULL*/ || !resp.json.query.results.has('channel')) {
@@ -45,9 +45,8 @@ class OldForecastService {
 		}
 		def channel = resp.json.query.results.channel
 		long t2 = System.currentTimeMillis();
-		System.out.println("Weather data has been fetched from Yahoo in " + (t2 -t1) + " ms")
-		//System.out.println("**************************************************************")
-		//System.out.println("Fetched data as JSONObject:\n" + channel)
+		log.info "Weather data has been fetched from Yahoo in ${t2 - t1} ms"
+		//log.debug "Fetched data as JSONObject:\n${channel}"
 		
 		// Init data structure
 		JsonBuilder builder = new JsonBuilder()
@@ -81,9 +80,9 @@ class OldForecastService {
 		else {
 			def displayedDays = daysBeforeSession + 1
 			if (displayedDays > MAX_DISPLAYED_DAYS) displayedDays = MAX_DISPLAYED_DAYS
-			//System.out.println("daysBeforeSession=" + daysBeforeSession + " displayedDays=" + displayedDays)
+			//log.debug "daysBeforeSession=${daysBeforeSession} displayedDays=${displayedDays}"
 			def filteredForecasts = channel.item.forecast.take(displayedDays) //.tail()
-			//System.out.println("Filtered forecasts:\n" + filteredForecasts)
+			//log.debug "Filtered forecasts:\n${filteredForecasts}"
 			builder {
 				location channel.location.city
 				date channel.item.pubDate
@@ -101,7 +100,7 @@ class OldForecastService {
 		}
 		
 		def json = builder.toString()
-		//System.out.println("Weather data in JSON:\n" + json)
+		//log.debug "Weather data in JSON:\n${json}"
 		def jsonSlurper = new JsonSlurper()
 		def result = jsonSlurper.parseText(json)
 		return result

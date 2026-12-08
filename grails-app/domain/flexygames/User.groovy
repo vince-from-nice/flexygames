@@ -306,7 +306,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		def result = []
 		def parts = getParticipationsByStatus(statusCodes)
 		parts.each { p ->
-			//println "\t" + p.session.group.defaultTeams*.id
+			//log.debug "\t${p.session.group.defaultTeams*.id}"
 			if (team.id in p.session.group.defaultTeams*.id) {
 				result << p
 			}

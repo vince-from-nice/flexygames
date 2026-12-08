@@ -2,6 +2,8 @@ package flexygames
 
 import java.text.SimpleDateFormat
 
+import groovy.util.logging.Slf4j
+
 import org.apache.shiro.crypto.hash.Sha512Hash
 
 import flexygames.GameAction
@@ -18,25 +20,26 @@ import flexygames.Team
 
 //import flexygames.Player;
 
+@Slf4j
 class BootStrap {
 
     def init = { servletContext ->
-        println "***** FlexyGames: ApplicationBootStrap.init() started..."
+        log.info "***** FlexyGames: ApplicationBootStrap.init() started..."
         Locale.setDefault(new Locale("en"))
         // GORM writes collections (roles, permissions, memberships) only when a transaction commits.
         Role.withTransaction {
             if (!Role.findByName("Administrator")) {
                 createObjects()
             } else {
-                println "Database seems to be already populated => no objects creation !"
+                log.info "Database seems to be already populated => no objects creation !"
             }
         }
-        println "***** FlexyGames: ApplicationBootStrap.init() returned..."
+        log.info "***** FlexyGames: ApplicationBootStrap.init() returned..."
     }
     
     def destroy = {
-        println "***** FlexyGames: ApplicationBootStrap.destroy() started..."
-        println "***** FlexyGames: ApplicationBootStrap.destroy() returned..."                   
+        log.info "***** FlexyGames: ApplicationBootStrap.destroy() started..."
+        log.info "***** FlexyGames: ApplicationBootStrap.destroy() returned..."                   
     }
     
     // Sample sessions sit around today, so the home page and the session list show past and coming sessions.
@@ -51,7 +54,7 @@ class BootStrap {
     }
 
     def private createObjects() {
-        println "Creating objects..."
+        log.info "Creating objects..."
         
         def adminRole = new Role(name: "Administrator")
         adminRole.addToPermissions("*:*")

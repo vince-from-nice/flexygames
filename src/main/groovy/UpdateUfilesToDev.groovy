@@ -6,6 +6,9 @@ package flexygames
  * TODO use pathes from the Grails config
  */
 import groovy.sql.Sql
+import org.slf4j.LoggerFactory
+
+def log = LoggerFactory.getLogger('UpdateUfilesToDev')
 sql = Sql.newInstance( 'jdbc:postgresql://localhost/flexygames', 'postgres', '', 'org.postgresql.Driver' )
 sql.eachRow( 'select * from ufile' ) {ufile ->
 	// Logos
@@ -23,7 +26,7 @@ sql.eachRow( 'select * from ufile' ) {ufile ->
 	}
 	// Common
 	if (newPath) {
-		println "Ufile $ufile.id : changing ${ufile.path} to $newPath"
+		log.info "Ufile $ufile.id : changing ${ufile.path} to $newPath"
 		if (newPath.indexOf("/") != -1) {
 			newPath = newPath.replace("/", "\\")
 		}

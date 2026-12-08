@@ -398,8 +398,7 @@ class ManagerController {
 				flash.error = "${message(code: 'management.participations.statusUpdateEmpty')}"
 			}
 		} catch (Exception e) {
-			println "Exception on status update: " + e.getMessage()
-			e.printStackTrace()
+			log.error "Exception on status update: ${e.message}", e
 			flash.error = "${message(code: 'session.show.update.error', args: [e.message])}"
 			return redirect(controller: "sessions", action: "show", id:session.id)
 		}
@@ -432,8 +431,7 @@ class ManagerController {
 				flash.error = message(code: 'fx.flash.noAvailablePlayers')
 			}
 		} catch (Exception e) {
-			println "Exception on status update: " + e.getMessage()
-			e.printStackTrace()
+			log.error "Exception on status update: ${e.message}", e
 			flash.error = "${message(code: 'session.show.update.error', args: [e.message])}"
 			return redirect(controller: "sessions", action: "show", id:session.id)
 		}
@@ -471,8 +469,7 @@ class ManagerController {
 				flash.error = message(code: 'fx.flash.noApprovedPlayers')
 			}
 		} catch (Exception e) {
-			println "Exception on status update: " + e.getMessage()
-			e.printStackTrace()
+			log.error "Exception on status update: ${e.message}", e
 			flash.error = "${message(code: 'session.show.update.error', args: [e.message])}"
 			return redirect(controller: "sessions", action: "show", id:session.id)
 		}

@@ -27,13 +27,13 @@ class ReminderService {
 			session.reminders.each { reminder ->
 				def emails = []
 				if (reminder.jobExecuted) {
-					//println "\t$reminder is already executed"
+					//log.debug "\t$reminder is already executed"
 				} else if (reminder.minutesBeforeSession > minutesBeforeSession) {
-					println "$session has a $reminder which is not yet executed and reminder needs to trigger $reminder.minutesBeforeSession minutes before session start  => dot it now !! "
+					log.info "$session has a $reminder which is not yet executed and reminder needs to trigger $reminder.minutesBeforeSession minutes before session start  => do it now !! "
 					session.participations.each { participation ->
-						//println "\t\tParticipation status for player $p.player.username is $p.statusCode"
+						//log.debug "\t\tParticipation status for player $participation.player.username is $participation.statusCode"
 						if (participation.statusCode == Participation.Status.REQUESTED.code) {
-							//println "\tParticipation for player $participation.player.username has the REQUESTED status, need to remind him"
+							//log.debug "\tParticipation for player $participation.player.username has the REQUESTED status, need to remind him"
 							emails << participation.player.email
 						}
 					}
@@ -57,7 +57,7 @@ class ReminderService {
 					if (!emails.empty) {
 						mailerService.mail(emails, title, body)
 					} else {
-						println "Ok nothing to do, no player need to be reminded"
+						log.info "Ok nothing to do, no player need to be reminded"
 					}
 					reminder.jobExecuted = true
 					reminder.save()

@@ -94,7 +94,12 @@ environments:
             dbCreate: update
             url: jdbc:postgresql://localhost:5432/flexygames
             dialect: org.hibernate.dialect.PostgreSQLDialect
-            logSql: true
+            # Prefer Logback (org.hibernate.SQL) over show_sql/System.out so prefixes match STDOUT.
+            logSql: false
+        logging:
+            level:
+                org.hibernate.SQL: DEBUG
+                # org.hibernate.type.descriptor.sql.BasicBinder: TRACE
     test:
         dataSource:
             dbCreate: update

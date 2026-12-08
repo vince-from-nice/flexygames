@@ -19,8 +19,8 @@ class MailerService {
         def bodyHeader = grailsApplication.getMainContext().getMessage("mail.body.header", [] as Object[], LCH.getLocale())
         def bodyFooter = grailsApplication.getMainContext().getMessage("mail.body.footer", [] as Object[], LCH.getLocale())
         def htmlBody = '' + conf.body.prefix + bodyHeader + body + '<br><br><hr><br>' + bodyFooter + conf.body.suffix
-        println "Mail sent to $addresses : $htmlTitle {$body ...}"
-        println "$htmlBody"
+        log.info "Mail sent to $addresses : $htmlTitle {$body ...}"
+        log.debug "$htmlBody"
         // Send mails ONLY in Production environment
         if (Environment.currentEnvironment == Environment.PRODUCTION
                 || (addresses.size() == 1 && addresses[0] == 'vincent.frison@gmail.com')) {
@@ -32,7 +32,7 @@ class MailerService {
                 html htmlBody
             }
         } else {
-            println "Environment is not in production mode, no mail is sent !"
+            log.info "Environment is not in production mode, no mail is sent !"
         }
     }
 
@@ -40,7 +40,7 @@ class MailerService {
         def conf = grailsApplication.config.flexygames.mailing
         def htmlTitle = '' + conf.title.prefix + ' [Contact] ' + title + conf.title.suffix
         def htmlBody = '' + conf.body.prefix + body + '<br><br><hr><br>' + conf.body.suffix
-        println "Mail for contact sent by $email with body : $htmlTitle"
+        log.info "Mail for contact sent by $email with body : $htmlTitle"
         // Send mails ONLY in Production environment
         if (Environment.currentEnvironment == Environment.PRODUCTION || email == 'vincent.frison@gmail.com') {
             sendMail {
@@ -51,7 +51,7 @@ class MailerService {
                 html htmlBody
             }
         } else {
-            println "Environment is not in production mode, no mail is sent !"
+            log.info "Environment is not in production mode, no mail is sent !"
         }
     }
 

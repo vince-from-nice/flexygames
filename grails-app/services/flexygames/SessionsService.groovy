@@ -243,7 +243,7 @@ class SessionsService {
 			}
 		}
 
-				println "Ok participation and user has been updated after a status change"
+				log.debug "Ok participation and user has been updated after a status change"
 	}
 
 	// A message for the player, in the language of the current request

@@ -107,8 +107,8 @@ class Session implements Comparable {
 	///////////////////////////////////////////////////////////////////////////
 
     boolean isManagedBy(String username) {
-		//println "checking management of $this for user $username"
-		//println "group managers are " + group.defaultManagers
+		//log.debug "checking management of $this for user $username"
+		//log.debug "group managers are ${group.defaultManagers}"
         User user
         if (username) user = User.findByUsername(username)
         if (!user) {
