@@ -58,6 +58,11 @@ environments {
 // Obsolete with the grails 3.x plugin version ?
 security.shiro.authc.required = false
 
+// "Se souvenir de moi": the remember-me cookie (valid one year) is encrypted with this key. Without a fixed key Shiro
+// draws a new one at each start, so every restart or deployment signs out the players who ticked the box.
+// 16, 24 or 32 ASCII characters, kept outside Git: set FLEXYGAMES_REMEMBER_ME_KEY on the server.
+security.shiro.rememberMe.cipherKey = System.getenv('FLEXYGAMES_REMEMBER_ME_KEY') ?: null
+
 // It should be outside Git
 google.api.key = 'notAnymoreInGit'
 

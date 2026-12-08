@@ -30,6 +30,8 @@ services:
       DATASOURCE_PASSWORD: ""
       DATASOURCE_DIALECT: "org.hibernate.dialect.H2Dialect"
       DATASOURCE_LOGSQL: "false"
+      # "Se souvenir de moi" survives a restart with a fixed key. Local development only: the server has its own secret key
+      FLEXYGAMES_REMEMBER_ME_KEY: "local-dev-only-key-not-for-prod!"
 
 volumes:
   gradle-cache:
