@@ -236,33 +236,75 @@
 
 /* Desktop: one column as wide as the session page, the next session right under the welcome banner */
 
-/* Welcome text: the blue banner of the former home page, above the sessions */
+/* Welcome text: muted pastel blue in light theme; darker navy in dark theme. */
 .fx-welcome {
 	padding: 28px 32px;
 	border-radius: 16px;
-	background: var(--hero-from);
-	color: var(--white);
+	background: #d7e6f6;
+	color: var(--navy-900);
 }
 
 .fx-welcome h1 {
 	margin: 0 0 10px;
-	color: var(--white);
+	color: var(--navy-900);
 	font-size: 2rem;
 }
 
 .fx-welcome p {
 	max-width: 70ch;
 	margin: 0 0 8px;
-	color: rgba(255, 255, 255, 0.88);
+	color: var(--gray-700);
 }
 
 .fx-welcome p:last-child { margin-bottom: 0; }
-.fx-welcome .lead { font-size: 1.1rem; color: var(--white); }
-.fx-welcome a { color: var(--sky-300); font-weight: 600; }
+.fx-welcome .lead { font-size: 1.1rem; color: var(--navy-900); }
+.fx-welcome a { color: var(--navy-500); font-weight: 600; }
 
-/* Phones: no welcome banner, the home page starts with the sessions */
+.fx-welcome .hero-card {
+	background: rgba(255, 255, 255, 0.55);
+	border-color: rgba(16, 40, 92, 0.12);
+}
+.fx-welcome .hero-card h2,
+.fx-welcome .hero-card .user-list .who a.name { color: var(--navy-900); }
+.fx-welcome .hero-card .user-list li { border-bottom-color: rgba(16, 40, 92, 0.1); }
+.fx-welcome .hero-card .user-list .teams,
+.fx-welcome .hero-card .user-list .when { color: var(--gray-500); }
+.fx-welcome .hero-card .user-list .teams a { color: var(--navy-500); }
+
+:root[data-theme="dark"] .fx-welcome {
+	background: var(--hero-from);
+	color: var(--white);
+}
+:root[data-theme="dark"] .fx-welcome h1,
+:root[data-theme="dark"] .fx-welcome .lead { color: var(--white); }
+:root[data-theme="dark"] .fx-welcome p { color: rgba(255, 255, 255, 0.88); }
+:root[data-theme="dark"] .fx-welcome a { color: var(--sky-300); }
+:root[data-theme="dark"] .fx-welcome .hero-card {
+	background: rgba(255, 255, 255, 0.1);
+	border-color: rgba(255, 255, 255, 0.2);
+}
+:root[data-theme="dark"] .fx-welcome .hero-card h2,
+:root[data-theme="dark"] .fx-welcome .hero-card .user-list .who a.name { color: var(--white); }
+:root[data-theme="dark"] .fx-welcome .hero-card .user-list li { border-bottom-color: rgba(255, 255, 255, 0.18); }
+:root[data-theme="dark"] .fx-welcome .hero-card .user-list .teams,
+:root[data-theme="dark"] .fx-welcome .hero-card .user-list .when { color: rgba(255, 255, 255, 0.72); }
+:root[data-theme="dark"] .fx-welcome .hero-card .user-list .teams a { color: var(--sky-300); }
+
+/* Phones: compact welcome with only the lead sentence, tight padding */
 @media (max-width: 759px) {
-	.fx-home-welcome { display: none; }
+	.fx-welcome {
+		padding: 10px 12px;
+	}
+	.fx-welcome h1,
+	.fx-welcome-text > p:not(.lead),
+	.fx-new-players {
+		display: none;
+	}
+	.fx-welcome .lead {
+		margin: 0;
+		font-size: 0.95rem;
+		line-height: 1.35;
+	}
 }
 
 
@@ -2179,7 +2221,13 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 .fx-new-players .user-list .avatar { flex: none; line-height: 0; }
 .fx-new-players .user-list .avatar img { width: 36px !important; height: 36px; max-height: none !important; }
 .fx-new-players .user-list .who { display: flex; flex-direction: column; }
-.fx-new-players .user-list .teams { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fx-new-players .user-list .teams {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 0.72rem;
+	line-height: 1.25;
+}
 .fx-new-players .user-list .when { flex: none; }
 
 /* Days: the date reads first, a hairline runs to the edge */
@@ -2762,8 +2810,7 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 
 /* ---------- Footer: the site in a line and who is online, then a thin credits bar ---------- */
 .site-footer.fx-footer { padding: 36px 0 0; background: var(--surface); border-top: 1px solid var(--gray-200); color: var(--gray-500); font-size: 0.875rem; }
-.fx-footer-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px 48px; align-items: start; padding-bottom: 28px; }
-.fx-footer-brand p { max-width: 44ch; margin: 0; line-height: 1.55; }
+.fx-footer-top { padding-bottom: 28px; }
 .fx-footer-title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; color: var(--gray-700); font-size: 0.875rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .fx-footer-online p { margin: 0 0 10px; }
 .fx-footer-online b { color: var(--gray-700); }
@@ -2777,10 +2824,9 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 :root[data-theme="dark"] .fx-footer-powered img { border-radius: 4px; filter: grayscale(1); mix-blend-mode: normal; opacity: 0.45; }
 :root[data-theme="dark"] .fx-footer-powered a:hover img { opacity: 0.85; }
 .fx-footer .page-stats { margin-top: 0; margin-bottom: 0; padding-bottom: 14px; }
-/* Phones: the text, then who is online, under each other */
 @media (max-width: 759px) {
 	.site-footer.fx-footer { padding-top: 28px; }
-	.fx-footer-top { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 20px; }
+	.fx-footer-top { padding-bottom: 20px; }
 	.fx-footer-bottom { flex-direction: column; align-items: flex-start; }
 }
  

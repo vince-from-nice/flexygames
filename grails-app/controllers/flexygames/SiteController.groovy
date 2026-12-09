@@ -10,7 +10,7 @@ class SiteController {
 	
     def home = {
 		def users = User.list(sort: 'registrationDate', order:'desc', max: 3)
-		def sessions = Session.findAllByDateBetween(new Date() - 2, new Date() + 6, [sort: 'date', order:'asc'])
+		def sessions = Session.findAllByDateBetween(new Date() - 1, new Date() + 5, [sort: 'date', order:'asc'])
 		render(view: 'home', model: [users: users, sessions: sessions])
     }
     

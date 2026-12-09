@@ -83,13 +83,9 @@
     <g:layoutBody />
 </main>
 
-<%-- Footer: the site in a line, who is online, then the credits --%>
+<%-- Footer: who is online, then the credits --%>
 <footer class="site-footer fx-footer">
     <div class="container fx-footer-top">
-        <div class="fx-footer-brand">
-            <p><g:message code="home.whatisit.text1" /></p>
-        </div>
-
         <%-- Who is online: the same texts and list as on the former site --%>
         <section class="fx-footer-online">
             <h2 class="fx-footer-title"><g:message code="layout.whoIsOnline" /></h2>
@@ -131,15 +127,16 @@
                         </g:if>
                     </g:each>
                 </ul>
-            </details></div>
+            </details>
+        </div>
     </shiro:hasRole>
 
     <div class="container fx-footer-bottom">
-        <span>© <g:formatDate date="${new Date()}" format="yyyy" /> FlexyGames</span>
+        <%-- <span>© <g:formatDate date="${new Date()}" format="yyyy" /> FlexyGames</span> --%>
         <span class="fx-footer-powered">
             <span><g:message code="fx.footer.poweredBy" /></span>
             <a href="https://grails.apache.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-grails.gif')}" alt="Grails" /></a>
-            <a href="https://groovy-lang.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-groovy.jpg')}" alt="Groovy" /></a>
+            <%-- <a href="https://groovy-lang.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-groovy.jpg')}" alt="Groovy" /></a> --%>
             <a href="https://tomcat.apache.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-tomcat.jpg')}" alt="Tomcat" /></a>
             <a href="https://www.debian.org"><img src="${resource(dir: 'images', file: 'powered/powered-by-debian.jpg')}" alt="Debian" /></a>
         </span>

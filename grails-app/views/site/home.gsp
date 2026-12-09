@@ -11,7 +11,7 @@
     </g:if>
 
     <div class="fx-home">
-        <%-- Welcome text and the last registered players: desktop only, phones go straight to the sessions --%>
+        <%-- Welcome banner: full text + last players on desktop; lead sentence only on phones --%>
         <section class="fx-welcome fx-home-welcome">
             <div class="fx-welcome-text">
                 <h1><g:message code="home.title" /></h1>
@@ -46,7 +46,7 @@
             <div class="fx-section-head fx-sessions-head">
                 <div>
                     <h2><g:message code="fx.home.public" /></h2>
-                    <p class="fx-hint"><g:message code="home.session.closedXDays" args="[2, 6]" /></p>
+                    <p class="fx-hint"><g:message code="home.session.closedXDays" args="[1, 5]" /></p>
                 </div>
                 <g:link controller="sessions" action="list" class="btn btn-primary fx-all-sessions"><g:message code="home.sessions.all" /><fx:icon name="arrow" /></g:link>
             </div>
