@@ -31,10 +31,9 @@
 			// The formatting the server keeps: see ForumService.cleanText
 			return CK.ClassicEditor.create(textarea, {
 				licenseKey: 'GPL',
-				// Images come from a web address (a GIF too): pasting the address alone also inserts the image
 				plugins: [CK.Essentials, CK.Paragraph, CK.Bold, CK.Italic, CK.Underline, CK.Link, CK.AutoLink, CK.List,
-					CK.BlockQuote, CK.Image, CK.ImageInsertViaUrl, CK.AutoImage],
-				toolbar: ['bold', 'italic', 'underline', '|', 'link', 'insertImage', '|',
+					CK.BlockQuote],
+				toolbar: ['bold', 'italic', 'underline', '|', 'link', '|',
 					'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo'],
 				link: { defaultProtocol: 'https://' }
 			});

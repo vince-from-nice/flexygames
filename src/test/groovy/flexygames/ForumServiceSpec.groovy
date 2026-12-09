@@ -36,24 +36,13 @@ class ForumServiceSpec extends Specification implements ServiceUnitTest<ForumSer
         true  | 'onclick'
     }
 
-    void "an image or a GIF from the web is kept, without the editor's wrapper"() {
-        given:
-        String fromEditor = '<p>Goal!</p><figure class="image"><img src="https://media.example.org/goal.gif" alt="goal"></figure>'
-
-        when:
-        String stored = ForumService.cleanText(fromEditor, true)
-
-        then:
-        stored.contains('<img src="https://media.example.org/goal.gif" alt="goal">')
-        !stored.contains('<figure')
-    }
-
-    void "an image that is not a web address is removed"() {
+    void "an image is removed, from the editor or typed as HTML"() {
         expect:
-        !ForumService.cleanText("<img src=\"${source}\">", true).contains('<img')
+        ForumService.cleanText(typed, true).replaceAll(/\s+/, '') == '<p>Goal!</p>'
 
         where:
-        source << ['javascript:alert(1)', 'data:image/gif;base64,R0lGODlhAQABAAAAACw=']
+        typed << ['<p>Goal!</p><figure class="image"><img src="https://media.example.org/goal.gif" alt="goal"></figure>',
+                  '<p>Goal!<img src="javascript:alert(1)"></p>']
     }
 
     void "a web address in the text becomes a link"() {
