@@ -60,7 +60,7 @@
 										<button type="button" class="comment-edit-toggle" aria-controls="commentEdit${c.id}"
 												onclick="toggleDisplay('commentEdit${c.id}')"><g:message code="session.show.comments.edit" /></button>
 										<g:form action="deleteComment" id="${c.id}" class="comment-delete"
-												onsubmit="return confirm('${message(code: 'session.show.comments.delete.confirm').encodeAsJavaScript()}')">
+												data-fx-confirm="${message(code: 'session.show.comments.delete.confirm')}">
 											<input type="submit" class="delete" value="${message(code: 'session.show.comments.delete')}" />
 										</g:form>
 									</div>

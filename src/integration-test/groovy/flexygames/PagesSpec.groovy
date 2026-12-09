@@ -423,6 +423,8 @@ class PagesSpec extends Specification {
         expect:
         Jsoup.parse(get(author, "/sessions/show/${ids.session}").body())
                 .select("#comment${ids.comment} form[action*=deleteComment], #comment${ids.comment} form[action*=editComment]").size() == 2
+        Jsoup.parse(get(author, "/sessions/show/${ids.session}").body())
+                .selectFirst("#comment${ids.comment} form[action*=deleteComment]").attr('data-fx-confirm') != ''
         Jsoup.parse(get(other, "/sessions/show/${ids.session}").body())
                 .select("#comment${ids.comment} form").isEmpty()
 
