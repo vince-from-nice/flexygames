@@ -1155,7 +1155,8 @@ html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-t
 .fx-session-page .manager-actions .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* The free places only show in the "Acceptés" tab */
-.fx-players[data-filter="ALL"] .fx-free { display: none; }
+.fx-players[data-filter="ALL"] .fx-free,
+.fx-free[hidden] { display: none; }
 
 /* Guests (+1): a lighter row than a player's, with who brought them, then the field to add one */
 .fx-dot[data-status="GUEST"] { background: var(--s-APPROVED_EXTRA); }
