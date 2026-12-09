@@ -73,11 +73,15 @@ class ForumService {
 
 	/**
 	 * Removes any HTML that could break the page. A plain text keeps its line breaks; a text from the editor is
-	 * already made of paragraphs.
+	 * already made of paragraphs. Images stay only when their address is on the web, which covers the GIFs.
 	 */
 	static String cleanText(String typed, boolean html) {
 		String normalized = typed.replace('\r\n', '\n')
-		Jsoup.clean(html ? normalized : normalized.replace('\n', '<br>\n'), Safelist.basicWithImages())
+		String cleaned = Jsoup.clean(html ? normalized : normalized.replace('\n', '<br>\n'), Safelist.basicWithImages())
+		if (!cleaned.contains('<img')) return cleaned
+		Document document = Jsoup.parseBodyFragment(cleaned)
+		document.select('img:not([src])').remove()
+		document.body().html()
 	}
 
 	def watchSessionComments(User user, Session session, Boolean wantToWatch) throws Exception {

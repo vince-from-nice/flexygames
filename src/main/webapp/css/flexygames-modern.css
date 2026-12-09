@@ -2632,6 +2632,7 @@ table.carpool-layout > tbody > tr > td {
 
 .comment-form {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 8px;
 	margin: 0 0 16px;
 }
@@ -2674,8 +2675,13 @@ table.carpool-layout > tbody > tr > td {
 }
 
 .comment-text img {
+	display: block;
 	max-width: 100%;
+	max-height: 360px;
+	width: auto;
 	height: auto;
+	margin: 0.25em 0 0.5em;
+	border-radius: var(--radius-small);
 }
 
 .comment-text p,
@@ -2700,8 +2706,23 @@ table.carpool-layout > tbody > tr > td {
 	color: var(--gray-700);
 }
 
+.comment-form .ck.ck-editor {
+	min-width: 0;
+	max-width: 100%;
+}
+
 .comment-form .ck-editor__editable {
 	min-height: 96px;
+}
+
+.comment-form .ck-content img {
+	max-height: 360px;
+	width: auto;
+}
+
+/* The image address dialog of the editor has a fixed width that is wider than a phone */
+.ck.ck-dialog .ck-image-insert-url {
+	width: min(400px, calc(100vw - 48px));
 }
 
 .comment-actions {
