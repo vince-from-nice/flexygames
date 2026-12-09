@@ -2,8 +2,6 @@ package flexygames
 
 import grails.gorm.transactions.Transactional
 
-import groovy.json.JsonOutput
-
 import java.time.ZoneId
 
 class SessionsController {
@@ -13,8 +11,6 @@ class SessionsController {
 	def votingService
 
 	def forumService
-
-	def commentImageService
 	
 	def oldForecastService
 
@@ -330,31 +326,6 @@ class SessionsController {
 			flash.error = "${message(code: 'session.show.comments.update.error', args: [e.message])}"
 		}
 		redirect(action: "show", id: sessionId, fragment: "comment" + commentId)
-	}
-
-	/**
-	 * Receives an image from the comment editor and answers its address, in the format the editor expects.
-	 */
-	def uploadImage() {
-		if (!request.post) return methodNotAllowed()
-		try {
-			String url = commentImageService.store(request.getFile('upload'))
-			render(contentType: 'application/json', text: JsonOutput.toJson([url: request.contextPath + url]))
-		} catch (IllegalArgumentException e) {
-			render(status: 400, contentType: 'application/json', text: JsonOutput.toJson([error: [message: e.message]]))
-		}
-	}
-
-	def commentImage() {
-		File file = commentImageService.find(params.id as String)
-		if (!file) return render(status: 404, text: 'Not Found')
-		response.contentType = CommentImageService.contentTypeOf(file.name)
-		response.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
-		response.setHeader('X-Content-Type-Options', 'nosniff')
-		response.contentLengthLong = file.length()
-		file.withInputStream { response.outputStream << it }
-		response.outputStream.flush()
-		null
 	}
 
 	def deleteComment() {

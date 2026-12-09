@@ -558,89 +558,6 @@ class PagesSpec extends Specification {
         deleteSessionComments(ids.session)
     }
 
-    void "a player uploads a GIF from the editor and everybody can see it"() {
-        given:
-        def client = newClient()
-        signIn(client, 'user1')
-
-        when:
-        def response = upload(client, 'goal.gif', 'image/gif', GIF)
-        String imageUrl = new groovy.json.JsonSlurper().parseText(response.body()).url
-
-        then:
-        response.statusCode() == 200
-        imageUrl ==~ /\/sessions\/commentImage\/[0-9a-f\-]{36}\.gif/
-
-        when:
-        def image = newClient().send(HttpRequest.newBuilder(url(imageUrl)).build(), HttpResponse.BodyHandlers.ofByteArray())
-
-        then:
-        image.statusCode() == 200
-        image.headers().firstValue('Content-Type').orElse('').startsWith('image/gif')
-        image.body() == GIF
-    }
-
-    void "a file that is not an image is refused, whatever its name"() {
-        given:
-        def client = newClient()
-        signIn(client, 'user1')
-
-        when:
-        def response = upload(client, 'fake.png', 'image/png', '<script>alert(1)</script>'.bytes)
-
-        then:
-        response.statusCode() == 400
-        new groovy.json.JsonSlurper().parseText(response.body()).error.message
-    }
-
-    void "an image bigger than the limit is refused"() {
-        given:
-        def client = newClient()
-        signIn(client, 'user1')
-        byte[] big = new byte[9 * 1024 * 1024]
-        System.arraycopy(GIF, 0, big, 0, GIF.length)
-
-        when:
-        def response = upload(client, 'big.gif', 'image/gif', big)
-
-        then:
-        response.statusCode() == 400
-        new groovy.json.JsonSlurper().parseText(response.body()).error.message
-    }
-
-    void "a visitor who is not signed in cannot upload an image"() {
-        when:
-        def response = upload(newClient(), 'goal.gif', 'image/gif', GIF)
-
-        then:
-        response.statusCode() != 200
-        !response.body().contains('commentImage')
-    }
-
-    void "only the names given by the upload can be read"() {
-        when:
-        def response = get(newClient(), "/sessions/commentImage/${name}")
-
-        then:
-        response.statusCode() in [400, 404]
-        !response.body().contains('grails:')
-
-        where:
-        name << ['..%2F..%2Fapplication.yml', '00000000-0000-0000-0000-000000000000.gif', 'BootStrap.groovy']
-    }
-
-    void "the comment editor can upload images and accept dropped files"() {
-        given:
-        def client = newClient()
-        signIn(client, 'user1')
-
-        when:
-        def page = Jsoup.parse(get(client, "/sessions/show/${Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }}").body())
-
-        then:
-        page.selectFirst('[data-image-upload-url]')?.attr('data-image-upload-url') == '/sessions/uploadImage'
-    }
-
     private static Map createSessionComment(String username, String text) {
         SessionComment.withNewTransaction {
             Session session = Session.list(max: 1, sort: 'id').first()
@@ -698,25 +615,6 @@ class PagesSpec extends Specification {
                 HttpRequest.newBuilder(url(path))
                         .header('Content-Type', 'application/x-www-form-urlencoded')
                         .POST(HttpRequest.BodyPublishers.ofString(body))
-                        .build(),
-                HttpResponse.BodyHandlers.ofString())
-    }
-
-    // A 1x1 GIF
-    private static final byte[] GIF = Base64.decoder.decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')
-
-    // Sends the file as the editor does: one multipart field named "upload"
-    private HttpResponse<String> upload(HttpClient client, String fileName, String contentType, byte[] content) {
-        String boundary = 'fx' + UUID.randomUUID()
-        def body = new ByteArrayOutputStream()
-        body.write(("--${boundary}\r\nContent-Disposition: form-data; name=\"upload\"; filename=\"${fileName}\"\r\n" +
-                "Content-Type: ${contentType}\r\n\r\n").getBytes(StandardCharsets.UTF_8))
-        body.write(content)
-        body.write("\r\n--${boundary}--\r\n".getBytes(StandardCharsets.UTF_8))
-        client.send(
-                HttpRequest.newBuilder(url('/sessions/uploadImage'))
-                        .header('Content-Type', "multipart/form-data; boundary=${boundary}")
-                        .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
                         .build(),
                 HttpResponse.BodyHandlers.ofString())
     }

@@ -30,10 +30,6 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 - **Rich-text editor:** the blog entries and the session comments use CKEditor 5 from jsDelivr.  
   Its address is `flexygames.ckeditor.*` in `application.groovy`.  
   `comment-editor.js` loads it only when a player clicks in a comment box, and the plain box stays usable without it.
-- **Comment images:** players upload images from the editor (button, drag and drop, paste) to `/sessions/uploadImage`.  
-  `CommentImageService` reads the type from the file content, gives each image a random name and stores it in
-  `flexygames.fileUpload.commentImage.path`.  
-  That folder must survive a redeploy; images that are uploaded but never posted stay in it.
 - **Message files:** a running `bootRun` copies an edited `messages*.properties` file into `build/classes/groovy/main`,
   and that copy wins over the source file.  
   After editing a message file while the server is stopped, delete those copies before the next `bootRun`.

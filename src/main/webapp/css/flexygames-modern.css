@@ -2720,6 +2720,11 @@ table.carpool-layout > tbody > tr > td {
 	width: auto;
 }
 
+/* The image address dialog of the editor has a fixed width that is wider than a phone */
+.ck.ck-dialog .ck-image-insert-url {
+	width: min(400px, calc(100vw - 48px));
+}
+
 .comment-actions {
 	display: flex;
 	flex-wrap: wrap;

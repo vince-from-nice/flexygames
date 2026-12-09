@@ -48,18 +48,6 @@ class ForumServiceSpec extends Specification implements ServiceUnitTest<ForumSer
         !stored.contains('<figure')
     }
 
-    void "an image uploaded to the site is kept, and no other address of the site is"() {
-        given:
-        String uploaded = '/sessions/commentImage/0b5e2c57-9a43-4e1c-8f5f-3c2a7d1e6b90.gif'
-
-        when:
-        String stored = ForumService.cleanText("<p>Goal</p><img src=\"${uploaded}\"><img src=\"/sessions/deleteComment/3\">", true)
-
-        then:
-        stored.contains("<img src=\"${uploaded}\">")
-        !stored.contains('deleteComment')
-    }
-
     void "an image that is not a web address is removed"() {
         expect:
         !ForumService.cleanText("<img src=\"${source}\">", true).contains('<img')

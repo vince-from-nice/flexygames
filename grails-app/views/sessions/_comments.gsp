@@ -1,6 +1,5 @@
 <div class="sessionZone" id="comments" data-ckeditor-script="${grailsApplication.config.flexygames.ckeditor.script}"
-		data-ckeditor-stylesheet="${grailsApplication.config.flexygames.ckeditor.stylesheet}"
-		data-image-upload-url="${createLink(controller: 'sessions', action: 'uploadImage')}">
+		data-ckeditor-stylesheet="${grailsApplication.config.flexygames.ckeditor.stylesheet}">
 	<script src="${resource(dir: 'js', file: 'comment-editor.js')}" defer></script>
 	<div class="sessionZoneHeader" onclick="toggleDisplay('commentsSummaryZone'); toggleDisplay('commentsDetailedZone'); return false">
 		<h2>
