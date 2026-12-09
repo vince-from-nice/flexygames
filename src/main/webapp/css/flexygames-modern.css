@@ -1176,6 +1176,29 @@ th.sorted.desc a::after {
 	margin-bottom: 20px;
 }
 
+.session-title-main {
+	min-width: 0;
+	text-align: center;
+}
+
+.session-group {
+	margin: 0 0 4px;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--gray-500);
+}
+
+.session-group a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.session-group a:hover,
+.session-group a:focus-visible {
+	color: var(--link);
+	text-decoration: underline;
+}
+
 .session-title h1 {
 	margin: 0;
 	text-align: center;
@@ -1196,7 +1219,7 @@ th.sorted.desc a::after {
 		grid-template-columns: 1fr 1fr;
 	}
 
-	.session-title h1 {
+	.session-title-main {
 		grid-column: 1 / -1;
 		grid-row: 1;
 	}
@@ -1313,7 +1336,8 @@ span.capitalize {
 	border-bottom: 0;
 }
 
-.team-panel {
+.team-panel,
+.forecast-panel {
 	text-align: center;
 }
 
@@ -2905,6 +2929,12 @@ table.carpool-layout > tbody > tr > td {
 	align-items: center;
 	gap: 4px;
 	padding: 2px 0;
+}
+
+.round-unattribued {
+	margin: 8px 0 0;
+	font-size: 1rem;
+	color: var(--gray-700);
 }
 
 .action-icon {

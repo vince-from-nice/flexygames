@@ -2371,15 +2371,12 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 .fx-weather-compass svg { stroke-width: 2.6; }
 :root[data-theme="dark"] .fx-weather-wind-icon, :root[data-theme="dark"] .fx-weather-compass { color: var(--sky-300); }
 
-/* ---------- Session page: compositions and comments in the side column on desktop; match sheet then votes in the main column, under the carpool ---------- */
+/* ---------- Session page: side column holds past match sheet/votes (when any), then compositions and comments ---------- */
 .fx-session-layout { row-gap: 0; }
 .fx-session-layout > * { min-width: 0; }
-.fx-session-bottom { display: grid; gap: 0 20px; align-items: start; }
-.fx-session-bottom > * { min-width: 0; }
-.fx-session-bottom > :not(:has(*)) { display: none; }
 @media (min-width: 1080px) {
-	/* The last row takes what the compositions add beyond the main column, so the cards on the left keep their spacing */
-	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: repeat(5, auto) 1fr; }
+	/* The last row takes what the side column adds beyond the main column, so the cards on the left keep their spacing */
+	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: repeat(4, auto) 1fr; }
 	.fx-session-layout > * { grid-column: 1; }
 	.fx-session-layout > .fx-session-side { grid-column: 2; grid-row: 1 / -1; }
 	.fx-session-side .fx-compo-list { grid-template-columns: minmax(0, 1fr); }
@@ -2594,8 +2591,8 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 
 /* ---------- Participants: quieter rows. Old incidents in grey, only the recent ones in colour with the date of the last one ---------- */
 .fx-history span { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; font-weight: inherit; white-space: normal; }
-.fx-history > span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 400; color: var(--gray-500); white-space: nowrap; }
-.fx-history > span svg { color: var(--gray-500); }
+.fx-history > span { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 400; color: var(--gray-500); white-space: nowrap; }
+.fx-history > span svg { width: 12px; height: 12px; color: var(--gray-500); }
 .fx-history > span.is-recent { font-weight: 600; border: 0; }
 .fx-history > .fx-h-abs.is-recent, .fx-history > .fx-h-abs.is-recent svg { color: var(--s-UNDONE-fg); }
 .fx-history > .fx-h-late.is-recent, .fx-history > .fx-h-late.is-recent svg { color: var(--s-DONE_LATE-fg); }
@@ -2705,10 +2702,10 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 	.fx-players.is-expanded .fx-player > summary > .fx-player-stats .fx-history { display: contents; }
 	.fx-players.is-expanded .fx-player-stats > .fx-player-lasttime { display: inline-flex; margin-left: auto; }
 	.fx-players.is-expanded .fx-player-part { border-radius: 999px; background: color-mix(in srgb, var(--gray-500) 12%, var(--surface)); }
-	/* Every chip of the row the same height, padding and text size, so the row reads as one line of tags */
+	/* Participation count and last-time chip; incident details stay a step smaller */
 	.fx-players.is-expanded .fx-player-stats > .fx-player-part,
-	.fx-players.is-expanded .fx-player-stats .fx-history > span,
 	.fx-players.is-expanded .fx-player-stats > .fx-player-lasttime { box-sizing: border-box; min-height: 26px; padding: 0 10px 0 8px; gap: 6px; font-size: 0.8rem; line-height: 1.2; align-items: center; }
+	.fx-players.is-expanded .fx-player-stats .fx-history > span { box-sizing: border-box; min-height: 22px; padding: 0 8px 0 6px; gap: 4px; font-size: 0.7rem; line-height: 1.2; align-items: center; }
 }
 .fx-player-details .fx-player-lasttime { align-self: flex-start; }
 

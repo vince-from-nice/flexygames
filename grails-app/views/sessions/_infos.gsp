@@ -51,7 +51,6 @@
 						<dt><g:message code="playground" default="Playground" /></dt>
 						<dd>
 							<strong>${sessionInstance?.playground?.encodeAsHTML()}</strong><br />
-							<span class="muted">${sessionInstance?.playground?.postalAddress}</span><br />
 							<g:link controller="playgrounds" action="show" id="${sessionInstance?.playground?.id}"><g:message code="session.show.viewPlayground" /></g:link>
 						</dd>
 					</div>
@@ -87,11 +86,6 @@
 					<g:link controller="teams" action="show" id="${defaultFirstTeam.id}">
 						<flexy:teamLogo team="${defaultFirstTeam}" size="large" />
 					</g:link>
-					<g:set var="mode" value="${sessionInstance.group.competition ? 'competition' : 'training'}" />
-					<p>
-						<g:message code="group" default="Group" />:
-						<g:link controller="teams" action="show" id="${sessionInstance.group.defaultTeams?.first().id}" params="${['mode': mode, 'group': sessionInstance.group.id]}">${sessionInstance?.group?.encodeAsHTML()}</g:link>
-					</p>
 				</div>
 
 				<div class="forecast-panel">

@@ -36,7 +36,7 @@
 			</g:else>
 		</shiro:user>
 		<shiro:notUser>
-			<p class="fx-hint"><g:message code="session.show.comments.needLogin" /></p>
+			<p class="fx-hint"><g:message code="fx.session.needLogin" /></p>
 			<g:link controller="auth" action="login" class="btn btn-primary"><g:message code="logbox.login" /></g:link>
 		</shiro:notUser>
 	</div>

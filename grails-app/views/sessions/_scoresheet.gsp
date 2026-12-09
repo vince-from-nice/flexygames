@@ -45,7 +45,7 @@
 											</g:each>
 										</ul>
 										<g:if test="${round.getUnattribuedActions(team[0]).size() > 0}">
-											<p class="small muted"><g:message code="session.show.rounds.unattribuedActions" />: <strong>${round.getUnattribuedActions(team[0]).size()}</strong></p>
+											<p class="round-unattribued"><g:message code="session.show.rounds.unattribuedActions" />: <strong>${round.getUnattribuedActions(team[0]).size()}</strong></p>
 										</g:if>
 									</div>
 								</g:each>
