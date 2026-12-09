@@ -73,14 +73,21 @@ class ForumService {
 
 	/**
 	 * Removes any HTML that could break the page. A plain text keeps its line breaks; a text from the editor is
-	 * already made of paragraphs. Images stay only when their address is on the web, which covers the GIFs.
+	 * already made of paragraphs. Images stay when their address is on the web or when they were uploaded to the site.
 	 */
 	static String cleanText(String typed, boolean html) {
 		String normalized = typed.replace('\r\n', '\n')
-		String cleaned = Jsoup.clean(html ? normalized : normalized.replace('\n', '<br>\n'), Safelist.basicWithImages())
+		String body = html ? normalized : normalized.replace('\n', '<br>\n')
+		// The base address only lets the images uploaded to the site keep their relative address
+		String cleaned = Jsoup.clean(body, 'https://flexygames.invalid', Safelist.basicWithImages().preserveRelativeLinks(true))
 		if (!cleaned.contains('<img')) return cleaned
 		Document document = Jsoup.parseBodyFragment(cleaned)
-		document.select('img:not([src])').remove()
+		document.outputSettings().prettyPrint(false)
+		document.select('img').each { Element image ->
+			String source = image.attr('src')
+			boolean fromWeb = source.startsWith('http://') || source.startsWith('https://')
+			if (!fromWeb && !CommentImageService.isStoredImageUrl(source)) image.remove()
+		}
 		document.body().html()
 	}
 

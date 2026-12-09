@@ -21,35 +21,76 @@
 		return loading;
 	}
 
+	var editors = new WeakMap();
+
+	// Resolves with the editor of the text area, creating it the first time
 	function enhance(textarea) {
-		var state = textarea.getAttribute('data-rich-editor');
-		if (state === 'loading' || state === 'ready') return;
+		if (editors.has(textarea)) return editors.get(textarea);
 		var zone = textarea.closest('[data-ckeditor-script]');
-		if (!zone) return;
+		if (!zone) return Promise.reject(new Error('No editor settings'));
 		textarea.setAttribute('data-rich-editor', 'loading');
-		loadEditor(zone).then(function (CK) {
+		var created = loadEditor(zone).then(function (CK) {
 			// The formatting the server keeps: see ForumService.cleanText
 			return CK.ClassicEditor.create(textarea, {
 				licenseKey: 'GPL',
-				// Images come from a web address (a GIF too): pasting the address alone also inserts the image
+				// Images come from the player's device (button, drag and drop, paste) or from a web address
 				plugins: [CK.Essentials, CK.Paragraph, CK.Bold, CK.Italic, CK.Underline, CK.Link, CK.AutoLink, CK.List,
-					CK.BlockQuote, CK.Image, CK.ImageInsertViaUrl, CK.AutoImage],
+					CK.BlockQuote, CK.Image, CK.ImageInsert, CK.ImageUpload, CK.SimpleUploadAdapter, CK.AutoImage],
 				toolbar: ['bold', 'italic', 'underline', '|', 'link', 'insertImage', '|',
 					'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo'],
-				link: { defaultProtocol: 'https://' }
+				link: { defaultProtocol: 'https://' },
+				image: { upload: { types: ['jpeg', 'png', 'gif', 'webp'] } },
+				simpleUpload: { uploadUrl: zone.getAttribute('data-image-upload-url') }
 			});
 		}).then(function (editor) {
 			textarea.setAttribute('data-rich-editor', 'ready');
-			var format = textarea.form && textarea.form.querySelector('input[name=format]');
+			var form = textarea.form;
+			var format = form && form.querySelector('input[name=format]');
 			if (format) format.value = 'html';
+			// A comment posted during an upload would lose the image
+			var submit = form && form.querySelector('[type=submit]');
+			if (submit) {
+				editor.plugins.get('PendingActions').on('change:hasAny', function (event, name, uploading) {
+					submit.disabled = uploading;
+				});
+			}
 			editor.editing.view.focus();
-		}).catch(function () {
+			return editor;
+		}).catch(function (error) {
+			editors.delete(textarea);
 			textarea.setAttribute('data-rich-editor', '');
+			throw error;
+		});
+		editors.set(textarea, created);
+		return created;
+	}
+
+	function imagesOf(dataTransfer) {
+		return Array.prototype.filter.call((dataTransfer && dataTransfer.files) || [], function (file) {
+			return /^image\//.test(file.type);
 		});
 	}
 
+	function plainBox(target) {
+		return target && target.matches && target.matches('textarea[data-rich-editor]') ? target : null;
+	}
+
 	document.addEventListener('focusin', function (event) {
-		if (event.target.matches && event.target.matches('textarea[data-rich-editor]')) enhance(event.target);
+		if (plainBox(event.target)) enhance(event.target).catch(function () {});
+	});
+
+	// An image dropped on the plain box opens the editor and goes into it; the editor handles the next drops itself
+	document.addEventListener('dragover', function (event) {
+		if (plainBox(event.target)) event.preventDefault();
+	});
+	document.addEventListener('drop', function (event) {
+		var textarea = plainBox(event.target);
+		var images = imagesOf(event.dataTransfer);
+		if (!textarea || !images.length) return;
+		event.preventDefault();
+		enhance(textarea).then(function (editor) {
+			editor.execute('uploadImage', { file: images });
+		}).catch(function () {});
 	});
 
 	// The Edit button of a comment opens a hidden box: its text area cannot be focused before it is shown
@@ -58,6 +99,6 @@
 		if (!button) return;
 		var box = document.getElementById(button.getAttribute('aria-controls'));
 		var textarea = box && box.style.display === 'block' && box.querySelector('textarea[data-rich-editor]');
-		if (textarea) enhance(textarea);
+		if (textarea) enhance(textarea).catch(function () {});
 	});
 })();

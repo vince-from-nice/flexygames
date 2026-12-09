@@ -89,6 +89,11 @@ flexygames.fileUpload.userAvatar.maxSize = 1024 * 64
 flexygames.fileUpload.userAvatar.allowedExtensions = ["jpg","jpeg","gif","png"]
 flexygames.fileUpload.teamLogo.maxSize = 1024 * 64
 flexygames.fileUpload.teamLogo.allowedExtensions = ["jpg","jpeg","gif","png"]
+// Images of the session comments: the editor sends them one by one, the type is read from the file itself
+flexygames.fileUpload.commentImage.maxSize = 1024 * 1024 * 8
+flexygames.fileUpload.commentImage.path = new File(System.getProperty('java.io.tmpdir'), 'flexygames/comment-images').path
+grails.controllers.upload.maxFileSize = 1024 * 1024 * 10
+grails.controllers.upload.maxRequestSize = 1024 * 1024 * 10
 environments {
     development {
         flexygames.fileUpload.userAvatar.path = "/home/turman/Repositories/flexygames/src/main/webapp/images/user/"
@@ -97,6 +102,7 @@ environments {
     production {
         flexygames.fileUpload.userAvatar.path = "/root/webapps/flexygames/deployed/images/user/"
         flexygames.fileUpload.teamLogo.path = "/root/webapps/flexygames/deployed/images/team/"
+        flexygames.fileUpload.commentImage.path = "/root/webapps/flexygames/images/comment/"
     }
 }
 
