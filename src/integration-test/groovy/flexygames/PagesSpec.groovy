@@ -385,7 +385,73 @@ class PagesSpec extends Specification {
         and:
         def page = Jsoup.parse(get(client, "/sessions/show/${ids.session}").body())
         page.selectFirst("#comment${ids.comment} .comment-edited") != null
-        page.selectFirst("#comment${ids.comment} textarea[name=comment]").wholeText() == 'Line one\nLine & two'
+        page.selectFirst("#comment${ids.comment} textarea[name=comment]").wholeText() ==
+                SessionComment.withNewTransaction { SessionComment.get(ids.comment).text }
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a player posts a formatted comment from the editor"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+        String fromEditor = '<p>See <strong>you</strong></p>\n<ul><li>balls</li></ul><script>alert(1)</script>'
+
+        when:
+        def response = post(client, '/sessions/post', [['id', sessionId as String], ['comment', fromEditor], ['format', 'html']])
+
+        then:
+        response.statusCode() == 302
+        SessionComment.withNewTransaction {
+            String stored = SessionComment.findAllBySessionAndUser(Session.get(sessionId), User.findByUsername('user1'))*.text.join()
+            assert stored.contains('<strong>you</strong>')
+            assert stored.contains('<li>balls</li>')
+            assert !stored.contains('<script')
+            !stored.contains('<br>')
+        }
+
+        cleanup:
+        deleteSessionComments(sessionId)
+    }
+
+    void "the author edits a comment with the editor and keeps its formatting"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Map ids = createSessionComment('user1', '<p>Old</p>')
+
+        when:
+        post(client, '/sessions/editComment', [['id', ids.comment as String], ['comment', '<p>New</p>\n<p><em>text</em></p>'], ['format', 'html']])
+
+        then:
+        SessionComment.withNewTransaction {
+            String stored = SessionComment.get(ids.comment).text
+            assert stored.contains('<em>text</em>')
+            !stored.contains('<br>')
+        }
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "the session page loads the comment editor only when a player writes"() {
+        given:
+        Map ids = createSessionComment('user1', '<p>Mine</p>')
+        def client = newClient()
+        signIn(client, 'user1')
+
+        when:
+        def page = Jsoup.parse(get(client, "/sessions/show/${ids.session}").body())
+
+        then:
+        page.select('script[src*=ckeditor]').isEmpty()
+        page.selectFirst('script[src*=comment-editor]') != null
+        page.selectFirst('form.comment-form textarea[data-rich-editor]') != null
+        page.selectFirst("#comment${ids.comment} textarea[data-rich-editor]") != null
+        page.selectFirst("#comment${ids.comment} input[name=format]").attr('value') == 'html'
+        page.selectFirst('[data-ckeditor-script]').attr('data-ckeditor-script').contains('ckeditor5')
 
         cleanup:
         deleteSessionComments(ids.session)

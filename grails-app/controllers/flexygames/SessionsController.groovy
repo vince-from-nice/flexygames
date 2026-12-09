@@ -173,13 +173,9 @@ class SessionsController {
 			else tasksByTypeCode[it.type.code] = [it]
 		}
 
-		// Enhance texts of comments, and prepare the edit form of the current user's comments
-		def editableCommentTexts = [:]
+		// Enhance texts of comments
 		session.comments.each { comment ->
 			forumService.enhanceText(comment)
-			if (comment.isEditableBy(request.currentUser)) {
-				editableCommentTexts[comment.id] = ForumService.editableText(comment.text)
-			}
 		}
 
 		// Get the day of week (as int) for the Windy widget
@@ -188,8 +184,7 @@ class SessionsController {
 		render(view: 'show',
 				model: [sessionInstance          : session, participantsByScore: participantsByScore.reverse(), currentVotes: currentVotes,
 						approvedCarpoolRequestIds: approvedCarpoolRequestIds, relatedCarpoolProposalIds: relatedCarpoolProposalIds,
-						relatedSeatIndexes       : relatedSeatIndexes, relatedPickupTimes: relatedPickupTimes, tasksByTypeCode: tasksByTypeCode,
-						editableCommentTexts     : editableCommentTexts])
+						relatedSeatIndexes       : relatedSeatIndexes, relatedPickupTimes: relatedPickupTimes, tasksByTypeCode: tasksByTypeCode])
 	}
 
 	// TODO remake the grails file uploader plugin
@@ -305,7 +300,7 @@ class SessionsController {
 		}
 		def comment
 		try {
-			comment = forumService.postSessionComment(request.currentUser, session, params.comment)
+			comment = forumService.postSessionComment(request.currentUser, session, params.comment, params.format == 'html')
 			flash.message = message(code: 'fx.flash.commentPosted')
 		} catch (Exception e) {
 			log.error "Exception posting session comment: ${e.message}", e
@@ -325,7 +320,7 @@ class SessionsController {
 		Long sessionId = comment.session.id
 		Long commentId = comment.id
 		try {
-			forumService.editSessionComment(request.currentUser, comment, params.comment)
+			forumService.editSessionComment(request.currentUser, comment, params.comment, params.format == 'html')
 			flash.message = "${message(code: 'session.show.comments.edit.done')}"
 		} catch (Exception e) {
 			flash.error = "${message(code: 'session.show.comments.update.error', args: [e.message])}"

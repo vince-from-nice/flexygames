@@ -2678,6 +2678,32 @@ table.carpool-layout > tbody > tr > td {
 	height: auto;
 }
 
+.comment-text p,
+.comment-text ul,
+.comment-text ol,
+.comment-text blockquote {
+	margin: 0 0 0.5em;
+}
+
+.comment-text > :last-child {
+	margin-bottom: 0;
+}
+
+.comment-text ul,
+.comment-text ol {
+	padding-left: 1.4em;
+}
+
+.comment-text blockquote {
+	padding-left: 10px;
+	border-left: 3px solid var(--gray-300);
+	color: var(--gray-700);
+}
+
+.comment-form .ck-editor__editable {
+	min-height: 96px;
+}
+
 .comment-actions {
 	display: flex;
 	flex-wrap: wrap;

@@ -73,6 +73,10 @@ google.api.key = 'notAnymoreInGit'
 // Miscellaneous
 flexygames.amnestyDaysNbr = 10
 
+// Rich-text editor of the blog entries and the session comments, loaded from jsDelivr
+flexygames.ckeditor.script = 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.umd.js'
+flexygames.ckeditor.stylesheet = 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.css'
+
 // Mailing
 flexygames.mailing.webmaster="webmaster@flexygames.net"
 flexygames.mailing.title.prefix='[FlexyGames] '
