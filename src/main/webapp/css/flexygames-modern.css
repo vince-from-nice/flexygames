@@ -599,14 +599,16 @@ input[type="submit"]:hover,
 }
 
 .buttons .delete,
-.form-actions .delete {
+.form-actions .delete,
+.comment-delete .delete {
 	background: var(--surface);
 	border-color: var(--red-700);
 	color: var(--red-700);
 }
 
 .buttons .delete:hover,
-.form-actions .delete:hover {
+.form-actions .delete:hover,
+.comment-delete .delete:hover {
 	background: var(--red-100);
 	color: var(--red-700);
 }
@@ -2867,6 +2869,7 @@ table.carpool-layout > tbody > tr > td {
 
 .comment-form {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 8px;
 	margin: 0 0 16px;
 }
@@ -2911,6 +2914,68 @@ table.carpool-layout > tbody > tr > td {
 .comment-text img {
 	max-width: 100%;
 	height: auto;
+}
+
+.comment-text p,
+.comment-text ul,
+.comment-text ol,
+.comment-text blockquote {
+	margin: 0 0 0.5em;
+}
+
+.comment-text > :last-child {
+	margin-bottom: 0;
+}
+
+.comment-text ul,
+.comment-text ol {
+	padding-left: 1.4em;
+}
+
+.comment-text blockquote {
+	padding-left: 10px;
+	border-left: 3px solid var(--gray-300);
+	color: var(--gray-700);
+}
+
+.comment-form .ck.ck-editor {
+	min-width: 0;
+	max-width: 100%;
+}
+
+.comment-form .ck-editor__editable {
+	min-height: 96px;
+}
+
+.comment-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin-top: 8px;
+	font-size: 0.9rem;
+}
+
+.comment-edit-toggle {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--link);
+	font: inherit;
+	cursor: pointer;
+}
+
+.comment-edit-toggle:hover {
+	color: var(--link-hover);
+	text-decoration: underline;
+}
+
+.comment-edit .comment-form {
+	margin: 8px 0 0;
+}
+
+.comment-delete {
+	margin: 0;
 }
 
 /* Session votes */

@@ -300,7 +300,7 @@ class SessionsController {
 		}
 		def comment
 		try {
-			comment = forumService.postSessionComment(request.currentUser, session, params.comment)
+			comment = forumService.postSessionComment(request.currentUser, session, params.comment, params.format == 'html')
 			flash.message = message(code: 'fx.flash.commentPosted')
 		} catch (Exception e) {
 			log.error "Exception posting session comment: ${e.message}", e
@@ -308,6 +308,50 @@ class SessionsController {
 			return redirect(action: "show", id: session.id)
 		}
 		redirect(action: "show", id:session.id, fragment: "comment" + comment.id)
+	}
+
+	def editComment() {
+		if (!request.post) return methodNotAllowed()
+		def comment = SessionComment.get(params.id)
+		if (!comment) {
+			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.show.comments'), params.id])}"
+			return redirect(action: "list")
+		}
+		Long sessionId = comment.session.id
+		Long commentId = comment.id
+		try {
+			forumService.editSessionComment(request.currentUser, comment, params.comment, params.format == 'html')
+			flash.message = "${message(code: 'session.show.comments.edit.done')}"
+		} catch (Exception e) {
+			flash.error = "${message(code: 'session.show.comments.update.error', args: [e.message])}"
+		}
+		redirect(action: "show", id: sessionId, fragment: "comment" + commentId)
+	}
+
+	def deleteComment() {
+		if (!request.post) return methodNotAllowed()
+		def comment = SessionComment.get(params.id)
+		if (!comment) {
+			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.show.comments'), params.id])}"
+			return redirect(action: "list")
+		}
+		Long sessionId = comment.session.id
+		Long commentId = comment.id
+		try {
+			forumService.deleteSessionComment(request.currentUser, comment)
+			flash.message = "${message(code: 'session.show.comments.delete.done')}"
+		} catch (Exception e) {
+			flash.error = "${message(code: 'session.show.comments.delete.error', args: [e.message])}"
+			return redirect(action: "show", id: sessionId, fragment: "comment" + commentId)
+		}
+		redirect(action: "show", id: sessionId, fragment: "comments")
+	}
+
+	// Writes the 405 body itself: an empty error status makes Tomcat dispatch to the error page,
+	// which runs the security check again without a database session.
+	private methodNotAllowed() {
+		response.setHeader('Allow', 'POST')
+		render(status: 405, text: 'Method Not Allowed')
 	}
 
 	def watch() {

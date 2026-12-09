@@ -3,10 +3,17 @@ package flexygames
 import grails.gorm.transactions.Transactional
 
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.nodes.TextNode
 import org.jsoup.safety.Safelist
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.validation.Errors
+
+import java.util.regex.Matcher
+import java.util.regex.Pattern
 
 @Transactional
 class ForumService {
@@ -17,20 +24,13 @@ class ForumService {
 	
 	def mailerService
 
-	def static URL_START_TOKENS = ['http:', 'https:']
+	// A web address in a comment, without the punctuation that usually ends the sentence after it
+	static final Pattern URL_PATTERN = ~/https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]*[A-Za-z0-9\-_~\/#=&%]/
 
-	// Don't success to add to char list a range of chars even with ['a'..'z'].collect() ! :(
-	def char[] URL_VALID_CHARS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
-						   'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-						   '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
-						   '-', '.', '_', '~', ':', '/', '?', '#', '[', ']', '@', '!', '$', '&', '\'', '(', ')', '*', '+', ',', ';', '=', '%']
-
-    def SessionComment postSessionComment(User user, Session session, String text) throws Exception  {
+    def SessionComment postSessionComment(User user, Session session, String text, boolean html = false) throws Exception  {
 		def comment = new SessionComment(user: user, session: session, date: new Date(), text: text)
 		if (!text) throw new Exception(text('fx.error.emptyMessage'))
-		// clean the input before insert it into DB
-		comment.text = comment.text.replace(System.getProperty("line.separator"), "<br>" + System.getProperty("line.separator"))
-		comment.text = Jsoup.clean(comment.text, Safelist.basicWithImages())
+		comment.text = cleanText(comment.text, html)
 		if (comment.save()) {
 			user.commentCounter = (user.commentCounter ?: 0) + 1
 			// notify by email users who are watching that session
@@ -53,6 +53,33 @@ class ForumService {
 		return comment
     }
 	
+	SessionComment editSessionComment(User user, SessionComment comment, String newText, boolean html = false) throws Exception {
+		if (!comment.isEditableBy(user)) throw new Exception(text('fx.error.notCommentAuthor'))
+		if (!newText) throw new Exception(text('fx.error.emptyMessage'))
+		comment.text = cleanText(newText, html)
+		comment.lastEdit = new Date()
+		if (!comment.save()) {
+			throw new Exception(errorText(comment.errors))
+		}
+		return comment
+	}
+
+	void deleteSessionComment(User user, SessionComment comment) throws Exception {
+		if (!comment.isEditableBy(user)) throw new Exception(text('fx.error.notCommentAuthor'))
+		comment.session.removeFromComments(comment)
+		comment.delete()
+		user.commentCounter = Math.max((user.commentCounter ?: 0) - 1, 0)
+	}
+
+	/**
+	 * Removes any HTML that could break the page. A plain text keeps its line breaks; a text from the editor is
+	 * already made of paragraphs. Comments hold text only, so images are removed.
+	 */
+	static String cleanText(String typed, boolean html) {
+		String normalized = typed.replace('\r\n', '\n')
+		Jsoup.clean(html ? normalized : normalized.replace('\n', '<br>\n'), Safelist.basic())
+	}
+
 	def watchSessionComments(User user, Session session, Boolean wantToWatch) throws Exception {
 		def alreadyWatched = user.isWatchingSession(session)
 		if (wantToWatch) {
@@ -77,9 +104,7 @@ class ForumService {
 	def BlogComment postBlogComment(User user, BlogEntry blogEntry, String text) throws Exception {
 		def comment = new BlogComment(user: user, blogEntry: blogEntry, date: new Date(), text: text)
 		if (!text) throw new Exception(text('fx.error.emptyMessage'))
-		// clean the input before insert it into DB
-		comment.text = comment.text.replace(System.getProperty("line.separator"), "<br>" + System.getProperty("line.separator"))
-		comment.text = Jsoup.clean(comment.text, Safelist.basicWithImages())
+		comment.text = cleanText(comment.text, false)
 		if (!comment.save()) {
 			throw new Exception(errorText(comment.errors))
 		}
@@ -91,29 +116,35 @@ class ForumService {
 		errors.allErrors.collect { messageSource.getMessage(it, LocaleContextHolder.locale) }.join(', ')
 	}
 
-	/**
-	 * Enhance text of session comments by replacing parts which look like an URL by a real HTML tag (ie. <a href="">...</a>).
-	 */
 	def enhanceText(SessionComment comment) {
-		String text = new String(comment.text)
-		for (String token in URL_START_TOKENS) {
-			def i = 0, j = 0;
-			while (text.indexOf(token, j) > 0) {
-				def chars = text.getChars()
-				i = text.indexOf(token, j)
-				for (j = i; j < text.length(); j++) {
-					if (!URL_VALID_CHARS.contains(chars[j])) {
-						break;
-					}
-				}
-				String url = text.substring(i, j)
-				String link = '<a href="' + url + '">' + url + '</a>'
-				//text.replace(url, link) // doesn't work
-				text = text.substring(0, i) + link + text.substring(j)
-				j = i + link.length()
-			}
+		comment.enhancedText = linkify(comment.text)
+	}
+
+	/**
+	 * Turns each web address written as text into a link. Text already inside a link is left alone.
+	 */
+	static String linkify(String html) {
+		Document document = Jsoup.parseBodyFragment(html)
+		document.outputSettings().prettyPrint(false)
+		List<TextNode> texts = document.body().select('*').collectMany { Element element ->
+			element.closest('a') ? [] : element.textNodes()
 		}
-		comment.enhancedText = text
+		texts.each { TextNode textNode ->
+			String text = textNode.getWholeText()
+			Matcher matcher = URL_PATTERN.matcher(text)
+			List<Node> pieces = []
+			int last = 0
+			while (matcher.find()) {
+				if (matcher.start() > last) pieces << new TextNode(text.substring(last, matcher.start()))
+				pieces << new Element('a').attr('href', matcher.group()).text(matcher.group())
+				last = matcher.end()
+			}
+			if (!pieces) return
+			if (last < text.length()) pieces << new TextNode(text.substring(last))
+			pieces.each { textNode.before(it) }
+			textNode.remove()
+		}
+		document.body().html()
 	}
 
 	// A message for the player, in the language of the current request

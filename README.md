@@ -27,6 +27,9 @@ Concretly it is a web site developped with the Groovy language and with the Grai
   `flexygames-v2.css` loads last: places gauge, status chips, session cards, phone bottom navigation and session page.
 - **Shared blocks:** `FxTagLib` (`fx:gauge`, `fx:statusChip`, `fx:statusActions`) draws the places gauge and the
   Disponible / Forfait buttons used by the home page, the session list and the session page.
+- **Rich-text editor:** the blog entries and the session comments use CKEditor 5 from jsDelivr.  
+  Its address is `flexygames.ckeditor.*` in `application.groovy`.  
+  `comment-editor.js` loads it only when a player clicks in a comment box, and the plain box stays usable without it.
 - **Message files:** a running `bootRun` copies an edited `messages*.properties` file into `build/classes/groovy/main`,
   and that copy wins over the source file.  
   After editing a message file while the server is stopped, delete those copies before the next `bootRun`.

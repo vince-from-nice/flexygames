@@ -2,8 +2,8 @@
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<g:render template="/common/layout" />
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.css" />
-	<script src="https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.umd.js"></script>
+	<link rel="stylesheet" href="${grailsApplication.config.flexygames.ckeditor.stylesheet}" />
+	<script src="${grailsApplication.config.flexygames.ckeditor.script}"></script>
 </head>
 <body>
 	<div class="card form-card form-wide">

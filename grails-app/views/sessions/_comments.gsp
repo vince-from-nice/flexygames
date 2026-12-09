@@ -1,4 +1,6 @@
-<div class="sessionZone">
+<div class="sessionZone" id="comments" data-ckeditor-script="${grailsApplication.config.flexygames.ckeditor.script}"
+		data-ckeditor-stylesheet="${grailsApplication.config.flexygames.ckeditor.stylesheet}">
+	<script src="${resource(dir: 'js', file: 'comment-editor.js')}" defer></script>
 	<div class="sessionZoneHeader" onclick="toggleDisplay('commentsSummaryZone'); toggleDisplay('commentsDetailedZone'); return false">
 		<h2>
 			<g:message code="session.show.comments" />
@@ -22,7 +24,8 @@
 		<shiro:user>
 			<g:form action="sessions" class="comment-form">
 				<g:hiddenField name="id" value="${sessionInstance.id}" />
-				<g:textArea name="comment" value="" rows="4" aria-label="${message(code: 'session.show.comments')}" />
+				<input type="hidden" name="format" value="" />
+				<g:textArea name="comment" value="" rows="4" aria-label="${message(code: 'session.show.comments')}" data-rich-editor="" />
 				<g:actionSubmit class="save" action="post" value="${message(code:'session.show.comments.postComment')}" />
 			</g:form>
 		</shiro:user>
@@ -50,8 +53,28 @@
 								<p class="comment-meta">
 									<g:link controller="player" action="show" id="${c.user.id}" class="player-name">${c.user}</g:link>
 									<span class="muted"><g:message code="session.show.comments.hasPosted" /> <flexy:humanDate date="${c.date.time}" /></span>
+									<g:if test="${c.lastEdit}">
+										<span class="muted comment-edited">(<g:message code="session.show.comments.edited" /> <flexy:humanDate date="${c.lastEdit.time}" />)</span>
+									</g:if>
 								</p>
 								<div class="comment-text">${c.enhancedText}</div>
+								<g:if test="${c.isEditableBy(request.currentUser)}">
+									<div class="comment-actions">
+										<button type="button" class="comment-edit-toggle" aria-controls="commentEdit${c.id}"
+												onclick="toggleDisplay('commentEdit${c.id}')"><g:message code="session.show.comments.edit" /></button>
+										<g:form action="deleteComment" id="${c.id}" class="comment-delete"
+												data-fx-confirm="${message(code: 'session.show.comments.delete.confirm')}">
+											<input type="submit" class="delete" value="${message(code: 'session.show.comments.delete')}" />
+										</g:form>
+									</div>
+									<div id="commentEdit${c.id}" class="comment-edit" style="display: none;">
+										<g:form action="editComment" id="${c.id}" class="comment-form">
+											<input type="hidden" name="format" value="html" />
+											<textarea name="comment" rows="4" aria-label="${message(code: 'session.show.comments.edit')}" data-rich-editor="">${c.text.encodeAsHTML()}</textarea>
+											<input type="submit" class="save" value="${message(code: 'session.show.comments.edit.save')}" />
+										</g:form>
+									</div>
+								</g:if>
 							</div>
 						</li>
 					</g:each>
