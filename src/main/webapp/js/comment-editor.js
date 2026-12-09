@@ -33,10 +33,11 @@
 			// The formatting the server keeps: see ForumService.cleanText
 			return CK.ClassicEditor.create(textarea, {
 				licenseKey: 'GPL',
-				// Images come from the player's device (button, drag and drop, paste) or from a web address
+				// The image button opens the file browser; drag and drop and paste also upload,
+				// and an image address pasted alone becomes the image
 				plugins: [CK.Essentials, CK.Paragraph, CK.Bold, CK.Italic, CK.Underline, CK.Link, CK.AutoLink, CK.List,
-					CK.BlockQuote, CK.Image, CK.ImageInsert, CK.ImageUpload, CK.SimpleUploadAdapter, CK.AutoImage],
-				toolbar: ['bold', 'italic', 'underline', '|', 'link', 'insertImage', '|',
+					CK.BlockQuote, CK.Image, CK.ImageUpload, CK.SimpleUploadAdapter, CK.AutoImage],
+				toolbar: ['bold', 'italic', 'underline', '|', 'link', 'uploadImage', '|',
 					'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo'],
 				link: { defaultProtocol: 'https://' },
 				image: { upload: { types: ['jpeg', 'png', 'gif', 'webp'] } },
