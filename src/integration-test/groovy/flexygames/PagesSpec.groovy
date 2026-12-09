@@ -558,6 +558,150 @@ class PagesSpec extends Specification {
         deleteSessionComments(ids.session)
     }
 
+    void "a player of the session brings a guest who shows in the participant list"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+
+        when:
+        def response = post(client, '/sessions/addGuest', [['id', sessionId as String], ['name', '  Karim <b>B</b>  ']])
+
+        then:
+        response.statusCode() == 302
+        location(response) ==~ /.*\/sessions\/show\/${sessionId}#fx-participants/
+        SessionGuest.withNewTransaction {
+            def guests = SessionGuest.findAllBySession(Session.get(sessionId))
+            assert guests*.name == ['Karim <b>B</b>']
+            guests.first().invitedBy.username == 'user1'
+        }
+
+        and:
+        def page = get(client, "/sessions/show/${sessionId}").body()
+        def guestRow = Jsoup.parse(page).selectFirst('.fx-guest')
+        guestRow.selectFirst('.fx-guest-name').text().startsWith('Karim <b>B</b>')
+        guestRow.selectFirst('.fx-guest-name b') == null
+        guestRow.selectFirst('.fx-guest-by').text().contains('user1')
+        guestRow.selectFirst('form.fx-guest-remove') != null
+        Jsoup.parse(page).selectFirst('.fx-tab[data-filter=GUEST] .fx-tab-count').text() == '1'
+
+        cleanup:
+        deleteGuests(sessionId)
+    }
+
+    void "a player who declined the session cannot bring a guest"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+
+        when:
+        def response = post(client, '/sessions/addGuest', [['id', sessionId as String], ['name', 'Karim']])
+
+        then:
+        response.statusCode() == 302
+        SessionGuest.withNewTransaction { SessionGuest.countBySession(Session.get(sessionId)) } == 0
+        Jsoup.parse(get(client, "/sessions/show/${sessionId}").body()).selectFirst('form.fx-guest-add') == null
+    }
+
+    void "a guest cannot be added to a session that has already started"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = Session.withNewTransaction {
+            Participation.findAllByPlayer(User.findByUsername('user1')).collect { it.session }
+                    .findAll { it.date < new Date() }.max { it.date }.id
+        }
+
+        when:
+        post(client, '/sessions/addGuest', [['id', sessionId as String], ['name', 'Karim']])
+
+        then:
+        SessionGuest.withNewTransaction { SessionGuest.countBySession(Session.get(sessionId)) } == 0
+    }
+
+    void "a guest needs a name"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+
+        when:
+        post(client, '/sessions/addGuest', [['id', sessionId as String], ['name', '   ']])
+
+        then:
+        SessionGuest.withNewTransaction { SessionGuest.countBySession(Session.get(sessionId)) } == 0
+    }
+
+    void "only the player who brought a guest removes the guest"() {
+        given:
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+        Long guestId = createGuest(sessionId, 'user1', 'Karim')
+        def other = newClient()
+        signIn(other, 'user3')
+        def host = newClient()
+        signIn(host, 'user1')
+
+        when:
+        post(other, '/sessions/removeGuest', [['id', guestId as String]])
+
+        then:
+        SessionGuest.withNewTransaction { SessionGuest.get(guestId) } != null
+        Jsoup.parse(get(other, "/sessions/show/${sessionId}").body()).selectFirst('form.fx-guest-remove') == null
+
+        when:
+        def response = post(host, '/sessions/removeGuest', [['id', guestId as String]])
+
+        then:
+        response.statusCode() == 302
+        SessionGuest.withNewTransaction { SessionGuest.get(guestId) } == null
+
+        cleanup:
+        deleteGuests(sessionId)
+    }
+
+    void "a guest cannot be removed with a GET request"() {
+        given:
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+        Long guestId = createGuest(sessionId, 'user1', 'Karim')
+        def client = newClient()
+        signIn(client, 'user1')
+
+        when:
+        def response = get(client, "/sessions/removeGuest/${guestId}")
+
+        then:
+        response.statusCode() == 405
+        SessionGuest.withNewTransaction { SessionGuest.get(guestId) } != null
+
+        cleanup:
+        deleteGuests(sessionId)
+    }
+
+    // The seed's next session: user1 and user3 are approved there, user2 declined it.
+    private static Long upcomingSessionDeclinedBy(String username) {
+        Session.withNewTransaction {
+            Participation.findAllByPlayerAndStatusCode(User.findByUsername(username), Participation.Status.DECLINED.code)
+                    .collect { it.session }.findAll { it.date > new Date() }.min { it.date }.id
+        }
+    }
+
+    private static Long createGuest(Long sessionId, String username, String name) {
+        SessionGuest.withNewTransaction {
+            Session session = Session.get(sessionId)
+            SessionGuest guest = new SessionGuest(name: name, session: session, invitedBy: User.findByUsername(username), creation: new Date())
+            session.addToGuests(guest)
+            guest.save(flush: true, failOnError: true).id
+        }
+    }
+
+    private static void deleteGuests(Long sessionId) {
+        SessionGuest.withNewTransaction {
+            Session session = Session.get(sessionId)
+            SessionGuest.findAllBySession(session).each { session.removeFromGuests(it); it.delete(flush: true) }
+        }
+    }
+
     private static Map createSessionComment(String username, String text) {
         SessionComment.withNewTransaction {
             Session session = Session.list(max: 1, sort: 'id').first()
