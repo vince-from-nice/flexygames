@@ -236,11 +236,11 @@
 
 /* Desktop: one column as wide as the session page, the next session right under the welcome banner */
 
-/* Welcome text: muted pastel blue in light theme; darker navy in dark theme. */
+/* Welcome text: blue-gray in light theme, so it stays apart from the OM sky; darker navy in dark theme. */
 .fx-welcome {
 	padding: 28px 32px;
 	border-radius: 16px;
-	background: #d7e6f6;
+	background: #d0d5de;
 	color: var(--navy-900);
 }
 
@@ -289,6 +289,22 @@
 :root[data-theme="dark"] .fx-welcome .hero-card .user-list .teams,
 :root[data-theme="dark"] .fx-welcome .hero-card .user-list .when { color: rgba(255, 255, 255, 0.72); }
 :root[data-theme="dark"] .fx-welcome .hero-card .user-list .teams a { color: var(--sky-300); }
+
+:root[data-club="psg"] .fx-welcome {
+	background: linear-gradient(135deg, #041428 0%, #0c2348 62%, #6d1220 100%);
+}
+
+:root[data-club="om"] .fx-welcome {
+	background: #c5e8f8;
+}
+
+:root[data-club="nice"] .fx-welcome {
+	background: linear-gradient(135deg, #14080a 0%, #3a1016 70%, #8f1520 100%);
+}
+
+:root[data-club="asm"] .fx-welcome {
+	background: #f8e0e3;
+}
 
 /* Phones: compact welcome with only the lead sentence, tight padding */
 @media (max-width: 759px) {
@@ -2109,6 +2125,10 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 .fx-comment-pill svg { flex: none; }
 .fx-comment-pill span { font-weight: 500; }
 :root[data-theme="dark"] .fx-comment-pill { background: #1a2b4d; color: var(--sky-300); }
+:root[data-club="psg"] .fx-comment-pill,
+:root[data-club="nice"] .fx-comment-pill { background: var(--sky-100); color: var(--link); }
+:root[data-club="om"] .fx-comment-pill,
+:root[data-club="asm"] .fx-comment-pill { background: var(--sky-100); color: var(--navy-900); }
 /* Comment count: a plain figure next to the label */
 .fx-jump-count { margin-left: 6px; color: var(--gray-500); font-variant-numeric: tabular-nums; }
 .fx-jump a[aria-current="true"] .fx-jump-count { color: inherit; opacity: .75; }

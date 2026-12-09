@@ -45,13 +45,30 @@
         </nav>
 
         <div class="account">
-            <button type="button" id="themeToggle" class="theme-toggle"
-                    data-label-auto="${message(code: 'theme.auto')}" data-label-light="${message(code: 'theme.light')}" data-label-dark="${message(code: 'theme.dark')}"
-                    aria-label="${message(code: 'theme.auto')}" title="${message(code: 'theme.auto')}">
-                <svg class="theme-icon theme-icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
-                <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
-                <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg>
-            </button>
+            <details class="theme-menu" id="themeMenu">
+                <summary id="themeToggle" class="theme-toggle"
+                        data-label-auto="${message(code: 'theme.auto')}" data-label-light="${message(code: 'theme.light')}" data-label-dark="${message(code: 'theme.dark')}"
+                        data-label-psg="${message(code: 'theme.psg')}" data-label-om="${message(code: 'theme.om')}" data-label-nice="${message(code: 'theme.nice')}" data-label-asm="${message(code: 'theme.asm')}"
+                        aria-label="${message(code: 'theme.auto')}" title="${message(code: 'theme.auto')}">
+                    <svg class="theme-icon theme-icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+                    <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+                    <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg>
+                    <span class="theme-icon theme-icon-psg theme-swatch theme-swatch-psg" aria-hidden="true"></span>
+                    <span class="theme-icon theme-icon-om theme-swatch theme-swatch-om" aria-hidden="true"></span>
+                    <span class="theme-icon theme-icon-nice theme-swatch theme-swatch-nice" aria-hidden="true"></span>
+                    <span class="theme-icon theme-icon-asm theme-swatch theme-swatch-asm" aria-hidden="true"></span>
+                </summary>
+                <div class="theme-menu-panel">
+                    <button type="button" class="theme-choice" data-choice="auto"><span class="theme-swatch theme-swatch-auto" aria-hidden="true"></span><g:message code="theme.menu.auto" /></button>
+                    <button type="button" class="theme-choice" data-choice="light"><span class="theme-swatch theme-swatch-light" aria-hidden="true"></span><g:message code="theme.menu.light" /></button>
+                    <button type="button" class="theme-choice" data-choice="dark"><span class="theme-swatch theme-swatch-dark" aria-hidden="true"></span><g:message code="theme.menu.dark" /></button>
+                    <hr class="theme-menu-sep" />
+                    <button type="button" class="theme-choice" data-choice="psg"><span class="theme-swatch theme-swatch-psg" aria-hidden="true"></span><g:message code="theme.menu.psg" /></button>
+                    <button type="button" class="theme-choice" data-choice="om"><span class="theme-swatch theme-swatch-om" aria-hidden="true"></span><g:message code="theme.menu.om" /></button>
+                    <button type="button" class="theme-choice" data-choice="nice"><span class="theme-swatch theme-swatch-nice" aria-hidden="true"></span><g:message code="theme.menu.nice" /></button>
+                    <button type="button" class="theme-choice" data-choice="asm"><span class="theme-swatch theme-swatch-asm" aria-hidden="true"></span><g:message code="theme.menu.asm" /></button>
+                </div>
+            </details>
             <shiro:user>
                 <%-- Phones: the player's initials show they are signed in, and open the sheet with their own links --%>
                 <g:set var="fxMe" value="${request.currentUser}" />

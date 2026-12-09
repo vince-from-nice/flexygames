@@ -1,12 +1,15 @@
 /*
- * Light and dark theme. Loaded at the top of <head>, before the stylesheets, so the page never shows the wrong theme.
+ * Theme. Loaded at the top of <head>, before the stylesheets, so the page never shows the wrong theme.
  *
- * The visitor's choice is "auto" (follow the device), "light" or "dark", kept in localStorage.
- * The <html> element gets data-theme="light|dark" for the stylesheet and data-theme-choice for the button icon.
+ * The visitor's choice is "auto" (follow the device), "light", "dark", or a club: "psg", "om", "nice", "asm".
+ * Kept in localStorage. The <html> element gets data-theme="light|dark" (club themes sit on one of those),
+ * data-club when a club is chosen, and data-theme-choice for the menu.
  */
 (function () {
 	var STORAGE_KEY = 'flexygames-theme';
-	var CHOICES = ['auto', 'light', 'dark'];
+	var CHOICES = ['auto', 'light', 'dark', 'psg', 'om', 'nice', 'asm'];
+	/* PSG and Nice are dark kits; OM is white and sky blue; Monaco is white and red. */
+	var CLUB_SCHEME = { psg: 'dark', om: 'light', nice: 'dark', asm: 'light' };
 	var root = document.documentElement;
 	var systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -40,11 +43,37 @@
 		}
 	}
 
+	function schemeFor(choice) {
+		if (CLUB_SCHEME[choice]) {
+			return CLUB_SCHEME[choice];
+		}
+		if (choice === 'dark' || (choice === 'auto' && systemDark !== null && systemDark.matches)) {
+			return 'dark';
+		}
+		return 'light';
+	}
+
+	function markChoice(choice) {
+		var buttons = document.querySelectorAll('#themeMenu [data-choice]');
+		for (var i = 0; i < buttons.length; i++) {
+			if (buttons[i].getAttribute('data-choice') === choice) {
+				buttons[i].setAttribute('aria-current', 'true');
+			} else {
+				buttons[i].removeAttribute('aria-current');
+			}
+		}
+	}
+
 	function apply(choice) {
-		var dark = choice === 'dark' || (choice === 'auto' && systemDark !== null && systemDark.matches);
-		root.setAttribute('data-theme', dark ? 'dark' : 'light');
+		if (CLUB_SCHEME[choice]) {
+			root.setAttribute('data-club', choice);
+		} else {
+			root.removeAttribute('data-club');
+		}
+		root.setAttribute('data-theme', schemeFor(choice));
 		root.setAttribute('data-theme-choice', choice);
 		labelButton(choice);
+		markChoice(choice);
 	}
 
 	apply(readChoice());
@@ -57,17 +86,46 @@
 		});
 	}
 
+	function choiceButton(menu, node) {
+		while (node && node !== menu) {
+			if (node.getAttribute && node.getAttribute('data-choice')) {
+				return node;
+			}
+			node = node.parentNode;
+		}
+		return null;
+	}
+
 	document.addEventListener('DOMContentLoaded', function () {
-		var button = document.getElementById('themeToggle');
-		if (!button) {
+		var menu = document.getElementById('themeMenu');
+		if (!menu) {
 			return;
 		}
-		labelButton(root.getAttribute('data-theme-choice'));
-		button.addEventListener('click', function () {
-			var current = root.getAttribute('data-theme-choice');
-			var next = CHOICES[(CHOICES.indexOf(current) + 1) % CHOICES.length];
+		var choice = root.getAttribute('data-theme-choice');
+		labelButton(choice);
+		markChoice(choice);
+		menu.addEventListener('click', function (event) {
+			var button = choiceButton(menu, event.target);
+			if (!button) {
+				return;
+			}
+			var next = button.getAttribute('data-choice');
+			if (CHOICES.indexOf(next) < 0) {
+				return;
+			}
 			saveChoice(next);
 			apply(next);
+			menu.removeAttribute('open');
+		});
+		document.addEventListener('click', function (event) {
+			if (menu.hasAttribute('open') && !menu.contains(event.target)) {
+				menu.removeAttribute('open');
+			}
+		});
+		document.addEventListener('keydown', function (event) {
+			if (event.key === 'Escape' && menu.hasAttribute('open')) {
+				menu.removeAttribute('open');
+			}
 		});
 	});
 })();

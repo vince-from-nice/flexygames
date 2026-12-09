@@ -85,6 +85,105 @@
 		filter: invert(1) hue-rotate(180deg);
 		mix-blend-mode: screen;
 	}
+
+	/* Club kits. They sit on the light or dark theme (theme.js sets data-theme) and only repaint the chrome. */
+	:root[data-club="psg"] {
+		--navy-900: #082044;
+		--navy-700: #1a4f9c;
+		--navy-500: #7eb0f0;
+		--sky-300: #ffb4bc;
+		--sky-100: #1a3058;
+		--page: #070e1c;
+		--surface: #0e1a30;
+		--surface-alt: #132440;
+		--text-strong: #f5f7fb;
+		--link: #ff7a86;
+		--link-hover: #ffb3ba;
+		--hero-from: #041428;
+		--hero-to: #12305c;
+		--gray-900: #e7eef8;
+		--gray-700: #c3d0e4;
+		--gray-500: #8ea0bb;
+		--gray-300: #2c4060;
+		--gray-200: #1e3252;
+		--gray-100: #162844;
+		--shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 16px rgba(0, 0, 0, 0.35);
+	}
+
+	:root[data-club="om"] {
+		--navy-900: #003554;
+		--navy-700: #006494;
+		--navy-500: #007eae;
+		--sky-300: #5eb8e6;
+		--sky-100: #e5f5fc;
+		--page: #f3f9fc;
+		--surface: #ffffff;
+		--surface-alt: #f7fbfe;
+		--text-strong: #003049;
+		--link: #00648f;
+		--link-hover: #004a6b;
+		--hero-from: #005a8a;
+		--hero-to: #0095c8;
+		--ink: #16303c;
+	}
+
+	:root[data-club="nice"] {
+		--navy-900: #6e1018;
+		--navy-700: #c8102e;
+		--navy-500: #ff6b76;
+		--sky-300: #ffc2c6;
+		--sky-100: #3a1a20;
+		--page: #100c0c;
+		--surface: #1a1214;
+		--surface-alt: #24181a;
+		--text-strong: #fff6f6;
+		--link: #ff8f98;
+		--link-hover: #ffc5c9;
+		--hero-from: #14080a;
+		--hero-to: #6e1218;
+		--gray-900: #f8eeee;
+		--gray-700: #e0cccc;
+		--gray-500: #b09898;
+		--gray-300: #4a3438;
+		--gray-200: #342226;
+		--gray-100: #26181b;
+		--shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.4);
+	}
+
+	:root[data-club="psg"] .site-header {
+		background: #041428;
+		border-bottom: 3px solid #da020e;
+	}
+
+	:root[data-club="om"] .site-header {
+		border-bottom: 3px solid #009ddc;
+	}
+
+	:root[data-club="nice"] .site-header {
+		background: #0c0c0c;
+		border-bottom: 3px solid #e30613;
+	}
+
+	:root[data-club="asm"] {
+		--navy-900: #6e1020;
+		--navy-700: #c41230;
+		--navy-500: #d21f38;
+		--sky-300: #f3a8b0;
+		--sky-100: #fdecee;
+		--page: #fdf7f7;
+		--surface: #ffffff;
+		--surface-alt: #fffafa;
+		--text-strong: #3d1018;
+		--link: #a10f24;
+		--link-hover: #6e0a16;
+		--hero-from: #9a1224;
+		--hero-to: #e30613;
+		--ink: #2c1216;
+	}
+
+	:root[data-club="asm"] .site-header {
+		border-bottom: 3px solid #e30613;
+	}
 }
 
 *, *::before, *::after {
@@ -2577,15 +2676,35 @@ table.carpool-layout > tbody > tr > td {
 	}
 }
 
-/* Theme button */
+/* Theme menu: the round button opens the list (auto, light, dark, then the clubs). */
+
+.theme-menu {
+	position: relative;
+	flex: none;
+}
 
 .theme-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	width: 40px;
 	height: 40px;
 	padding: 0;
+	border: 1px solid var(--gray-300);
 	border-radius: 999px;
+	background: var(--surface);
 	color: var(--gray-700);
-	flex: none;
+	list-style: none;
+	cursor: pointer;
+}
+
+.theme-toggle::-webkit-details-marker {
+	display: none;
+}
+
+.theme-toggle:focus-visible {
+	outline: 2px solid var(--navy-500);
+	outline-offset: 2px;
 }
 
 .theme-icon {
@@ -2594,11 +2713,105 @@ table.carpool-layout > tbody > tr > td {
 	height: 18px;
 }
 
+.theme-toggle .theme-swatch {
+	width: 16px;
+	height: 16px;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+
 :root:not([data-theme-choice]) .theme-icon-auto,
 :root[data-theme-choice="auto"] .theme-icon-auto,
 :root[data-theme-choice="light"] .theme-icon-light,
-:root[data-theme-choice="dark"] .theme-icon-dark {
+:root[data-theme-choice="dark"] .theme-icon-dark,
+:root[data-theme-choice="psg"] .theme-icon-psg,
+:root[data-theme-choice="om"] .theme-icon-om,
+:root[data-theme-choice="nice"] .theme-icon-nice,
+:root[data-theme-choice="asm"] .theme-icon-asm {
 	display: block;
+}
+
+.theme-menu-panel {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 8px);
+	z-index: 70;
+	min-width: 180px;
+	margin: 0;
+	padding: 6px;
+	background: var(--surface);
+	border: 1px solid var(--gray-200);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+.theme-choice {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 8px;
+	width: 100%;
+	margin: 0;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: var(--radius-small);
+	background: transparent;
+	color: var(--gray-900);
+	font-weight: 600;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.theme-choice:hover,
+.theme-choice[aria-current="true"] {
+	border-color: transparent;
+	background: var(--sky-100);
+	color: var(--text-strong);
+}
+
+.theme-menu-sep {
+	height: 1px;
+	margin: 4px 6px;
+	border: 0;
+	background: var(--gray-200);
+}
+
+.theme-swatch {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	border-radius: 999px;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.theme-swatch-auto {
+	background: conic-gradient(#1b2333 0 50%, #f3f5f8 0 100%);
+}
+
+.theme-swatch-light {
+	background: #f7f8fb;
+	box-shadow: inset 0 0 0 1px #c5cdd8;
+}
+
+.theme-swatch-dark {
+	background: #1b2333;
+}
+
+.theme-swatch-psg {
+	background: linear-gradient(90deg, #1a4f9c 50%, #da020e 50%);
+}
+
+.theme-swatch-om {
+	background: linear-gradient(90deg, #ffffff 50%, #009ddc 50%);
+	box-shadow: inset 0 0 0 1px #009ddc;
+}
+
+.theme-swatch-nice {
+	background: linear-gradient(90deg, #111111 50%, #e30613 50%);
+}
+
+.theme-swatch-asm {
+	background: linear-gradient(90deg, #e30613 50%, #ffffff 50%);
+	box-shadow: inset 0 0 0 1px #e30613;
 }
 
 /* Map popup follows the theme */
