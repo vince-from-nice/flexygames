@@ -42,9 +42,7 @@
 			<g:render template="/player/profile" />
 		</section>
 		<section class="fx-card">
-			<h2 class="fx-card-title"><g:message code="teams" /></h2>
-			<g:render template="memberships" />
-			<h2 class="fx-card-title fx-card-title--next"><g:message code="skills" /></h2>
+			<h2 class="fx-card-title"><g:message code="skills" /></h2>
 			<g:if test="${playerInstance.skills.size() > 0}">
 				<div class="fx-member-tags">
 					<g:each in="${playerInstance.skills}" var="s"><span class="fx-tag">${s?.encodeAsHTML()}</span></g:each>
@@ -53,6 +51,8 @@
 			<g:else>
 				<p class="fx-hint"><g:message code="player.show.noSkills" /></p>
 			</g:else>
+			<h2 class="fx-card-title fx-card-title--next"><g:message code="teams" /></h2>
+			<g:render template="memberships" />
 		</section>
 	</div>
 

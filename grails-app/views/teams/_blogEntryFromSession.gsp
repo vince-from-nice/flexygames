@@ -25,11 +25,15 @@
                 <span><g:message code="lastComment"/></span>
                 <g:if test="${blogEntry.comments}">
                     <g:set var="lastComment" value="${blogEntry.comments.first()}"/>
-                    <g:set var="text" value="${lastComment.text.replaceAll('<br />', '')}"/>
+                    <g:set var="text" value="${org.springframework.web.util.HtmlUtils.htmlUnescape((lastComment.text ?: '').replaceAll('(?s)<[^>]+>', ' ')).replaceAll('\\s+', ' ').trim()}"/>
                     <span class="fx-upcoming-comment">
-                        <g:link controller="player" action="show" id="${lastComment.user.id}">${lastComment.user.encodeAsHTML()}</g:link>,
-                        <g:link uri="/sessions/show/${blogEntry.id}#comment${lastComment.id}"><flexy:humanDate date="${lastComment.date.time}"/></g:link> :
-                        <q>${text.size() > 100 ? text.substring(0, 100) + '…' : text}</q>
+                        <span>
+                            <g:link controller="player" action="show" id="${lastComment.user.id}">${lastComment.user.encodeAsHTML()}</g:link>,
+                            <g:link uri="/sessions/show/${blogEntry.id}#comment${lastComment.id}"><flexy:humanDate date="${lastComment.date.time}"/></g:link>
+                        </span>
+                        <g:if test="${text}">
+                            <span class="fx-upcoming-comment-text">${(text.size() > 100 ? text.substring(0, 100) + '…' : text).encodeAsHTML()}</span>
+                        </g:if>
                     </span>
                 </g:if>
                 <g:else>

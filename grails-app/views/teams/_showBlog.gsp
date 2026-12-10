@@ -15,6 +15,10 @@
         </g:form>
     </g:if>
 
+    <g:if test="${!stickyUserBlogEntries && !normalUserBlogEntries}">
+        <p class="fx-empty"><g:message code="team.show.blog.nothing" /></p>
+    </g:if>
+
     <g:each in="${stickyUserBlogEntries}" var="blogEntry" >
         <article class="fx-card fx-post is-sticky">
             <g:render template="blogEntryFromUser" bean="${blogEntry}" var="blogEntry" />

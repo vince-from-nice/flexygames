@@ -83,15 +83,13 @@
 				<div class="team-panel">
 					<g:set var="defaultFirstTeam" value="${sessionInstance.group.defaultTeams?.first()}" scope="request" />
 					<h3><g:message code="session.show.relatedTeams" /></h3>
-					<g:link controller="teams" action="show" id="${defaultFirstTeam.id}">
+					<g:link controller="teams" action="show" id="${defaultFirstTeam.id}" class="fx-session-team">
 						<flexy:teamLogo team="${defaultFirstTeam}" size="large" />
+						<span class="fx-session-team-name">${defaultFirstTeam.encodeAsHTML()}</span>
 					</g:link>
 				</div>
 
-				<div class="forecast-panel">
-					<h3><g:message code="forecast" default="Forecast" /></h3>
-					<g:render template="forecast" />
-				</div>
+				<g:render template="forecast" />
 
 				<g:if test="${sessionInstance.imageUrl}">
 					<div class="team-panel">

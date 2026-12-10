@@ -348,7 +348,11 @@
 			'&daily=temperature_2m_max,temperature_2m_min&wind_speed_unit=kmh&timezone=auto' +
 			'&start_date=' + day + '&end_date=' + day;
 		var wait = box.querySelector('.fx-weather-wait');
-		var fail = function () { if (wait) wait.textContent = labels.unavailable; };
+		var fail = function () {
+			var panel = box.closest('.forecast-panel');
+			if (panel) panel.remove();
+			else box.remove();
+		};
 		fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (data) {
 			var i = data.hourly.time.indexOf(hour);
 			if (i < 0) return fail();

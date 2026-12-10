@@ -45,7 +45,7 @@ class TeamsController {
 		}
 	}
 	def showRanking(params, Team team) {
-		def criteria = (params.criteria ? params.criteria : 'statuses.doneGood')
+		def criteria = (params.criteria ? params.criteria : 'statuses.present')
 		def sessionGroupId = (params.sessionGroupId ? Integer.parseInt(params.sessionGroupId) : 0)
 		SessionGroup sessionGroup = (sessionGroupId > 0 ? SessionGroup.get(sessionGroupId) : null)
 		def membersRanking = teamStatsService.getTeamMembersRanking(team, criteria, sessionGroup)

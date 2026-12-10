@@ -63,7 +63,7 @@
 		<g:each in="${[['blog', 'blog'], ['training', 'trainings'], ['competition', 'competitions'], ['members', 'members'], ['ranking', 'rankings']]}" var="tab">
 			<g:link action="show" id="${teamInstance.id}" params="[mode: tab[0]]" class="fx-tab" aria-current="${params.mode == tab[0] ? 'page' : 'false'}">
 				<g:message code="${tab[1]}" />
-				<g:if test="${tab[0] == 'members'}"><span class="fx-tab-count">${teamInstance.members.size()}</span></g:if>
+				<g:if test="${tab[0] == 'members'}"><span class="fx-tab-count">(${teamInstance.members.size()})</span></g:if>
 			</g:link>
 		</g:each>
 	</nav>

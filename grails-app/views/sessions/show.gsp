@@ -21,16 +21,17 @@
 
 		<g:render template="infos" />
 
+		<g:set var="carpoolCount" value="${(sessionInstance.carpoolProposals?.size() ?: 0) + (sessionInstance.carpoolRequests?.size() ?: 0)}" />
 		<nav class="fx-jump" aria-label="${message(code: 'fx.jump.label')}">
-			<a href="#fx-tasks"><g:message code="session.show.tasks" /></a>
-			<a href="#fx-participants"><g:message code="fx.participants.title" /></a>
+			<a href="#fx-tasks"><g:message code="session.show.tasks" /><g:if test="${sessionInstance.tasks}"> <span class="fx-jump-count">(${sessionInstance.tasks.size()})</span></g:if></a>
+			<a href="#fx-participants"><g:message code="fx.participants.title" /> <span class="fx-jump-count">(${sessionInstance.availableParticipants.size()})</span></a>
 			<g:if test="${sessionIsPast}">
-				<a href="#fx-scoresheet"><g:message code="session.show.rounds" /></a>
-				<a href="#fx-votes"><g:message code="session.show.votes" /></a>
+				<a href="#fx-scoresheet"><g:message code="session.show.rounds" /><g:if test="${sessionInstance.rounds}"> <span class="fx-jump-count">(${sessionInstance.rounds.size()})</span></g:if></a>
+				<a href="#fx-votes"><g:message code="session.show.votes" /><g:if test="${sessionInstance.votes}"> <span class="fx-jump-count">(${sessionInstance.votes.size()})</span></g:if></a>
 			</g:if>
-			<a href="#fx-compositions"><g:message code="session.show.compositions" /></a>
+			<a href="#fx-compositions"><g:message code="session.show.compositions" /><g:if test="${sessionInstance.compositions}"> <span class="fx-jump-count">(${sessionInstance.compositions.size()})</span></g:if></a>
 			<a href="#fx-comments"><g:message code="session.show.comments" /><g:if test="${sessionInstance.comments}"> <span class="fx-jump-count" aria-label="${message(code: 'fx.comments.count', args: [sessionInstance.comments.size()])}">(${sessionInstance.comments.size()})</span></g:if></a>
-			<a href="#fx-carpool"><g:message code="session.show.carpool" /></a>
+			<a href="#fx-carpool"><g:message code="session.show.carpool" /><g:if test="${carpoolCount}"> <span class="fx-jump-count">(${carpoolCount})</span></g:if></a>
 		</nav>
 
 		<%-- Phones: one column in reading order. Desktop: past match sheet/votes, then compositions and comments, in the side column --%>
