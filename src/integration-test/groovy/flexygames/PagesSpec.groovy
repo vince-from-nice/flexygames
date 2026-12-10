@@ -457,7 +457,7 @@ class PagesSpec extends Specification {
         deleteSessionComments(ids.session)
     }
 
-    void "the comment zone of a session is sent without reloading the page"() {
+    void "the comment and composition zones of a session are sent without reloading the page"() {
         given:
         def client = newClient()
         signIn(client, 'user1')
@@ -470,6 +470,7 @@ class PagesSpec extends Specification {
         page.selectFirst('script[src*=ajax-forms.js]') != null
         page.selectFirst('#fx-comments[data-fx-ajax]').attr('data-fx-ajax') == 'nav.fx-jump'
         page.select('#fx-comments form').size() >= 2
+        page.selectFirst('#fx-compositions[data-fx-ajax]') != null
     }
 
     void "a player cannot edit the comment of another player"() {

@@ -62,11 +62,11 @@
 				if (!next) { window.location.href = response.url; return; }
 				if (extra) extra.split(',').forEach(function (selector) { replace(selector.trim(), answer); });
 				showMessages(next, answer);
-				document.dispatchEvent(new CustomEvent('fx:updated', { detail: { root: next } }));
-				// A new item (a comment just posted) comes into view
+				// A new item (a comment, a composition) comes into view
 				var added = Array.prototype.find.call(next.querySelectorAll('[id]'), function (element) {
 					return !ids[element.id] && !element.closest('.fx-ajax-message');
 				});
+				document.dispatchEvent(new CustomEvent('fx:updated', { detail: { root: next, added: added || null } }));
 				(added || next.querySelector('.fx-ajax-message') || next).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 				if (added) added.classList.add('fx-ajax-added');
 			}).catch(function () {

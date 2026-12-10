@@ -44,8 +44,8 @@
 					<div id="fx-scoresheet" class="fx-anchor"><g:render template="scoresheet" /></div>
 					<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
 				</g:if>
-				<div id="fx-compositions" class="fx-anchor"><g:render template="compositions" /></div>
-				<%-- Its forms are sent without reloading the page; the jump menu follows the comment count --%>
+				<%-- data-fx-ajax: their forms are sent without reloading the page; the jump menu follows the comment count --%>
+				<div id="fx-compositions" class="fx-anchor" data-fx-ajax=""><g:render template="compositions" /></div>
 				<div id="fx-comments" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="comments" /></div>
 			</div>
 			<%-- The carpool tables need the width of the main column --%>

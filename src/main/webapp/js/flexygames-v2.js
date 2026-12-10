@@ -431,6 +431,11 @@
 	document.addEventListener('fx:updated', function (event) {
 		initZoneHeaders(event.detail.root);
 		initFolds(event.detail.root);
+		all(event.detail.root, '[data-fx-compo]').forEach(initComposition);
+		// A composition just created opens at once for editing, as after #edit-compo-ID
+		var added = event.detail.added;
+		var newEdit = added && added.matches('[data-fx-compo]') && added.querySelector('[data-fx-compo-edit]');
+		if (newEdit) newEdit.click();
 	});
 
 	document.addEventListener('DOMContentLoaded', function () {
