@@ -8,7 +8,9 @@
 <g:set var="guests" value="${sessionInstance.guests ?: []}" />
 <%-- A player of the session (not declined nor removed) or a manager brings a guest until the session starts --%>
 <g:set var="canAddGuest" value="${!isPast && request.currentUser && (sessionIsManagedByCurrentUser || (currentUserParticipation && !(currentUserParticipation.statusCode in ['DECLINED', 'REMOVED'])))}" />
-<g:set var="acceptedNbr" value="${(byStatus['APPROVED']?.size() ?: 0) + (byStatus['APPROVED_EXTRA']?.size() ?: 0)}" />
+<%-- A guest has a status as a player does: an accepted guest takes a place --%>
+<g:set var="guestsByStatus" value="${guests.groupBy { it.statusCode }}" />
+<g:set var="acceptedNbr" value="${(byStatus['APPROVED']?.size() ?: 0) + (byStatus['APPROVED_EXTRA']?.size() ?: 0) + (guestsByStatus['APPROVED']?.size() ?: 0)}" />
 <%-- For the managers, above the status: whether the player played (accepted, present, late, gatecrasher) or was absent in the group's previous
      session, the last one before this one that was not canceled. Only once it has been played: if it is still to come, nothing is shown. --%>
 <g:set var="previousSession" value="${!sessionIsManagedByCurrentUser ? null : sessionInstance.previousNonCanceledSessionInGroup}" />
@@ -27,7 +29,7 @@
 			<g:message code="fx.participants.all" /> <span class="fx-tab-count">${sortedParts.size() + guests.size()}</span>
 		</button>
 		<g:each in="${statusOrder}" var="code">
-			<g:set var="n" value="${byStatus[code]?.size() ?: 0}" />
+			<g:set var="n" value="${(byStatus[code]?.size() ?: 0) + (guestsByStatus[code]?.size() ?: 0)}" />
 			<g:if test="${n > 0 || (code == 'APPROVED' && !isPast)}">
 				<button type="button" class="fx-tab" role="tab" aria-selected="false" data-filter="${code}">
 					<span class="fx-dot" data-status="${code}"></span>
@@ -192,11 +194,24 @@
 			</details>
 		</g:each>
 		<g:each in="${guests}" var="guest">
-			<div class="fx-guest" data-status="GUEST" id="guest${guest.id}">
+			<div class="fx-guest" data-status="GUEST ${guest.statusCode}" id="guest${guest.id}">
 				<span class="fx-guest-avatar" aria-hidden="true">${guest.name.substring(0, 1).toUpperCase().encodeAsHTML()}</span>
 				<span class="fx-guest-who">
 					<span class="fx-guest-name">${guest.name.encodeAsHTML()} <span class="fx-guest-badge"><g:message code="fx.guests.badge" /></span></span>
 					<span class="fx-guest-by"><g:message code="fx.guests.invitedBy" args="${[guest.invitedBy.username.encodeAsHTML()]}" /></span>
+				</span>
+				<span class="fx-guest-state">
+					<g:if test="${sessionIsManagedByCurrentUser}">
+						<g:form controller="sessions" action="updateGuestStatus" id="${guest.id}" method="post" class="fx-guest-status">
+							<select name="statusCode" class="fx-player-status-select fx-st-${guest.statusCode}" data-fx-status-select="guest" aria-label="${message(code: 'fx.guests.changeStatus')}">
+								<g:each in="${flexygames.SessionGuest.STATUSES}" var="status">
+									<option value="${status}" ${status == guest.statusCode ? 'selected' : ''}><g:message code="participation.status.${status}" /></option>
+								</g:each>
+							</select>
+							<noscript><button type="submit" class="btn btn-default"><g:message code="fx.guests.changeStatus" /></button></noscript>
+						</g:form>
+					</g:if>
+					<g:else><fx:statusChip code="${guest.statusCode}" /></g:else>
 				</span>
 				<g:if test="${guest.isRemovableBy(request.currentUser) && (!isPast || sessionIsManagedByCurrentUser)}">
 					<g:form controller="sessions" action="removeGuest" id="${guest.id}" method="post" class="fx-guest-remove">

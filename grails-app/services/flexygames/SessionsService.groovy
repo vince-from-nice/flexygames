@@ -68,6 +68,18 @@ class SessionsService {
 		guest.delete()
 	}
 
+	/** Only a manager gives a guest a status, as for the players. */
+	void updateGuestStatus(User user, SessionGuest guest, String statusCode) throws Exception {
+		if (!guest.session.isManagedBy(user.username)) {
+			throw new Exception(text('fx.error.managerStatusOnly'))
+		}
+		if (!(statusCode in SessionGuest.STATUSES)) {
+			throw new Exception(text('fx.error.guestStatus'))
+		}
+		guest.statusCode = statusCode
+		guest.save(failOnError: true)
+	}
+
 	def updatePlayerStatus(User updater, Participation participation, String newStatus, String userLogText) throws Exception  {
 
 		///////////////////////////////////////////////////////////////////////////////////////////

@@ -381,6 +381,22 @@ class SessionsController {
 		redirect(action: "show", id: sessionId, fragment: "fx-participants")
 	}
 
+	def updateGuestStatus() {
+		if (!request.post) return methodNotAllowed()
+		def guest = SessionGuest.get(params.id)
+		if (!guest) {
+			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'fx.guests.badge'), params.id])}"
+			return redirect(action: "list")
+		}
+		try {
+			sessionsService.updateGuestStatus(request.currentUser, guest, params.statusCode)
+			flash.message = message(code: 'fx.guests.statusUpdated', args: [guest.name.encodeAsHTML(), message(code: 'participation.status.' + guest.statusCode)])
+		} catch (Exception e) {
+			flash.error = e.message
+		}
+		redirect(action: "show", id: guest.session.id, fragment: "fx-participants")
+	}
+
 	// Writes the 405 body itself: an empty error status makes Tomcat dispatch to the error page,
 	// which runs the security check again without a database session.
 	private methodNotAllowed() {

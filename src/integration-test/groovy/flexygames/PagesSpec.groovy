@@ -660,6 +660,90 @@ class PagesSpec extends Specification {
         deleteGuests(sessionId)
     }
 
+    void "a new guest is available and does not take a place yet"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+        String placesBefore = acceptedTabCount(get(client, "/sessions/show/${sessionId}").body())
+
+        when:
+        post(client, '/sessions/addGuest', [['id', sessionId as String], ['name', 'Karim']])
+        def page = Jsoup.parse(get(client, "/sessions/show/${sessionId}").body())
+
+        then:
+        SessionGuest.withNewTransaction { SessionGuest.findBySession(Session.get(sessionId)).statusCode } == 'AVAILABLE'
+        page.selectFirst('.fx-guest').attr('data-status') == 'GUEST AVAILABLE'
+        page.selectFirst('.fx-guest .fx-chip.fx-st-AVAILABLE') != null
+        page.selectFirst('.fx-guest select[name=statusCode]') == null
+        acceptedTabCount(page.outerHtml()) == placesBefore
+
+        cleanup:
+        deleteGuests(sessionId)
+    }
+
+    void "a manager accepts a guest, who then takes a place"() {
+        given:
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+        Long guestId = createGuest(sessionId, 'user1', 'Karim')
+        def manager = newClient()
+        signIn(manager, 'turman')
+        String placesBefore = acceptedTabCount(get(manager, "/sessions/show/${sessionId}").body())
+
+        when:
+        def response = post(manager, '/sessions/updateGuestStatus', [['id', guestId as String], ['statusCode', 'APPROVED']])
+        def page = Jsoup.parse(get(manager, "/sessions/show/${sessionId}").body())
+
+        then:
+        response.statusCode() == 302
+        location(response) ==~ /.*\/sessions\/show\/${sessionId}#fx-participants/
+        SessionGuest.withNewTransaction { SessionGuest.get(guestId).statusCode } == 'APPROVED'
+        page.selectFirst("#guest${guestId}").attr('data-status') == 'GUEST APPROVED'
+        page.selectFirst("#guest${guestId} select[name=statusCode] option[selected]").val() == 'APPROVED'
+        acceptedTabCount(page.outerHtml()) == ((placesBefore.tokenize('/')[0] as int) + 1) + '/' + placesBefore.tokenize('/')[1]
+
+        cleanup:
+        deleteGuests(sessionId)
+    }
+
+    void "a player cannot change the status of a guest"() {
+        given:
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+        Long guestId = createGuest(sessionId, 'user1', 'Karim')
+        def client = newClient()
+        signIn(client, 'user1')
+
+        when:
+        post(client, '/sessions/updateGuestStatus', [['id', guestId as String], ['statusCode', 'APPROVED']])
+
+        then:
+        SessionGuest.withNewTransaction { SessionGuest.get(guestId).statusCode } == 'AVAILABLE'
+
+        cleanup:
+        deleteGuests(sessionId)
+    }
+
+    void "a manager cannot give a guest a status that only players have"() {
+        given:
+        Long sessionId = upcomingSessionDeclinedBy('user2')
+        Long guestId = createGuest(sessionId, 'user1', 'Karim')
+        def manager = newClient()
+        signIn(manager, 'turman')
+
+        when:
+        post(manager, '/sessions/updateGuestStatus', [['id', guestId as String], ['statusCode', 'DONE_GOOD']])
+
+        then:
+        SessionGuest.withNewTransaction { SessionGuest.get(guestId).statusCode } == 'AVAILABLE'
+
+        cleanup:
+        deleteGuests(sessionId)
+    }
+
+    private static String acceptedTabCount(String html) {
+        Jsoup.parse(html).selectFirst('.fx-tab[data-filter=APPROVED] .fx-tab-count').text()
+    }
+
     void "a guest cannot be removed with a GET request"() {
         given:
         Long sessionId = upcomingSessionDeclinedBy('user2')

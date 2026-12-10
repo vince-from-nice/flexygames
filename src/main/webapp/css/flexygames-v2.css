@@ -1168,6 +1168,13 @@ html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-t
 .fx-guest-badge { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--s-APPROVED_EXTRA-bg); color: var(--s-APPROVED_EXTRA-fg); font-size: 0.72rem; font-weight: 600; }
 .fx-guest-by { font-size: 0.8rem; color: var(--gray-500); }
 .fx-guest-remove { flex: none; margin: 0; }
+.fx-guest-state { flex: none; display: flex; align-items: center; }
+.fx-guest-status { margin: 0; }
+@media (max-width: 480px) {
+	.fx-guest { flex-wrap: wrap; }
+	.fx-guest-who { flex-basis: calc(100% - 50px); }
+	.fx-guest-state { margin-left: 50px; }
+}
 .fx-guest-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .fx-guest-add input[type="text"] { flex: 1 1 180px; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid var(--gray-300); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; }
 
@@ -2612,12 +2619,16 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 .fx-player-status-select:focus-visible { outline: 2px solid var(--navy-500); outline-offset: 2px; }
 /* The status select looks like the status chip (the site's select style would make it white) */
 .fx-player-state select.fx-st-REQUESTED:not([multiple]):not([size]) { background-color: var(--s-REQUESTED-bg); color: var(--s-REQUESTED-fg); }
-.fx-player-state select.fx-st-AVAILABLE:not([multiple]):not([size]) { background-color: var(--s-AVAILABLE-bg); color: var(--s-AVAILABLE-fg); }
+.fx-player-state select.fx-st-AVAILABLE:not([multiple]):not([size]),
+.fx-guest-state select.fx-st-AVAILABLE:not([multiple]):not([size]) { background-color: var(--s-AVAILABLE-bg); color: var(--s-AVAILABLE-fg); }
 .fx-player-state select.fx-st-DECLINED:not([multiple]):not([size]) { background-color: var(--s-DECLINED-bg); color: var(--s-DECLINED-fg); }
-.fx-player-state select.fx-st-APPROVED:not([multiple]):not([size]) { background-color: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
+.fx-player-state select.fx-st-APPROVED:not([multiple]):not([size]),
+.fx-guest-state select.fx-st-APPROVED:not([multiple]):not([size]) { background-color: var(--s-APPROVED-bg); color: var(--s-APPROVED-fg); }
 .fx-player-state select.fx-st-APPROVED_EXTRA:not([multiple]):not([size]) { background-color: var(--s-APPROVED_EXTRA-bg); color: var(--s-APPROVED_EXTRA-fg); }
-.fx-player-state select.fx-st-WAITING_LIST:not([multiple]):not([size]) { background-color: var(--s-WAITING_LIST-bg); color: var(--s-WAITING_LIST-fg); }
-.fx-player-state select.fx-st-REMOVED:not([multiple]):not([size]) { background-color: var(--s-REMOVED-bg); color: var(--s-REMOVED-fg); }
+.fx-player-state select.fx-st-WAITING_LIST:not([multiple]):not([size]),
+.fx-guest-state select.fx-st-WAITING_LIST:not([multiple]):not([size]) { background-color: var(--s-WAITING_LIST-bg); color: var(--s-WAITING_LIST-fg); }
+.fx-player-state select.fx-st-REMOVED:not([multiple]):not([size]),
+.fx-guest-state select.fx-st-REMOVED:not([multiple]):not([size]) { background-color: var(--s-REMOVED-bg); color: var(--s-REMOVED-fg); }
 .fx-player-state select.fx-st-DONE_GOOD:not([multiple]):not([size]) { background-color: var(--s-DONE_GOOD-bg); color: var(--s-DONE_GOOD-fg); }
 .fx-player-state select.fx-st-DONE_LATE:not([multiple]):not([size]) { background-color: var(--s-DONE_LATE-bg); color: var(--s-DONE_LATE-fg); }
 .fx-player-state select.fx-st-DONE_BAD:not([multiple]):not([size]) { background-color: var(--s-DONE_BAD-bg); color: var(--s-DONE_BAD-fg); }
