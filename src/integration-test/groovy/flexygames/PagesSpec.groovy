@@ -612,66 +612,7 @@ class PagesSpec extends Specification {
         where:
         type       | gained
         'Football' | 1
-        'Apéro'    | 0
-    }
-
-    void "the player statistics leave out social events"() {
-        given:
-        Long sessionId = lastMatchId()
-        Closure<Map> stats = {
-            User.withNewTransaction {
-                User absent = User.findByUsername('user6')
-                User present = User.findByUsername('turman')
-                [absences: absent.countParticipationsByStatus('UNDONE'), undone: absent.getParticipationsByStatus(['UNDONE']).size(),
-                 played: present.getEffectiveParticipations().size()]
-            }
-        }
-        Map asGame = stats()
-
-        when:
-        setSessionType(sessionId, 'Apéro')
-        Map asSocialEvent = stats()
-
-        then:
-        asSocialEvent.absences == asGame.absences - 1
-        asSocialEvent.undone == asGame.undone - 1
-        asSocialEvent.played == asGame.played - 1
-
-        cleanup:
-        setSessionType(sessionId, 'Football')
-    }
-
-    void "a manager who turns a played session into an apéro takes it out of the counters of its players"() {
-        given:
-        def client = newClient()
-        signIn(client, 'turman')
-        Long sessionId = lastMatchId()
-        Closure<Map> counters = {
-            User.withNewTransaction {
-                [played: User.findByUsername('user3').participationCounter, absences: User.findByUsername('user15').absenceCounter,
-                 gateCrashes: User.findByUsername('user8').gateCrashCounter]
-            }
-        }
-        Map asGame = counters()
-        Long aperoId = GameType.withNewTransaction { GameType.findByName('Apéro').id }
-
-        when:
-        def form = Jsoup.parse(get(client, "/manager/editSession?id=${sessionId}").body()).selectFirst('form:has(select[name=type.id])')
-        def fields = form.formData().findAll { !(it.key() in ['type.id']) && !it.key().startsWith('_action_') }.collect { [it.key(), it.value()] }
-        def response = post(client, '/manager/updateSession', fields + [['type.id', aperoId as String], ['_action_updateSession', 'update']])
-
-        then:
-        response.statusCode() == 302
-        Session.withNewTransaction { Session.get(sessionId).socialEvent }
-        counters() == [played: asGame.played - 1, absences: asGame.absences - 1, gateCrashes: asGame.gateCrashes - 1]
-
-        cleanup:
-        setSessionType(sessionId, 'Football')
-        User.withNewTransaction {
-            User.findByUsername('user3').participationCounter = asGame.played
-            User.findByUsername('user15').absenceCounter = asGame.absences
-            User.findByUsername('user8').gateCrashCounter = asGame.gateCrashes
-        }
+        'Apéro'    | 1
     }
 
     void "the previous session of a game skips the social events of its group"() {

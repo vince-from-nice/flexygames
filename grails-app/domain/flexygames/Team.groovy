@@ -157,7 +157,7 @@ class Team implements Comparable {
 		def allEffectiveParticipations = q.list()
 		Set<Session> allEffectiveSessions = new HashSet<>()
 		allEffectiveParticipations.each { part ->
-			if (!part.session.socialEvent) allEffectiveSessions << part.session
+			allEffectiveSessions << part.session
 		}
 		return allEffectiveSessions.size()
 	}

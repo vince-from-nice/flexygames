@@ -4,7 +4,7 @@ class GameType {
 
     String name
     String description
-    // A social event, such as an apéro: no match sheet, votes or compositions, and no player statistics
+    // A social event, such as an apéro: no match sheet, votes or compositions
     Boolean social
     
     static hasMany = [skills: GameSkill]

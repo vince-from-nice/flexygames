@@ -126,7 +126,7 @@ class SessionsService {
 			// Update them to declined
 			otherParticipations.each { p ->
 				// Stats matter
-				if (p.statusCode == Participation.Status.WAITING_LIST.code && !p.session.socialEvent) {
+				if (p.statusCode == Participation.Status.WAITING_LIST.code) {
 					p.player.waitingListLastDate = null
 					p.player.waitingListCounter -= 1
 				}
@@ -183,52 +183,49 @@ class SessionsService {
 		///////////////////////////////////////////////////////////////////////////////////////////
 
 		User updatedUser = participation.player
-		// Social events, such as an apéro, never count in the statistics
-		if (!participation.session.socialEvent) {
-			def oldParticipation = new Participation(statusCode: oldStatusCode)
+		def oldParticipation = new Participation(statusCode: oldStatusCode)
 
-			// If previous status was effective but new status is not, decrement player part counter
-			if (oldParticipation.isEffective() && !participation.isEffective()) {
-				updatedUser.participationCounter -= 1
-			}
-			// If new status is effective but old status was not, increment player part counter
-			if (!oldParticipation.isEffective() && participation.isEffective()) {
-				updatedUser.participationCounter += 1
-			}
+		// If previous status was effective but new status is not, decrement player part counter
+		if (oldParticipation.isEffective() && !participation.isEffective()) {
+			updatedUser.participationCounter -= 1
+		}
+		// If new status is effective but old status was not, increment player part counter
+		if (!oldParticipation.isEffective() && participation.isEffective()) {
+			updatedUser.participationCounter += 1
+		}
 
-			// Update status counter with its last date
-			if (newStatus == Participation.Status.UNDONE.code) {
-				updatedUser.absenceLastDate = participation.session.date
-				updatedUser.absenceCounter += 1
-			}
-			if (newStatus == Participation.Status.DONE_LATE.code) {
-				updatedUser.delayLastDate = participation.session.date
-				updatedUser.delayCounter += 1
-			}
-			if (newStatus == Participation.Status.DONE_BAD.code) {
-				updatedUser.gateCrashLastDate = participation.session.date
-				updatedUser.gateCrashCounter += 1
-			}
-			if (newStatus == Participation.Status.WAITING_LIST.code) {
-				updatedUser.waitingListLastDate = participation.session.date
-				updatedUser.waitingListCounter += 1
-			}
-			if (oldStatusCode == Participation.Status.UNDONE.code) {
-				updatedUser.absenceLastDate = null
-				updatedUser.absenceCounter -= 1
-			}
-			if (oldStatusCode == Participation.Status.DONE_LATE.code) {
-				updatedUser.delayLastDate = null
-				updatedUser.delayCounter -= 1
-			}
-			if (oldStatusCode == Participation.Status.DONE_BAD.code) {
-				updatedUser.gateCrashLastDate = null
-				updatedUser.gateCrashCounter -= 1
-			}
-			if (oldStatusCode == Participation.Status.WAITING_LIST.code) {
-				updatedUser.waitingListLastDate = null
-				updatedUser.waitingListCounter -= 1
-			}
+		// Update status counter with its last date
+		if (newStatus == Participation.Status.UNDONE.code) {
+			updatedUser.absenceLastDate = participation.session.date
+			updatedUser.absenceCounter += 1
+		}
+		if (newStatus == Participation.Status.DONE_LATE.code) {
+			updatedUser.delayLastDate = participation.session.date
+			updatedUser.delayCounter += 1
+		}
+		if (newStatus == Participation.Status.DONE_BAD.code) {
+			updatedUser.gateCrashLastDate = participation.session.date
+			updatedUser.gateCrashCounter += 1
+		}
+		if (newStatus == Participation.Status.WAITING_LIST.code) {
+			updatedUser.waitingListLastDate = participation.session.date
+			updatedUser.waitingListCounter += 1
+		}
+		if (oldStatusCode == Participation.Status.UNDONE.code) {
+			updatedUser.absenceLastDate = null
+			updatedUser.absenceCounter -= 1
+		}
+		if (oldStatusCode == Participation.Status.DONE_LATE.code) {
+			updatedUser.delayLastDate = null
+			updatedUser.delayCounter -= 1
+		}
+		if (oldStatusCode == Participation.Status.DONE_BAD.code) {
+			updatedUser.gateCrashLastDate = null
+			updatedUser.gateCrashCounter -= 1
+		}
+		if (oldStatusCode == Participation.Status.WAITING_LIST.code) {
+			updatedUser.waitingListLastDate = null
+			updatedUser.waitingListCounter -= 1
 		}
 
 		if (!updatedUser) {
