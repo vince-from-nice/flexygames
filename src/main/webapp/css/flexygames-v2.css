@@ -76,6 +76,7 @@
 
 .fx-need--low, .fx-need--canceled { color: var(--red-700); }
 .fx-need--ok { color: var(--green-700); }
+.fx-need--pending { color: var(--orange-700); }
 .fx-need--full { color: var(--navy-500); }
 .fx-need--past { color: var(--gray-500); }
 
@@ -2324,6 +2325,7 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 .fx-gauge-need { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 .fx-need--low, .fx-need--canceled { background: var(--red-100); }
 .fx-need--ok { background: var(--green-100); }
+.fx-need--pending { background: var(--orange-100); }
 .fx-need--full { background: var(--gray-100); }
 .fx-need--past { background: var(--gray-100); }
 

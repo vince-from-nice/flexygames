@@ -16,7 +16,9 @@ class FxTagLib {
 	/**
 	 * Gauge of the session's places: accepted players in green, available ones in yellow, waiting list in blue,
 	 * measured against the group's maximum, with a tick at the group's minimum.
-	 * "Complet" only shows when the accepted players fill the places, since managers choose whom they accept.
+	 * The count and the message go by the accepted players, since managers choose whom they accept: "Complet" when
+	 * they fill the places, "N places libres" once they reach the minimum, "N joueurs à accepter" when the available
+	 * players would reach it, else "Il manque N joueurs".
 	 *
 	 * @attr session REQUIRED the session
 	 * @attr compact true for the session lists (smaller text)
@@ -87,7 +89,7 @@ class FxTagLib {
 			else if (p.statusCode == Status.AVAILABLE.code) pen++
 			else if (p.statusCode == Status.WAITING_LIST.code) wl++
 		}
-		int total = acc + pen + wl
+		int candidates = acc + pen + wl // accepted, plus the players a manager may still accept
 		int accShown = Math.min(acc, max)
 		int penShown = Math.max(0, Math.min(pen, max - accShown))
 		int wlShown = Math.max(0, Math.min(wl, max - accShown - penShown))
@@ -96,9 +98,12 @@ class FxTagLib {
 		String need, kind
 		if (s.canceled) { need = message(code: 'fx.gauge.canceled'); kind = 'canceled' }
 		else if (past) { need = message(code: 'fx.gauge.past'); kind = 'past' }
+		// Everything counts the accepted players, the ones who really play: full, then minimum reached, then the
+		// available players are enough to reach it once accepted, else players are missing
 		else if (acc >= max) { need = message(code: 'fx.gauge.full'); kind = 'full' }
-		else if (total >= min) { need = message(code: 'fx.gauge.free', args: [max - acc]); kind = 'ok' }
-		else { need = message(code: 'fx.gauge.missing', args: [min - total]); kind = 'low' }
+		else if (acc >= min) { need = message(code: 'fx.gauge.free', args: [max - acc]); kind = 'ok' }
+		else if (candidates >= min) { need = message(code: 'fx.gauge.toAccept', args: [min - acc]); kind = 'pending' }
+		else { need = message(code: 'fx.gauge.missing', args: [min - candidates]); kind = 'low' }
 
 		def pct = { int n -> String.format(Locale.ROOT, '%.2f%%', n * 100.0 / max) }
 		String accLabel = message(code: 'fx.gauge.accepted', args: [acc])
@@ -108,8 +113,8 @@ class FxTagLib {
 		String aria = [accLabel, penLabel, wlLabel, message(code: 'fx.gauge.maxPlaces', args: [max]), minLabel].join(', ')
 
 		out << "<div class=\"fx-gauge${compact ? ' fx-gauge--compact' : ''}${(past || s.canceled) ? ' is-muted' : ''}\">"
-		out << "<div class=\"fx-gauge-head\"><span class=\"fx-gauge-count\">${iconSvg('users')}<strong>${total}</strong> / ${max} <span class=\"fx-gauge-unit\">${message(code: 'fx.gauge.places')}</span></span>"
-		String needIcon = kind == 'low' ? iconSvg('alert') : (kind in ['ok', 'full'] ? iconSvg('check') : '')
+		out << "<div class=\"fx-gauge-head\"><span class=\"fx-gauge-count\">${iconSvg('users')}<strong>${acc}</strong> / ${max} <span class=\"fx-gauge-unit\">${message(code: 'fx.gauge.places')}</span></span>"
+		String needIcon = kind == 'low' ? iconSvg('alert') : kind == 'pending' ? iconSvg('clock') : (kind in ['ok', 'full'] ? iconSvg('check') : '')
 		out << "<span class=\"fx-gauge-need fx-need--${kind}\">${needIcon}<span>${need.encodeAsHTML()}</span></span></div>"
 		out << "<div class=\"fx-gauge-bar\" role=\"img\" aria-label=\"${aria.encodeAsHTML()}\">"
 		out << "<span class=\"fx-seg fx-seg--acc\" style=\"width: ${pct(accShown)}\"></span>"
