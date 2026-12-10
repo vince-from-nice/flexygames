@@ -37,6 +37,49 @@ class SessionsService {
 		}
 	}
 
+	/** A player of the session, or a manager, brings a guest without an account, until the session starts. */
+	SessionGuest addGuest(User user, Session session, String name) throws Exception {
+		if (session.date < new Date()) {
+			throw new Exception(text('fx.error.tooLateForGuest'))
+		}
+		if (!session.isManagedBy(user.username)) {
+			Participation participation = Participation.findByPlayerAndSession(user, session)
+			if (!participation || participation.statusCode in [Participation.Status.DECLINED.code, Participation.Status.REMOVED.code]) {
+				throw new Exception(text('fx.error.guestNotParticipant'))
+			}
+		}
+		def guest = new SessionGuest(name: name?.trim(), session: session, invitedBy: user, creation: new Date())
+		if (!guest.validate()) {
+			throw new Exception(text('fx.error.guestName', SessionGuest.NAME_MAX_SIZE))
+		}
+		session.addToGuests(guest)
+		guest.save(failOnError: true)
+	}
+
+	/** The player who brought the guest, or a manager, takes the guest off the session. */
+	void removeGuest(User user, SessionGuest guest) throws Exception {
+		if (!guest.isRemovableBy(user)) {
+			throw new Exception(text('fx.error.othersGuest'))
+		}
+		if (guest.session.date < new Date() && !guest.session.isManagedBy(user.username)) {
+			throw new Exception(text('fx.error.tooLateForGuest'))
+		}
+		guest.session.removeFromGuests(guest)
+		guest.delete()
+	}
+
+	/** Only a manager gives a guest a status, as for the players. */
+	void updateGuestStatus(User user, SessionGuest guest, String statusCode) throws Exception {
+		if (!guest.session.isManagedBy(user.username)) {
+			throw new Exception(text('fx.error.managerStatusOnly'))
+		}
+		if (!(statusCode in SessionGuest.STATUSES)) {
+			throw new Exception(text('fx.error.guestStatus'))
+		}
+		guest.statusCode = statusCode
+		guest.save(failOnError: true)
+	}
+
 	def updatePlayerStatus(User updater, Participation participation, String newStatus, String userLogText) throws Exception  {
 
 		///////////////////////////////////////////////////////////////////////////////////////////

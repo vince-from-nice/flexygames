@@ -38,6 +38,7 @@ class Session implements Comparable {
 	Set<SessionWatcher> watchers
 	SortedSet<CarpoolProposal> carpoolProposals
 	SortedSet<CarpoolRequest> carpoolRequests
+	SortedSet<SessionGuest> guests
 
 	///////////////////////////////////////////////////////////////////////////
 	// Grails stuff
@@ -45,7 +46,7 @@ class Session implements Comparable {
 
 	static hasMany = [participations: Participation, reminders: Reminder, rounds: SessionRound, votes: Vote,
 					  comments: SessionComment, compositions: Composition, tasks: Task, watchers: SessionWatcher,
-					  carpoolRequests: CarpoolRequest, carpoolProposals: CarpoolProposal]
+					  carpoolRequests: CarpoolRequest, carpoolProposals: CarpoolProposal, guests: SessionGuest]
 
     static constraints = {
 		date(nullable: false)
@@ -69,6 +70,7 @@ class Session implements Comparable {
 		extraFieldName(nullable: true)
 		extraFieldValue(nullable: true)
 		compositions(nullable: true)
+		guests(nullable: true)
 		lastUpdate(nullable: true)
 		lastUpdater(nullable: true)
 		canceled(nullable: true)
