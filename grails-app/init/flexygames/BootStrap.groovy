@@ -47,6 +47,10 @@ class BootStrap {
     }
     
     // Sample sessions sit around today, so the home page and the session list show past and coming sessions.
+    private static Date hoursFromNow(int hours) {
+        new Date(System.currentTimeMillis() + hours * 3600000L)
+    }
+
     private static Date at21h(int daysFromToday) {
         Calendar c = Calendar.instance
         c.add(Calendar.DAY_OF_MONTH, daysFromToday)
@@ -278,6 +282,24 @@ class BootStrap {
             new Participation(lastUpdate: new Date(), player: player, session: canceledMatch, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
         }
         new Participation(lastUpdate: new Date(), player: byName.user15, session: match, statusCode: Participation.Status.AVAILABLE.code, activityLog: activityLogApproved).save()
+
+        // Played and canceled sessions in the last hours and the coming days, so that the home page (yesterday to 5 days
+        // ahead) shows some of each, for the "hide past / canceled sessions" buttons
+        Session playedVolley = new Session(date: hoursFromNow(-3), type: volley, playground: turgot, group: sgVolley)
+        playedVolley.save()
+        [turman, joueur, user1, user3].each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: playedVolley, statusCode: Participation.Status.DONE_GOOD.code, activityLog: activityLogApproved).save()
+        }
+        new Session(date: hoursFromNow(-6), type: foot, playground: bonneuil, group: sgFoot, canceled: true).save()
+        Session playedFoot = new Session(date: hoursFromNow(-20), type: foot, playground: meudon, group: sgFoot)
+        playedFoot.save()
+        [turman, user2, user4, user5].each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: playedFoot, statusCode: Participation.Status.DONE_GOOD.code, activityLog: activityLogApproved).save()
+        }
+        Session canceledVolley = new Session(date: at21h(1), type: volley, playground: pv, group: sgVolley, canceled: true)
+        canceledVolley.save()
+        new Participation(lastUpdate: new Date(), player: turman, session: canceledVolley, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
+        new Session(date: at21h(4), type: foot, playground: meudon, group: sgFoot, canceled: true).save()
 
         // Player counters, as the site keeps them when a status changes (SessionsService): a played session counts as a participation,
         // an absence, a delay, a gatecrash or a waiting list adds to its counter with the session's date. user6 and user7 keep their
