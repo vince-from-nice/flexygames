@@ -28,7 +28,7 @@
 						<g:set var="index" value="${i + 1}" />
 						<g:set var="scoreA" value="${round.getActionsByTeam(true).size()}" />
 						<g:set var="scoreB" value="${round.getActionsByTeam(false).size()}" />
-						<section class="round-card">
+						<section class="round-card" id="round-${round.id}">
 							<h3><g:message code="round" /> #${index}</h3>
 							<div class="round-teams">
 								<g:each in="${[[true, 'session.show.rounds.teamA', round.playersForTeamA, scoreA, scoreB], [false, 'session.show.rounds.teamB', round.playersForTeamB, scoreB, scoreA]]}" var="team">
