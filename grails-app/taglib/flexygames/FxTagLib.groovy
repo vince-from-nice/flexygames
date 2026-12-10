@@ -90,22 +90,25 @@ class FxTagLib {
 			else if (p.statusCode == Status.WAITING_LIST.code) wl++
 		}
 		int candidates = acc + pen + wl // accepted, plus the players a manager may still accept
-		int accShown = Math.min(acc, max)
-		int penShown = Math.max(0, Math.min(pen, max - accShown))
-		int wlShown = Math.max(0, Math.min(wl, max - accShown - penShown))
+		// More players than places: the count shows them all ("18 / 16") and the bar spans them, with a mark at the maximum
+		int over = Math.max(0, candidates - max)
+		int scale = max + over
 		boolean past = s.date < new Date()
 
-		String need, kind
-		if (s.canceled) { need = message(code: 'fx.gauge.canceled'); kind = 'canceled' }
-		else if (past) { need = message(code: 'fx.gauge.past'); kind = 'past' }
-		// Everything counts the accepted players, the ones who really play: full, then minimum reached, then the
-		// available players are enough to reach it once accepted, else players are missing
-		else if (acc >= max) { need = message(code: 'fx.gauge.full'); kind = 'full' }
-		else if (acc >= min) { need = message(code: 'fx.gauge.free', args: [max - acc]); kind = 'ok' }
-		else if (candidates >= min) { need = message(code: 'fx.gauge.toAccept', args: [min - acc]); kind = 'pending' }
-		else { need = message(code: 'fx.gauge.missing', args: [min - candidates]); kind = 'low' }
+		String needCode, kind
+		List needArgs = []
+		if (s.canceled) { needCode = 'fx.gauge.canceled'; kind = 'canceled' }
+		else if (past) { needCode = 'fx.gauge.past'; kind = 'past' }
+		// Everything counts the accepted players, the ones who really play: full; else players are missing even if every
+		// candidate is accepted; else the candidates the manager can still accept, as many as the free places take (so
+		// the number goes down by one with each player accepted); else, nobody waiting, the free places.
+		else if (acc >= max) { needCode = 'fx.gauge.full'; kind = 'full' }
+		else if (candidates < min) { needCode = 'fx.gauge.missing'; needArgs = [min - candidates]; kind = 'low' }
+		else if (pen + wl > 0) { needCode = 'fx.gauge.toAccept'; needArgs = [Math.min(pen + wl, max - acc)]; kind = 'pending' }
+		else { needCode = 'fx.gauge.free'; needArgs = [max - acc]; kind = 'ok' }
+		String need = message(code: needCode, args: needArgs)
 
-		def pct = { int n -> String.format(Locale.ROOT, '%.2f%%', n * 100.0 / max) }
+		def pct = { int n -> String.format(Locale.ROOT, '%.2f%%', n * 100.0 / scale) }
 		String accLabel = message(code: 'fx.gauge.accepted', args: [acc])
 		String penLabel = message(code: 'fx.gauge.available', args: [pen])
 		String wlLabel = message(code: 'fx.gauge.waitingList', args: [wl])
@@ -113,15 +116,18 @@ class FxTagLib {
 		String aria = [accLabel, penLabel, wlLabel, message(code: 'fx.gauge.maxPlaces', args: [max]), minLabel].join(', ')
 
 		out << "<div class=\"fx-gauge${compact ? ' fx-gauge--compact' : ''}${(past || s.canceled) ? ' is-muted' : ''}\">"
-		out << "<div class=\"fx-gauge-head\"><span class=\"fx-gauge-count\">${iconSvg('users')}<strong>${acc}</strong> / ${max} <span class=\"fx-gauge-unit\">${message(code: 'fx.gauge.places')}</span></span>"
+		out << "<div class=\"fx-gauge-head\"><span class=\"fx-gauge-count\">${iconSvg('users')}<strong>${over ? candidates : acc}</strong> / ${max} <span class=\"fx-gauge-unit\">${message(code: 'fx.gauge.places')}</span></span>"
 		String needIcon = kind == 'low' ? iconSvg('alert') : kind == 'pending' ? iconSvg('clock') : (kind in ['ok', 'full'] ? iconSvg('check') : '')
 		out << "<span class=\"fx-gauge-need fx-need--${kind}\">${needIcon}<span>${need.encodeAsHTML()}</span></span></div>"
 		out << "<div class=\"fx-gauge-bar\" role=\"img\" aria-label=\"${aria.encodeAsHTML()}\">"
-		out << "<span class=\"fx-seg fx-seg--acc\" style=\"width: ${pct(accShown)}\"></span>"
-		out << "<span class=\"fx-seg fx-seg--pen\" style=\"width: ${pct(penShown)}\"></span>"
-		out << "<span class=\"fx-seg fx-seg--wl\" style=\"width: ${pct(wlShown)}\"></span>"
+		out << "<span class=\"fx-seg fx-seg--acc\" style=\"width: ${pct(acc)}\"></span>"
+		out << "<span class=\"fx-seg fx-seg--pen\" style=\"width: ${pct(pen)}\"></span>"
+		out << "<span class=\"fx-seg fx-seg--wl\" style=\"width: ${pct(wl)}\"></span>"
 		if (min > 0 && min < max) {
 			out << "<span class=\"fx-gauge-min\" style=\"left: calc(${pct(min)} - 1px)\"></span>"
+		}
+		if (over) {
+			out << "<span class=\"fx-gauge-max\" style=\"left: calc(${pct(max)} - 1px)\"></span>"
 		}
 		out << "</div><div class=\"fx-gauge-legend\" aria-hidden=\"true\">"
 		out << "<span class=\"fx-key fx-key--acc\">${accLabel.encodeAsHTML()}</span>"

@@ -126,6 +126,17 @@
 .fx-key--wl::before { background: var(--st-wl); }
 .fx-key-min { color: var(--gray-500); }
 
+/* More players than places, which is no problem (a second pitch, say): a mark at the maximum */
+.fx-gauge-max {
+	position: absolute;
+	top: -3px;
+	width: 2px;
+	height: 16px;
+	border-radius: 1px;
+	background: var(--navy-500);
+}
+.fx-gauge--compact .fx-gauge-max { height: 14px; }
+
 .fx-gauge--compact .fx-gauge-head { font-size: 0.85rem; }
 .fx-gauge--compact .fx-gauge-count strong { font-size: 1rem; }
 .fx-gauge--compact .fx-gauge-bar { height: 8px; }
@@ -2444,10 +2455,16 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 	:root[data-club] .fx-session-foot > .fx-comment-pill.is-empty { color: var(--gray-500); }
 }
 
-/* Very small phones (320px): "places" goes, the legend may take two lines */
+/* Phones: a smaller badge, so that it stays beside the count; the legend may take two lines rather than cut "min." */
+@container fx-sessions (max-width: 400px) {
+	.fx-session .fx-gauge-legend { flex-wrap: wrap; row-gap: 2px; }
+	.fx-session .fx-gauge-need { gap: 4px; padding: 2px 8px; font-size: 0.8rem; }
+	.fx-session .fx-gauge-need svg { width: 13px; height: 13px; }
+}
+
+/* Very small phones (320px): "places" goes */
 @container fx-sessions (max-width: 300px) {
 	.fx-session .fx-gauge-unit { display: none; }
-	.fx-session .fx-gauge-legend { flex-wrap: wrap; row-gap: 2px; }
 }
 
 /* Session information: the ℹ️ of the locking time opens its explanation below the times box, within the screen (the panel clips anything above) */
