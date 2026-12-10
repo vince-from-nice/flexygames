@@ -2437,6 +2437,11 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 	:root[data-theme="dark"] .fx-session-foot > .fx-comment-pill { background: none; color: var(--gray-700); }
 	:root[data-theme="dark"] .fx-session-foot > .fx-comment-pill svg { color: var(--sky-300); }
 	.fx-session-foot > .fx-comment-pill.is-empty, :root[data-theme="dark"] .fx-session-foot > .fx-comment-pill.is-empty { display: flex; color: var(--gray-500); }
+	/* Club themes tint the comment bubble: in this column it stays plain text, as in the light and dark themes */
+	:root[data-club] .fx-session-foot > .fx-comment-pill,
+	:root[data-club] .fx-session-foot > .fx-comment-pill:hover { background: none; color: var(--gray-700); }
+	:root[data-club] .fx-session-foot > .fx-comment-pill svg { color: var(--link); }
+	:root[data-club] .fx-session-foot > .fx-comment-pill.is-empty { color: var(--gray-500); }
 }
 
 /* Very small phones (320px): "places" goes, the legend may take two lines */
