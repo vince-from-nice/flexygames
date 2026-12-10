@@ -131,6 +131,8 @@ class BootStrap {
         volley.addToSkills(new GameSkill(code: "Blocker", type: volley))
         volley.addToSkills(new GameSkill(code: "Hitter", type: volley))
         volley.save()
+
+        new GameType(name: "Apéro", description: "Social event", social: true).save()
         
         Playground bonneuil = new Playground(name:"UrbanFoot de Bonneuil", zip: "94380", city: "Bonneuil-sur-Marne", latitude: 48.7712f, longitude: 2.4870f).save()
         Playground meudon = new Playground(name:"DreamFoot de Meudon", zip: "92190", city: "Meudon", latitude: 48.8127f, longitude: 2.2364f).save()
