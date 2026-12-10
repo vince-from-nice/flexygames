@@ -276,7 +276,7 @@ class BootStrap {
          user15: Participation.Status.UNDONE, user10: Participation.Status.DECLINED].each { name, status ->
             new Participation(lastUpdate: new Date(), player: byName[name], session: lastMatch, statusCode: status.code, activityLog: activityLogApproved).save()
         }
-        Session canceledMatch = new Session(date: at21h(-2), type: foot, playground: meudon, group: sgMatch, canceled: true)
+        Session canceledMatch = new Session(date: at21h(-2), type: foot, playground: meudon, group: sgMatch, canceled: true, cancelationUser: turman, cancelationDate: hoursFromNow(-80))
         canceledMatch.save()
         sixteen.each { player ->
             new Participation(lastUpdate: new Date(), player: player, session: canceledMatch, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
@@ -290,16 +290,16 @@ class BootStrap {
         [turman, joueur, user1, user3].each { player ->
             new Participation(lastUpdate: new Date(), player: player, session: playedVolley, statusCode: Participation.Status.DONE_GOOD.code, activityLog: activityLogApproved).save()
         }
-        new Session(date: hoursFromNow(-6), type: foot, playground: bonneuil, group: sgFoot, canceled: true).save()
+        new Session(date: hoursFromNow(-6), type: foot, playground: bonneuil, group: sgFoot, canceled: true, cancelationUser: turman, cancelationDate: hoursFromNow(-80)).save()
         Session playedFoot = new Session(date: hoursFromNow(-20), type: foot, playground: meudon, group: sgFoot)
         playedFoot.save()
         [turman, user2, user4, user5].each { player ->
             new Participation(lastUpdate: new Date(), player: player, session: playedFoot, statusCode: Participation.Status.DONE_GOOD.code, activityLog: activityLogApproved).save()
         }
-        Session canceledVolley = new Session(date: at21h(1), type: volley, playground: pv, group: sgVolley, canceled: true)
+        Session canceledVolley = new Session(date: at21h(1), type: volley, playground: pv, group: sgVolley, canceled: true, cancelationUser: turman, cancelationDate: hoursFromNow(-80))
         canceledVolley.save()
         new Participation(lastUpdate: new Date(), player: turman, session: canceledVolley, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
-        new Session(date: at21h(4), type: foot, playground: meudon, group: sgFoot, canceled: true).save()
+        new Session(date: at21h(4), type: foot, playground: meudon, group: sgFoot, canceled: true, cancelationUser: turman, cancelationDate: hoursFromNow(-80)).save()
 
         // Player counters, as the site keeps them when a status changes (SessionsService): a played session counts as a participation,
         // an absence, a delay, a gatecrash or a waiting list adds to its counter with the session's date. user6 and user7 keep their
