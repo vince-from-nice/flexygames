@@ -3002,3 +3002,28 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 .fx-session-list.hide-past:not(.hide-canceled):not(:has(.fx-session:not(.is-past))) .fx-all-hidden { display: block; }
 .fx-session-list.hide-canceled:not(.hide-past):not(:has(.fx-session:not(.is-canceled))) .fx-all-hidden { display: block; }
 .fx-session-list.hide-past.hide-canceled:not(:has(.fx-session:not(.is-past):not(.is-canceled))) .fx-all-hidden { display: block; }
+
+/* ---------- Club themes: the FlexyGames logo in the club's colours ----------
+   flexygames-logo-ink.png (the lettering and the outlines) and flexygames-logo-swoosh.png (the inside of the swoosh) are the
+   two colours of the logo as masks: each layer paints one of them. The image stays in place, invisible, for its size and alt. */
+:root[data-club="psg"] { --logo-ink: #ffffff; --logo-swoosh: #da020e; }
+:root[data-club="om"] { --logo-ink: #003554; --logo-swoosh: #009ddc; }
+:root[data-club="nice"] { --logo-ink: #ffffff; --logo-swoosh: #e30613; }
+:root[data-club="asm"] { --logo-ink: #c41230; --logo-swoosh: #fdecee; }
+:root[data-club] .brand { position: relative; }
+:root[data-club] .brand img { opacity: 0; }
+:root[data-club] .brand::before,
+:root[data-club] .brand::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	-webkit-mask: url(../images/flexygames-logo-swoosh.png) left center / contain no-repeat;
+	mask: url(../images/flexygames-logo-swoosh.png) left center / contain no-repeat;
+	background: var(--logo-swoosh);
+}
+:root[data-club] .brand::after {
+	-webkit-mask-image: url(../images/flexygames-logo-ink.png);
+	mask-image: url(../images/flexygames-logo-ink.png);
+	background: var(--logo-ink);
+}
