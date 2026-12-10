@@ -139,8 +139,9 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		return memberships.sort{it.team.name}
 	}
 
+	// Social events, such as an apéro, never count in the statistics
 	def getEffectiveParticipations = {
-		return participations.grep{it.isEffective()}
+		return participations.grep{it.isEffective() && !it.session.socialEvent}
 	}
 
 	def getAllEffectiveSessions = {
@@ -295,11 +296,23 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	}
 	
 	SortedSet<Participation> getParticipationsByStatus(statusCodes) {
-        return participations.grep { it.statusCode in statusCodes }
+        return participations.grep { it.statusCode in statusCodes && !it.session.socialEvent }
     }
 	
 	int countParticipationsByStatus(String statusCode) {
-		Participation.countByPlayerAndStatusCode(this, statusCode)
+		User player = this
+		Participation.createCriteria().count {
+			eq('player', player)
+			eq('statusCode', statusCode)
+			session {
+				type {
+					or {
+						isNull('social')
+						eq('social', false)
+					}
+				}
+			}
+		}
 	}
 	
 	List<Participation> getParticipationsByStatusAndTeam(statusCodes, Team team) {

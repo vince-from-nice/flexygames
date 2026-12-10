@@ -558,6 +558,153 @@ class PagesSpec extends Specification {
         deleteSessionComments(ids.session)
     }
 
+    void "a social event page has no match sheet, votes or compositions"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = lastMatchId()
+        def gamePage = Jsoup.parse(get(client, "/sessions/show/${sessionId}").body())
+
+        when:
+        setSessionType(sessionId, 'Apéro')
+        def socialPage = Jsoup.parse(get(client, "/sessions/show/${sessionId}").body())
+
+        then:
+        ['#fx-scoresheet', '#fx-votes', '#fx-compositions', 'a[href="#fx-compositions"]'].every { gamePage.selectFirst(it) != null }
+        ['#fx-scoresheet', '#fx-votes', '#fx-compositions', 'a[href="#fx-compositions"]'].every { socialPage.selectFirst(it) == null }
+        ['#fx-participants', '#fx-comments', '#fx-carpool'].every { socialPage.selectFirst(it) != null }
+
+        cleanup:
+        setSessionType(sessionId, 'Football')
+    }
+
+    void "a player marked present at a #type session gains #gained participation"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Long sessionId = lastMatchId()
+        setSessionType(sessionId, type)
+        Map before = Participation.withNewTransaction {
+            Participation p = Participation.findBySessionAndPlayer(Session.get(sessionId), User.findByUsername('user9'))
+            [participation: p.id, status: p.statusCode, counter: p.player.participationCounter]
+        }
+
+        when:
+        def response = post(client, '/manager/updateParticipationStatus', [['id', sessionId as String],
+                ["selectParticipation${before.participation}" as String, 'on'], ['statusCode', 'DONE_GOOD'], ['userLog', '']])
+
+        then:
+        response.statusCode() == 302
+        Participation.withNewTransaction {
+            Participation p = Participation.get(before.participation)
+            assert p.statusCode == 'DONE_GOOD'
+            p.player.participationCounter == before.counter + gained
+        }
+
+        cleanup:
+        Participation.withNewTransaction {
+            Participation p = Participation.get(before.participation)
+            p.statusCode = before.status
+            p.player.participationCounter = before.counter
+        }
+        setSessionType(sessionId, 'Football')
+
+        where:
+        type       | gained
+        'Football' | 1
+        'Apéro'    | 0
+    }
+
+    void "the player statistics leave out social events"() {
+        given:
+        Long sessionId = lastMatchId()
+        Closure<Map> stats = {
+            User.withNewTransaction {
+                User absent = User.findByUsername('user6')
+                User present = User.findByUsername('turman')
+                [absences: absent.countParticipationsByStatus('UNDONE'), undone: absent.getParticipationsByStatus(['UNDONE']).size(),
+                 played: present.getEffectiveParticipations().size()]
+            }
+        }
+        Map asGame = stats()
+
+        when:
+        setSessionType(sessionId, 'Apéro')
+        Map asSocialEvent = stats()
+
+        then:
+        asSocialEvent.absences == asGame.absences - 1
+        asSocialEvent.undone == asGame.undone - 1
+        asSocialEvent.played == asGame.played - 1
+
+        cleanup:
+        setSessionType(sessionId, 'Football')
+    }
+
+    void "a manager who turns a played session into an apéro takes it out of the counters of its players"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Long sessionId = lastMatchId()
+        Closure<Map> counters = {
+            User.withNewTransaction {
+                [played: User.findByUsername('user3').participationCounter, absences: User.findByUsername('user15').absenceCounter,
+                 gateCrashes: User.findByUsername('user8').gateCrashCounter]
+            }
+        }
+        Map asGame = counters()
+        Long aperoId = GameType.withNewTransaction { GameType.findByName('Apéro').id }
+
+        when:
+        def form = Jsoup.parse(get(client, "/manager/editSession?id=${sessionId}").body()).selectFirst('form:has(select[name=type.id])')
+        def fields = form.formData().findAll { !(it.key() in ['type.id']) && !it.key().startsWith('_action_') }.collect { [it.key(), it.value()] }
+        def response = post(client, '/manager/updateSession', fields + [['type.id', aperoId as String], ['_action_updateSession', 'update']])
+
+        then:
+        response.statusCode() == 302
+        Session.withNewTransaction { Session.get(sessionId).socialEvent }
+        counters() == [played: asGame.played - 1, absences: asGame.absences - 1, gateCrashes: asGame.gateCrashes - 1]
+
+        cleanup:
+        setSessionType(sessionId, 'Football')
+        User.withNewTransaction {
+            User.findByUsername('user3').participationCounter = asGame.played
+            User.findByUsername('user15').absenceCounter = asGame.absences
+            User.findByUsername('user8').gateCrashCounter = asGame.gateCrashes
+        }
+    }
+
+    void "the previous session of a game skips the social events of its group"() {
+        given:
+        List<Long> ids = Session.withNewSession {
+            SessionGroup group = Session.list(max: 1, sort: 'id').first().group
+            Session.findAllByGroup(group, [sort: 'date', order: 'asc'])*.id
+        }
+        Long beforeLast = ids[-3], last = ids[-2], next = ids[-1]
+
+        when:
+        setSessionType(last, 'Apéro')
+
+        then:
+        Session.withNewTransaction { Session.get(next).previousNonCanceledSessionInGroup.id } == beforeLast
+
+        cleanup:
+        setSessionType(last, 'Football')
+    }
+
+    // The match of the seed that is over and has every kind of status
+    private static Long lastMatchId() {
+        Participation.withNewTransaction {
+            Participation.findByPlayerAndStatusCode(User.findByUsername('user8'), 'DONE_BAD').session.id
+        }
+    }
+
+    private static void setSessionType(Long sessionId, String typeName) {
+        Session.withNewTransaction {
+            Session.get(sessionId).type = GameType.findByName(typeName)
+        }
+    }
+
     private static Map createSessionComment(String username, String text) {
         SessionComment.withNewTransaction {
             Session session = Session.list(max: 1, sort: 'id').first()

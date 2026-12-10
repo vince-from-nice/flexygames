@@ -76,15 +76,21 @@ class UserStatsService {
     @Transactional ()
     def refreshCountersForAllUsers() {
         for (User user in User.getAll()) {
-            user.setParticipationCounter(user.getEffectiveParticipations().size())
-            user.setAbsenceCounter(user.countParticipationsByStatus(Participation.Status.UNDONE.code()))
-            user.setGateCrashCounter(user.countParticipationsByStatus(Participation.Status.DONE_BAD.code()))
-            user.setDelayCounter(user.countParticipationsByStatus(Participation.Status.DONE_LATE.code()))
-            user.setWaitingListCounter(user.countParticipationsByStatus(Participation.Status.WAITING_LIST.code()))
+            refreshParticipationCounters(user)
             user.setVoteCounter(user.getVotes().size())
             user.setVotingScoreCounter(user.getVotingScore())
             user.setActionCounter(user.getActions().size())
             user.setCommentCounter(SessionComment.findAllByUser(user).size() + BlogComment.findAllByUser(user).size())
         }
+    }
+
+    // The counters that depend on the participation statuses
+    @Transactional ()
+    def refreshParticipationCounters(User user) {
+        user.setParticipationCounter(user.getEffectiveParticipations().size())
+        user.setAbsenceCounter(user.countParticipationsByStatus(Participation.Status.UNDONE.code()))
+        user.setGateCrashCounter(user.countParticipationsByStatus(Participation.Status.DONE_BAD.code()))
+        user.setDelayCounter(user.countParticipationsByStatus(Participation.Status.DONE_LATE.code()))
+        user.setWaitingListCounter(user.countParticipationsByStatus(Participation.Status.WAITING_LIST.code()))
     }
 }

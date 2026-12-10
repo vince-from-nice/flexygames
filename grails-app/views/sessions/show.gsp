@@ -18,17 +18,21 @@
 
 		<g:set var="sessionIsManagedByCurrentUser" value="${sessionInstance.isManagedBy(request.currentUser?.username)}" />
 		<g:set var="sessionIsPast" value="${sessionInstance.date < new Date()}" />
+		<%-- A social event, such as an apéro, has no match sheet, votes or compositions --%>
+		<g:set var="isGame" value="${!sessionInstance.socialEvent}" />
 
 		<g:render template="infos" />
 
 		<nav class="fx-jump" aria-label="${message(code: 'fx.jump.label')}">
 			<a href="#fx-tasks"><g:message code="session.show.tasks" /></a>
 			<a href="#fx-participants"><g:message code="fx.participants.title" /></a>
-			<g:if test="${sessionIsPast}">
+			<g:if test="${isGame && sessionIsPast}">
 				<a href="#fx-scoresheet"><g:message code="session.show.rounds" /></a>
 				<a href="#fx-votes"><g:message code="session.show.votes" /></a>
 			</g:if>
-			<a href="#fx-compositions"><g:message code="session.show.compositions" /></a>
+			<g:if test="${isGame}">
+				<a href="#fx-compositions"><g:message code="session.show.compositions" /></a>
+			</g:if>
 			<a href="#fx-comments"><g:message code="session.show.comments" /><g:if test="${sessionInstance.comments}"> <span class="fx-jump-count" aria-label="${message(code: 'fx.comments.count', args: [sessionInstance.comments.size()])}">(${sessionInstance.comments.size()})</span></g:if></a>
 			<a href="#fx-carpool"><g:message code="session.show.carpool" /></a>
 		</nav>
@@ -39,11 +43,13 @@
 			<div id="fx-tasks" class="fx-anchor"><g:render template="tasks" /></div>
 			<div><g:render template="participants" /></div>
 			<div class="fx-session-side">
-				<g:if test="${sessionIsPast}">
+				<g:if test="${isGame && sessionIsPast}">
 					<div id="fx-scoresheet" class="fx-anchor"><g:render template="scoresheet" /></div>
 					<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
 				</g:if>
-				<div id="fx-compositions" class="fx-anchor"><g:render template="compositions" /></div>
+				<g:if test="${isGame}">
+					<div id="fx-compositions" class="fx-anchor"><g:render template="compositions" /></div>
+				</g:if>
 				<div id="fx-comments" class="fx-anchor"><g:render template="comments" /></div>
 			</div>
 			<%-- The carpool tables need the width of the main column --%>

@@ -15,6 +15,7 @@ class ManagerController {
 	def mailerService
 
 	def sessionsService
+	def userStatsService
 
 	/*********************************************************************************************
 	 * Session basic management
@@ -115,6 +116,7 @@ class ManagerController {
 				return
 			}
 		}
+		boolean wasSocialEvent = sessionInstance.socialEvent
 		sessionInstance.properties = params
 		// Need to add new task ?
 		if (params.taskTypeId && params.taskUserId) {
@@ -130,7 +132,11 @@ class ManagerController {
 		}
 		sessionInstance.lastUpdate = new Date()
 		sessionInstance.lastUpdater = user
-		if (!sessionInstance.hasErrors() && sessionInstance.save()) {
+		if (!sessionInstance.hasErrors() && sessionInstance.save(flush: true)) {
+			// Social events never count in the statistics, so a switch to or from one changes the counters of its players
+			if (sessionInstance.socialEvent != wasSocialEvent) {
+				sessionInstance.participations*.player.unique().each { userStatsService.refreshParticipationCounters(it) }
+			}
 			flash.message = "${message(code: 'default.updated.message', args: [message(code: 'session.label', default: 'Session'), sessionInstance.id])}"
 			redirect(controller:"sessions", action: "show", id: sessionInstance.id)
 		}
@@ -258,21 +264,23 @@ class ManagerController {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
 		}
-		// Decrement participation and posts counters for participants
-		for (User player : sessionInstance.getEffectiveParticipants()) {
-			player.participationCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.UNDONE.code)) {
-			player.absenceCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.DONE_LATE.code)) {
-			player.delayCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.DONE_BAD.code)) {
-			player.gateCrashCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.WAITING_LIST.code)) {
-			player.waitingListCounter -= 1
+		// Decrement participation and posts counters for participants (social events never count in the statistics)
+		if (!sessionInstance.socialEvent) {
+			for (User player : sessionInstance.getEffectiveParticipants()) {
+				player.participationCounter -= 1
+			}
+			for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.UNDONE.code)) {
+				player.absenceCounter -= 1
+			}
+			for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.DONE_LATE.code)) {
+				player.delayCounter -= 1
+			}
+			for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.DONE_BAD.code)) {
+				player.gateCrashCounter -= 1
+			}
+			for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.WAITING_LIST.code)) {
+				player.waitingListCounter -= 1
+			}
 		}
 		for (SessionComment comment : sessionInstance.comments) {
 			comment.user.commentCounter -= 1

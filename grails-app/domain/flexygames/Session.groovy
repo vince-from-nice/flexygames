@@ -79,6 +79,7 @@ class Session implements Comparable {
 	
     static transients = [
 		'effective',
+		'socialEvent',
 		'managers',
 		'approvedParticipants',
 		'effectiveParticipants',
@@ -227,11 +228,15 @@ class Session implements Comparable {
         return null
     }
 
-    /** Same walk as getPreviousSessionInGroup(), but skips canceled sessions. */
+    boolean isSocialEvent() {
+        return type?.social == true
+    }
+
+    /** Same walk as getPreviousSessionInGroup(), but skips canceled sessions and sessions of the other kind (social or not). */
     Session getPreviousNonCanceledSessionInGroup() {
         def found = false
         for (Session session : group.sessions) {
-            if (found && !session.canceled) return session
+            if (found && !session.canceled && session.socialEvent == socialEvent) return session
             if (session.id == id) found = true
         }
         return null
