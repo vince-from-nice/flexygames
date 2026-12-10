@@ -1,7 +1,10 @@
 <%-- Sessions grouped by day. Model: days (sessions in display order), showActions. --%>
 <g:each in="${days.groupBy { it.date.format('yyyy-MM-dd') }}" var="day">
-    <h3 class="fx-day"><fx:icon name="calendar" /><span class="capitalize"><g:formatDate date="${day.value.first().date}" format="EEEE dd MMMM" /></span></h3>
-    <ul class="fx-sessions">
+    <%-- What the day holds, so that a session list can hide the whole day when it hides its past or canceled sessions --%>
+    <g:set var="dayNow" value="${new Date()}" />
+    <g:set var="dayKinds" value="${[day.value.every { it.date < dayNow } ? 'only-past' : '', day.value.every { it.canceled } ? 'only-canceled' : '', day.value.every { it.canceled || it.date < dayNow } ? 'only-done' : ''].join(' ').trim()}" />
+    <h3 class="fx-day ${dayKinds}"><fx:icon name="calendar" /><span class="capitalize"><g:formatDate date="${day.value.first().date}" format="EEEE dd MMMM" /></span></h3>
+    <ul class="fx-sessions ${dayKinds}">
         <g:each in="${day.value}" var="s">
             <g:set var="team" value="${s.group.defaultTeams ? s.group.defaultTeams.first() : null}" />
             <g:set var="part" value="${request.currentUser ? s.getParticipationOf(request.currentUser.username) : null}" />
