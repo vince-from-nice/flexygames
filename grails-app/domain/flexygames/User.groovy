@@ -43,11 +43,11 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	Date gateCrashLastDate
 	Date waitingListLastDate
 
-	// One of the shared guest accounts ("Invité 1" to "Invité 10"), picked by a player who brings a friend without an
+	// One of the shared guest accounts ("Invité 1" to "Invité 5", usernames guest01 to guest05), picked by a player who brings a friend without an
 	// account: no login, no email (an address under guest.invalid that is never mailed). Who brought him is on the participation.
 	Boolean guest = false
 	static final String GUEST_EMAIL_DOMAIN = '@guest.invalid'
-	static final int GUEST_POOL_SIZE = 10
+	static final int GUEST_POOL_SIZE = 5
 
 	int scoreInCurrentSession // transient
 	Membership membershipInCurrentSession // transient

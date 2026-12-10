@@ -1,9 +1,11 @@
 -- Guest players: a friend brought to a session by a player, without an account.
--- The site has 10 shared guest accounts, "Invité 1" to "Invité 10" (usernames guest-01 to guest-10): a player picks
--- one that is not yet in the session, and may type the friend's first name. The application creates the 10 accounts
--- itself at its first start (BootStrap).
+-- The site has 5 shared guest accounts, "Invité 1" to "Invité 5" (usernames guest01 to guest05): a player picks
+-- one that is not yet in the session, and may type the friend's first name.
+-- Production already has guest01 and guest02: this script marks them as guest accounts (at the end). The application
+-- creates the missing ones, guest03 to guest05, itself at its first start (BootStrap), so this script can run before
+-- or after that start.
 -- Three new nullable columns:
---   uzer.guest: true for the 10 guest accounts;
+--   uzer.guest: true for the 5 guest accounts;
 --   participation.invited_by_id: the player who brought the guest to that session;
 --   participation.guest_name: the friend's first name typed by that player ("Romain"), shown instead of "Invité 3".
 --
@@ -22,7 +24,12 @@ BEGIN
 	END IF;
 END $$;
 
--- Rollback (after deploying the previous version; drops the guests' participations and the 10 guest accounts first):
+-- The two guest accounts production already has join the pool as "Invité 1" and "Invité 2". A guest account's email
+-- must be a placeholder under guest.invalid (never mailed), or the application refuses to save it.
+UPDATE uzer SET guest = true, first_name = 'Invité 1', email = 'guest01@guest.invalid' WHERE username = 'guest01';
+UPDATE uzer SET guest = true, first_name = 'Invité 2', email = 'guest02@guest.invalid' WHERE username = 'guest02';
+
+-- Rollback (after deploying the previous version; drops the guests' participations and the guest accounts first):
 -- DELETE FROM participation WHERE player_id IN (SELECT id FROM uzer WHERE guest = true);
 -- (also delete their rows from the join table between uzer and role: \dt *role* in psql shows its name)
 -- DELETE FROM uzer WHERE guest = true;

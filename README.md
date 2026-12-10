@@ -25,7 +25,7 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 - **Scripts:** `db/` holds one SQL script per change of the schema, for PostgreSQL.  
   Each script says what it changes, can run more than once, and ends with its rollback.
 - **2026-12, guest players:** `db/2026-12-guest-players.sql` adds `uzer.guest`, `participation.invited_by_id` and `participation.guest_name`.  
-  The app creates the 10 shared guest accounts (`guest-01` to `guest-10`) itself at its first start.
+  There are 5 shared guest accounts, `guest01` to `guest05`. Production already has `guest01` and `guest02`: the script marks them as guests, and the app creates the 3 missing ones itself at its first start.
 
 ## Front end
 
