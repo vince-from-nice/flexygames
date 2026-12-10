@@ -252,7 +252,7 @@ class SessionsController {
 		redirect(action: "show", id: params.id)
 	}
 
-	/** A player of the session brings a friend who has no account */
+	/** A player of the session brings a friend who has no account, as one of the shared guest accounts */
 	def addGuest() {
 		def session = Session.get(params.id)
 		if (!session) {
@@ -260,8 +260,8 @@ class SessionsController {
 			return redirect(action: "list")
 		}
 		try {
-			def participation = sessionsService.addGuest(request.currentUser, session, params.guestName)
-			flash.message = message(code: 'fx.guest.added', args: [participation.player.toString()])
+			def participation = sessionsService.addGuest(request.currentUser, session, params.long('guestId'), params.guestName)
+			flash.message = message(code: 'fx.guest.added', args: [participation.playerName()])
 		} catch (Exception e) {
 			flash.error = e.message
 		}
@@ -276,7 +276,7 @@ class SessionsController {
 			return redirect(action: "list")
 		}
 		def sessionId = participation.session.id
-		String name = participation.player.toString()
+		String name = participation.playerName()
 		try {
 			sessionsService.removeGuest(request.currentUser, participation)
 			flash.message = message(code: 'fx.guest.removed', args: [name])

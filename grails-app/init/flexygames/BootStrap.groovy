@@ -23,6 +23,8 @@ import flexygames.Team
 @Slf4j
 class BootStrap {
 
+    def sessionsService
+
     def init = { servletContext ->
         log.info "***** FlexyGames: ApplicationBootStrap.init() started..."
         Locale.setDefault(new Locale("en"))
@@ -33,6 +35,8 @@ class BootStrap {
             } else {
                 log.info "Database seems to be already populated => no objects creation !"
             }
+            // The shared guest accounts, in every environment (created once, the first time this version starts)
+            sessionsService.ensureGuestPool()
         }
         log.info "***** FlexyGames: ApplicationBootStrap.init() returned..."
     }

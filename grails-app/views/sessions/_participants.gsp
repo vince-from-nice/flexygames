@@ -49,6 +49,9 @@
 				 icon: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>']
 			].findAll { it.nbr > 0 }}" />
 			<g:set var="isGuest" value="${player.guest}" />
+			<%-- A guest shows the first name typed by the player who brought him ("Romain"), else his account ("Invité 3") --%>
+			<g:set var="guestLabel" value="${isGuest ? p.playerName() : ''}" />
+			<g:set var="canRemoveGuest" value="${isGuest && !isPast && request.currentUser && (p.invitedBy?.id == request.currentUser.id || sessionIsManagedByCurrentUser)}" />
 			<g:set var="lastTimeStatus" value="${previousStatusById[player.id]}" />
 			<g:if test="${lastTimeStatus}">
 				<g:set var="lastTimeAbsent" value="${lastTimeStatus == 'UNDONE'}" />
@@ -68,15 +71,21 @@
 					<span class="fx-player-avatar"><img src="${resource(dir: 'images/user', file: player.avatarName)}" alt="" loading="lazy" /></span>
 					<span class="fx-player-who">
 						<span class="fx-player-name">
-							<%-- A guest has no profile: his name is not a link --%>
-							<g:if test="${isGuest}"><span>${player.encodeAsHTML()}</span><span class="fx-guest-badge"><g:message code="fx.guest.badge" /></span></g:if>
+							<%-- A guest has no profile: his name is not a link; the badge names the guest account behind a typed first name --%>
+							<g:if test="${isGuest}"><span>${guestLabel.encodeAsHTML()}</span><g:if test="${p.guestName}"><span class="fx-guest-badge">${player.encodeAsHTML()}</span></g:if></g:if>
 							<g:else><g:link controller="player" action="show" id="${player.id}" class="fx-player-link">${player.encodeAsHTML()}</g:link></g:else>
 							<g:if test="${p.player == request.currentUser}"><span class="fx-me-badge"><g:message code="fx.participants.me" /></span></g:if>
 						</span>
 						<span class="fx-player-sub">
 							<span class="fx-player-status fx-st-${p.statusCode}"><g:message code="participation.status.${p.statusCode}" /></span>
 							<g:if test="${isGuest}">
-								<span class="fx-guest-by"><g:message code="fx.guest.invitedBy" args="[player.invitedBy?.username ?: '?']" /></span>
+								<%-- Phones: who brought him (wide rows show it in the middle column, and the remove button here) --%>
+								<span class="fx-guest-by"><g:message code="fx.guest.invitedBy" args="[p.invitedBy?.username ?: '?']" /></span>
+								<g:if test="${canRemoveGuest}">
+									<g:form controller="sessions" action="removeGuest" id="${p.id}" method="post" class="fx-guest-remove fx-desk">
+										<button type="submit" class="fx-link-danger" data-fx-confirm="${message(code: 'fx.guest.remove.confirm', args: [guestLabel]).encodeAsHTML()}"><g:message code="fx.guest.remove" /></button>
+									</g:form>
+								</g:if>
 							</g:if>
 							<g:else>
 								<span class="fx-fees ${feesOk ? 'is-ok' : 'is-ko'}"><g:if test="${feesOk}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></g:if><g:message code="${feesOk ? 'team.show.membership.feesUpToDate' : 'team.show.membership.feesNotUpToDate'}" /></span>
@@ -94,14 +103,9 @@
 					<span class="fx-player-topstatus"><fx:statusChip code="${p.statusCode}" /></span>
 					<%-- Tablets and up: the history, the status and the last update, nothing to unfold (phones show them in the fold below) --%>
 					<span class="fx-player-stats fx-desk">
-						<%-- A guest has no history: who brought him, and the button to take him out of the session --%>
+						<%-- A guest has no history (his account is shared by several friends): only who brought him --%>
 						<g:if test="${isGuest}">
-							<span class="fx-guest-by"><g:message code="fx.guest.details" args="[player.invitedBy?.username ?: '?']" /></span>
-							<g:if test="${!isPast && request.currentUser && (player.invitedBy?.id == request.currentUser.id || sessionIsManagedByCurrentUser)}">
-								<g:form controller="sessions" action="removeGuest" id="${p.id}" method="post" class="fx-guest-remove">
-									<button type="submit" class="fx-link-danger" data-fx-confirm="${message(code: 'fx.guest.remove.confirm', args: [player.toString()]).encodeAsHTML()}"><g:message code="fx.guest.remove" /></button>
-								</g:form>
-							</g:if>
+							<span class="fx-player-part fx-guest-by-col"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><g:message code="fx.guest.invitedBy" args="[p.invitedBy?.username ?: '?']" /></span>
 						</g:if>
 						<g:else>
 							<span class="fx-player-part">
@@ -159,10 +163,7 @@
 					<svg class="fx-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 				</summary>
 				<div class="fx-player-details">
-					<g:if test="${isGuest}">
-						<span><g:message code="fx.guest.details" args="[player.invitedBy?.username ?: '?']" /></span>
-					</g:if>
-					<g:else>
+					<g:if test="${!isGuest}">
 					<span><g:message code="fx.participants.stats" args="[player.participationCounter ?: 0, player.votingScoreCounter ?: 0]" /></span>
 					<g:if test="${incidents}">
 						<span class="fx-history">
@@ -175,7 +176,7 @@
 					<g:else>
 						<span class="fx-hint"><g:message code="fx.participants.noHistory" /></span>
 					</g:else>
-					</g:else>
+					</g:if>
 					<g:if test="${p.lastUpdate}">
 						<span class="fx-player-log">
 							<g:if test="${p.lastUpdater}"><g:message code="fx.participants.lastUpdateBy" args="[flexy.humanDate(date: p.lastUpdate.time), p.lastUpdater]" /></g:if>
@@ -203,9 +204,9 @@
 					</g:if>
 					<g:if test="${isGuest}">
 						<%-- The player who brought the guest, or a manager, can take him out before the session --%>
-						<g:if test="${!isPast && request.currentUser && (player.invitedBy?.id == request.currentUser.id || sessionIsManagedByCurrentUser)}">
+						<g:if test="${canRemoveGuest}">
 							<g:form controller="sessions" action="removeGuest" id="${p.id}" method="post" class="fx-guest-remove">
-								<button type="submit" class="fx-link-danger" data-fx-confirm="${message(code: 'fx.guest.remove.confirm', args: [player.toString()]).encodeAsHTML()}"><g:message code="fx.guest.remove" /></button>
+								<button type="submit" class="fx-link-danger" data-fx-confirm="${message(code: 'fx.guest.remove.confirm', args: [guestLabel]).encodeAsHTML()}"><g:message code="fx.guest.remove" /></button>
 							</g:form>
 						</g:if>
 					</g:if>
@@ -232,16 +233,28 @@
 				<span><g:message code="fx.guest.add" /></span>
 				<svg class="fx-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 			</summary>
-			<g:form controller="sessions" action="addGuest" id="${sessionInstance.id}" method="post" class="fx-guest-form">
-				<p class="fx-hint"><g:message code="fx.guest.add.hint" /></p>
-				<div class="fx-guest-row">
-					<label class="fx-field">
-						<span><g:message code="fx.guest.name" /></span>
-						<input type="text" name="guestName" maxlength="30" required autocomplete="off" pattern="[\p{L}\p{N} .\-]+" />
-					</label>
-					<button type="submit" class="btn btn-primary"><g:message code="fx.guest.submit" /></button>
-				</div>
-			</g:form>
+			<%-- The shared guest accounts not yet in the session --%>
+			<g:set var="sessionPlayerIds" value="${sessionInstance.participations*.player*.id}" />
+			<g:set var="freeGuests" value="${flexygames.User.listGuests().findAll { !(it.id in sessionPlayerIds) }}" />
+			<g:if test="${freeGuests}">
+				<g:form controller="sessions" action="addGuest" id="${sessionInstance.id}" method="post" class="fx-guest-form">
+					<p class="fx-hint"><g:message code="fx.guest.add.hint" /></p>
+					<div class="fx-guest-row">
+						<label class="fx-field fx-guest-account">
+							<span><g:message code="fx.guest.account" /></span>
+							<g:select name="guestId" from="${freeGuests}" optionKey="id" optionValue="${{ it.toString() }}" required="required" />
+						</label>
+						<label class="fx-field">
+							<span><g:message code="fx.guest.name" /></span>
+							<input type="text" name="guestName" maxlength="30" autocomplete="off" pattern="[\p{L}\p{N} .\-]+" />
+						</label>
+						<button type="submit" class="btn btn-primary"><g:message code="fx.guest.submit" /></button>
+					</div>
+				</g:form>
+			</g:if>
+			<g:else>
+				<p class="fx-hint fx-guest-form"><g:message code="fx.guest.full" args="[flexygames.User.GUEST_POOL_SIZE]" /></p>
+			</g:else>
 		</details>
 	</g:if>
 

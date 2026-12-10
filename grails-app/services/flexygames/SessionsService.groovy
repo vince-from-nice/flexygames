@@ -38,34 +38,52 @@ class SessionsService {
 		}
 	}
 
-	static final int GUEST_NAME_MAX_SIZE = 30
+	/**
+	 * Creates the shared guest accounts "Invité 1" to "Invité 10" that are missing, at the start of the application.
+	 * They are the only guest accounts: bringing a friend never creates one.
+	 */
+	void ensureGuestPool() {
+		Role playerRole = Role.findByName('Player')
+		(1..User.GUEST_POOL_SIZE).each { int n ->
+			String username = String.format('guest-%02d', n) // guest-01 to guest-10: sorted like their numbers
+			if (!User.findByUsername(username)) {
+				User guest = new User(username: username, firstName: 'Invité ' + n,
+						email: username + User.GUEST_EMAIL_DOMAIN,
+						passwordHash: new Sha512Hash(UUID.randomUUID().toString()).toHex(), // nobody knows it: no login
+						registrationDate: new Date(), guest: true)
+				guest.addToRoles(playerRole)
+				if (!guest.save()) {
+					throw new Exception("Error on saving : " + guest.errors)
+				}
+			}
+		}
+	}
 
 	/**
-	 * A player of the session (or one of its managers) brings a friend who has no account: a guest user is created,
-	 * without login nor email, and joins the session as available, like any player who signs up.
+	 * A player of the session (or one of its managers) brings a friend who has no account: he picks one of the guest
+	 * accounts not yet in the session and may type the friend's first name. The guest joins the session as available,
+	 * like any player who signs up.
 	 */
-	Participation addGuest(User inviter, Session session, String rawName) throws Exception {
+	Participation addGuest(User inviter, Session session, Long guestId, String rawName) throws Exception {
 		if (session.date < new Date() || session.canceled) {
 			throw new Exception(text('fx.error.tooLateToJoin'))
 		}
 		if (!Participation.findByPlayerAndSession(inviter, session) && !session.isManagedBy(inviter.username)) {
 			throw new Exception(text('fx.guest.error.notParticipant'))
 		}
-		// The name is shown in many places, some without HTML encoding: letters, digits, spaces, dots and hyphens only
-		String name = (rawName ?: '').replaceAll(/\s+/, ' ').trim()
-		if (!name || name.length() > GUEST_NAME_MAX_SIZE || !(name ==~ /[\p{L}\p{N} .\-]+/)) {
-			throw new Exception(text('fx.guest.error.name', GUEST_NAME_MAX_SIZE))
+		User guest = guestId ? User.get(guestId) : null
+		if (!guest?.guest) {
+			throw new Exception(text('fx.guest.error.choose'))
 		}
-		String key = UUID.randomUUID().toString().replace('-', '').substring(0, 12)
-		User guest = new User(username: 'guest-' + key, firstName: name,
-				email: 'guest-' + key + User.GUEST_EMAIL_DOMAIN,
-				passwordHash: new Sha512Hash(UUID.randomUUID().toString()).toHex(), // nobody knows it: no login
-				registrationDate: new Date(), guest: true, invitedBy: inviter)
-		guest.addToRoles(Role.findByName('Player'))
-		if (!guest.save()) {
-			throw new Exception("Error on saving : " + guest.errors)
+		if (Participation.findByPlayerAndSession(guest, session)) {
+			throw new Exception(text('fx.guest.error.alreadyIn', guest.toString()))
 		}
-		def participation = new Participation(player: guest, session: session,
+		// Optional first name. It is shown in many places, some without HTML encoding: letters, digits, spaces, dots and hyphens only
+		String name = (rawName ?: '').replaceAll(/\s+/, ' ').trim() ?: null
+		if (name && (name.length() > Participation.GUEST_NAME_MAX_SIZE || !(name ==~ /[\p{L}\p{N} .\-]+/))) {
+			throw new Exception(text('fx.guest.error.name', Participation.GUEST_NAME_MAX_SIZE))
+		}
+		def participation = new Participation(player: guest, session: session, invitedBy: inviter, guestName: name,
 				statusCode: Participation.Status.AVAILABLE.code,
 				lastUpdate: new Date(), lastUpdater: inviter.username)
 		session.addToParticipations(participation)
@@ -75,14 +93,14 @@ class SessionsService {
 		return participation
 	}
 
-	/** The player who brought the guest, or a manager, takes him out of a session to come. */
+	/** The player who brought the guest, or a manager, takes him out of a session to come. The guest account stays. */
 	void removeGuest(User remover, Participation participation) throws Exception {
 		User guest = participation.player
 		Session session = participation.session
 		if (!guest.guest) {
 			throw new Exception(text('fx.guest.error.notGuest'))
 		}
-		if (guest.invitedBy?.id != remover.id && !session.isManagedBy(remover.username)) {
+		if (participation.invitedBy?.id != remover.id && !session.isManagedBy(remover.username)) {
 			throw new Exception(text('fx.guest.error.notAllowed'))
 		}
 		if (session.date < new Date()) {
@@ -91,10 +109,6 @@ class SessionsService {
 		session.removeFromParticipations(participation)
 		guest.removeFromParticipations(participation)
 		participation.delete(flush: true)
-		// Nothing else points to the guest (another session, a composition): he goes too
-		if (!Participation.countByPlayer(guest) && !CompositionItem.countByPlayer(guest)) {
-			guest.delete(flush: true)
-		}
 	}
 
 	def updatePlayerStatus(User updater, Participation participation, String newStatus, String userLogText) throws Exception  {

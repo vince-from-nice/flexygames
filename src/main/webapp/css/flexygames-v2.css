@@ -2950,8 +2950,14 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 }
  
 /* ---------- Guests: a friend brought by a player, without an account ---------- */
-.fx-guest-badge { flex: none; padding: 1px 8px; border: 1px solid var(--gray-300); border-radius: 999px; color: var(--gray-700); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; }
 .fx-guest-by { color: var(--gray-700); }
+/* "Romain" then the guest account behind him */
+.fx-guest-badge { flex: none; padding: 1px 8px; border: 1px solid var(--gray-300); border-radius: 999px; color: var(--gray-700); font-size: 0.72rem; font-weight: 600; }
+/* Wide rows: "Invité par" moves to the middle column, the remove button sits under the name */
+.fx-players.is-expanded .fx-player-sub .fx-guest-by { display: none; }
+.fx-guest-by-col { font-weight: 500; }
+.fx-player-sub .fx-guest-remove .fx-link-danger { font-size: 0.8rem; }
+.fx-guest-row .fx-guest-account { flex: 0 1 160px; }
 .fx-guest-remove { margin: 0; }
 .fx-guest-add { margin-top: 12px; border: 1px dashed var(--gray-300); border-radius: 12px; }
 .fx-guest-add[open] { border-style: solid; }

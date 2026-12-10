@@ -43,10 +43,11 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	Date gateCrashLastDate
 	Date waitingListLastDate
 
-	// A friend brought to a session by a player: no login, no email (an address under guest.invalid that is never mailed)
+	// One of the shared guest accounts ("Invité 1" to "Invité 10"), picked by a player who brings a friend without an
+	// account: no login, no email (an address under guest.invalid that is never mailed). Who brought him is on the participation.
 	Boolean guest = false
-	User invitedBy
 	static final String GUEST_EMAIL_DOMAIN = '@guest.invalid'
+	static final int GUEST_POOL_SIZE = 10
 
 	int scoreInCurrentSession // transient
 	Membership membershipInCurrentSession // transient
@@ -70,7 +71,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     static hasMany = [roles: Role, permissions: String, memberships: Membership, 
 		skills: GameSkill, participations: Participation, actions: GameAction, votes: Vote, receivedVotes: Vote]
 
-    static mappedBy = [actions: "mainContributor", votes: "user", receivedVotes: "player"]
+    static mappedBy = [actions: "mainContributor", votes: "user", receivedVotes: "player", participations: "player"]
 
 	static mapping = {
 		table 'uzer'
@@ -134,7 +135,6 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		waitingListLastDate(nullable: true)
 		votingScoreCounter(nullable: true)
 		guest(nullable: true)
-		invitedBy(nullable: true)
     }
 
 	///////////////////////////////////////////////////////////////////////////
@@ -480,6 +480,11 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 
 	static int countRegistered() {
 		User.where { guest == null || guest == false }.count()
+	}
+
+	/** The shared guest accounts, "Invité 1" first */
+	static List<User> listGuests() {
+		User.where { guest == true }.list(sort: 'username', order: 'asc')
 	}
 
 	void valueBound(HttpSessionBindingEvent event) {

@@ -24,7 +24,8 @@ Concretly it is a web site developped with the Groovy language and with the Grai
   at the first start of a new version. It never drops or renames anything.
 - **Scripts:** `db/` holds one SQL script per change of the schema, for PostgreSQL.  
   Each script says what it changes, can run more than once, and ends with its rollback.
-- **2026-12, guest players:** `db/2026-12-guest-players.sql` adds `uzer.guest` and `uzer.invited_by_id`.
+- **2026-12, guest players:** `db/2026-12-guest-players.sql` adds `uzer.guest`, `participation.invited_by_id` and `participation.guest_name`.  
+  The app creates the 10 shared guest accounts (`guest-01` to `guest-10`) itself at its first start.
 
 ## Front end
 
