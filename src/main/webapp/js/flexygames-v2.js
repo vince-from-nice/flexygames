@@ -380,6 +380,59 @@
 		}).catch(fail);
 	}
 
+	// The elements of root (root included) that match the selector
+	function all(root, selector) {
+		var found = Array.prototype.slice.call(root.querySelectorAll(selector));
+		if (root.matches && root.matches(selector)) found.unshift(root);
+		return found;
+	}
+
+	function initZoneHeaders(root) {
+		all(root, '.sessionZoneHeader[onclick*="DetailedZone"]').forEach(function (header) {
+			var match = /toggleDisplay\('([^']*DetailedZone)'\)/.exec(header.getAttribute('onclick'));
+			var detailed = match && document.getElementById(match[1]);
+			if (!detailed) return;
+			header.insertAdjacentHTML('beforeend', '<svg class="fx-chevron fx-zone-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+			header.classList.add('fx-zone-toggle');
+			header.setAttribute('role', 'button');
+			header.setAttribute('tabindex', '0');
+			header.setAttribute('aria-controls', detailed.id);
+			var sync = function () { header.setAttribute('aria-expanded', detailed.style.display === 'none' ? 'false' : 'true'); };
+			sync();
+			header.addEventListener('click', function () { setTimeout(sync, 0); });
+			header.addEventListener('keydown', function (event) {
+				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); header.click(); }
+			});
+		});
+	}
+
+	function initFolds(root) {
+		all(root, '[data-fx-fold]').forEach(function (card) {
+			var head = card.querySelector(card.getAttribute('data-fx-fold') || '.fx-section-head');
+			if (!head) return;
+			var title = (head.querySelector('h2, [id]') || head).textContent.trim();
+			head.classList.add('fx-fold-head');
+			head.insertAdjacentHTML('beforeend', '<button type="button" class="fx-fold-btn" aria-expanded="true"><svg class="fx-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>');
+			var button = head.lastElementChild;
+			button.setAttribute('aria-label', title);
+			var toggle = function () {
+				var folded = card.classList.toggle('is-folded');
+				button.setAttribute('aria-expanded', folded ? 'false' : 'true');
+			};
+			button.addEventListener('click', function (event) { event.stopPropagation(); toggle(); });
+			head.addEventListener('click', function (event) {
+				if (event.target.closest('a, button, input, select, textarea, label, summary, details, form')) return;
+				toggle();
+			});
+		});
+	}
+
+	// A zone sent again by ajax-forms.js gets the same behaviors as at page load
+	document.addEventListener('fx:updated', function (event) {
+		initZoneHeaders(event.detail.root);
+		initFolds(event.detail.root);
+	});
+
 	document.addEventListener('DOMContentLoaded', function () {
 		document.querySelectorAll('.fx-weather[data-lat]').forEach(initWeather);
 		// Confirmation fields (password, email): the browser shows the message under the field when they differ
@@ -537,44 +590,12 @@
 
 		// Session zones whose title shows or hides the details (former toggleDisplay headers): a chevron that follows
 		// the state, and the title works from the keyboard like a button
-		document.querySelectorAll('.sessionZoneHeader[onclick*="DetailedZone"]').forEach(function (header) {
-			var match = /toggleDisplay\('([^']*DetailedZone)'\)/.exec(header.getAttribute('onclick'));
-			var detailed = match && document.getElementById(match[1]);
-			if (!detailed) return;
-			header.insertAdjacentHTML('beforeend', '<svg class="fx-chevron fx-zone-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
-			header.classList.add('fx-zone-toggle');
-			header.setAttribute('role', 'button');
-			header.setAttribute('tabindex', '0');
-			header.setAttribute('aria-controls', detailed.id);
-			var sync = function () { header.setAttribute('aria-expanded', detailed.style.display === 'none' ? 'false' : 'true'); };
-			sync();
-			header.addEventListener('click', function () { setTimeout(sync, 0); });
-			header.addEventListener('keydown', function (event) {
-				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); header.click(); }
-			});
-		});
+		initZoneHeaders(document);
 
 		// Cards marked data-fx-fold (my status, tasks, participants, compositions): a chevron button at the top right folds
 		// the card down to its title; a click on the title itself does the same, except on the links and buttons it holds.
 		// data-fx-fold may name the title element (default: the card's .fx-section-head).
-		document.querySelectorAll('[data-fx-fold]').forEach(function (card) {
-			var head = card.querySelector(card.getAttribute('data-fx-fold') || '.fx-section-head');
-			if (!head) return;
-			var title = (head.querySelector('h2, [id]') || head).textContent.trim();
-			head.classList.add('fx-fold-head');
-			head.insertAdjacentHTML('beforeend', '<button type="button" class="fx-fold-btn" aria-expanded="true"><svg class="fx-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>');
-			var button = head.lastElementChild;
-			button.setAttribute('aria-label', title);
-			var toggle = function () {
-				var folded = card.classList.toggle('is-folded');
-				button.setAttribute('aria-expanded', folded ? 'false' : 'true');
-			};
-			button.addEventListener('click', function (event) { event.stopPropagation(); toggle(); });
-			head.addEventListener('click', function (event) {
-				if (event.target.closest('a, button, input, select, textarea, label, summary, details, form')) return;
-				toggle();
-			});
-		});
+		initFolds(document);
 
 		// A fold marked data-fx-remember keeps, in this browser, whether it was left open or closed
 		document.querySelectorAll('details[data-fx-remember]').forEach(function (fold) {
