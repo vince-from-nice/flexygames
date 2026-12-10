@@ -41,7 +41,7 @@
 			<div><g:render template="participants" /></div>
 			<div class="fx-session-side">
 				<g:if test="${sessionIsPast}">
-					<div id="fx-scoresheet" class="fx-anchor"><g:render template="scoresheet" /></div>
+					<div id="fx-scoresheet" class="fx-anchor" data-fx-ajax=""><g:render template="scoresheet" /></div>
 					<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
 				</g:if>
 				<%-- data-fx-ajax: their forms are sent without reloading the page; the jump menu follows the comment count --%>

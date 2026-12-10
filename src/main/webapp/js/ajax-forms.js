@@ -58,13 +58,20 @@
 			return response.text().then(function (html) {
 				var answer = new DOMParser().parseFromString(html, 'text/html');
 				var next = response.ok && replace('#' + zone.id, answer);
-				// Not the page of the zone (for example the sign-in page): show the page the server sent
-				if (!next) { window.location.href = response.url; return; }
+				if (!next) {
+					// Redirected to another page (for example the sign-in page): go there
+					if (response.ok && response.redirected) { window.location.href = response.url; return; }
+					// Any other answer (an error page, a form shown again): show it, as a plain form would
+					document.open();
+					document.write(html);
+					document.close();
+					return;
+				}
 				if (extra) extra.split(',').forEach(function (selector) { replace(selector.trim(), answer); });
 				showMessages(next, answer);
-				// A new item (a comment, a composition) comes into view
+				// A new item (a comment, a composition, a round) comes into view; a hidden one, such as an edit box, is skipped
 				var added = Array.prototype.find.call(next.querySelectorAll('[id]'), function (element) {
-					return !ids[element.id] && !element.closest('.fx-ajax-message');
+					return !ids[element.id] && !element.closest('.fx-ajax-message') && element.getClientRects().length > 0;
 				});
 				document.dispatchEvent(new CustomEvent('fx:updated', { detail: { root: next, added: added || null } }));
 				(added || next.querySelector('.fx-ajax-message') || next).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
