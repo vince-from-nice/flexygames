@@ -39,16 +39,16 @@ class SessionsService {
 	}
 
 	/**
-	 * Creates the shared guest accounts "Invité 1" to "Invité 5" that are missing, at the start of the application.
+	 * Creates the shared guest accounts Guest01 to Guest05 that are missing, at the start of the application.
 	 * They are the only guest accounts: bringing a friend never creates one.
 	 */
 	void ensureGuestPool() {
 		Role playerRole = Role.findByName('Player')
 		(1..User.GUEST_POOL_SIZE).each { int n ->
-			String username = String.format('guest%02d', n) // guest01 to guest05, the names production already uses for the first two
+			String username = String.format('Guest%02d', n) // Guest01 to Guest05, the names production already uses for the first two
 			if (!User.findByUsername(username)) {
-				User guest = new User(username: username, firstName: 'Invité ' + n,
-						email: username + User.GUEST_EMAIL_DOMAIN,
+				User guest = new User(username: username,
+						email: username.toLowerCase() + User.GUEST_EMAIL_DOMAIN,
 						passwordHash: new Sha512Hash(UUID.randomUUID().toString()).toHex(), // nobody knows it: no login
 						registrationDate: new Date(), guest: true)
 				guest.addToRoles(playerRole)

@@ -43,7 +43,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	Date gateCrashLastDate
 	Date waitingListLastDate
 
-	// One of the shared guest accounts ("Invité 1" to "Invité 5", usernames guest01 to guest05), picked by a player who brings a friend without an
+	// One of the shared guest accounts (usernames Guest01 to Guest05), picked by a player who brings a friend without an
 	// account: no login, no email (an address under guest.invalid that is never mailed). Who brought him is on the participation.
 	Boolean guest = false
 	static final String GUEST_EMAIL_DOMAIN = '@guest.invalid'
@@ -470,7 +470,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     }
 
     public String toString() {
-        return guest ? firstName : getUsername()
+        return getUsername()
     }
 
 	/** Registered players only, guests left out: for the players list, the statistics, the newest players. */
@@ -482,7 +482,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		User.where { guest == null || guest == false }.count()
 	}
 
-	/** The shared guest accounts, "Invité 1" first */
+	/** The shared guest accounts, Guest01 first */
 	static List<User> listGuests() {
 		User.where { guest == true }.list(sort: 'username', order: 'asc')
 	}

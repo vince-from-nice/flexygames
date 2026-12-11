@@ -1,14 +1,14 @@
 -- Guest players: a friend brought to a session by a player, without an account.
--- The site has 5 shared guest accounts, "Invité 1" to "Invité 5" (usernames guest01 to guest05): a player types the
+-- The site has 5 shared guest accounts (usernames Guest01 to Guest05): a player types the
 -- friend's first name, and the friend gets one of the accounts not yet in the session (never shown). So a session
 -- takes 5 guests at most.
--- Production already has guest01 and guest02: this script marks them as guest accounts (at the end). The application
--- creates the missing ones, guest03 to guest05, itself at its first start (BootStrap), so this script can run before
+-- Production already has Guest01 and Guest02: this script marks them as guest accounts (at the end). The application
+-- creates the missing ones, Guest03 to Guest05, itself at its first start (BootStrap), so this script can run before
 -- or after that start.
 -- Three new nullable columns:
 --   uzer.guest: true for the 5 guest accounts;
 --   participation.invited_by_id: the player who brought the guest to that session;
---   participation.guest_name: the friend's first name typed by that player ("Romain"), shown instead of "Invité 3".
+--   participation.guest_name: the friend's first name typed by that player ("Romain"), shown instead of the guest account.
 --
 -- Production runs with dbCreate: update, so Hibernate adds these columns itself at the first start of the new version.
 -- This script does the same by hand, for a database updated before the deploy or managed without dbCreate: update.
@@ -25,10 +25,11 @@ BEGIN
 	END IF;
 END $$;
 
--- The two guest accounts production already has join the pool as "Invité 1" and "Invité 2". A guest account's email
--- must be a placeholder under guest.invalid (never mailed), or the application refuses to save it.
-UPDATE uzer SET guest = true, first_name = 'Invité 1', email = 'guest01@guest.invalid' WHERE username = 'guest01';
-UPDATE uzer SET guest = true, first_name = 'Invité 2', email = 'guest02@guest.invalid' WHERE username = 'guest02';
+-- The two guest accounts production already has join the pool. Their first_name is cleared (unused, as each
+-- participation carries the invited friend's first name). A guest account's email must be a placeholder under
+-- guest.invalid (never mailed), or the application refuses to save it.
+UPDATE uzer SET guest = true, first_name = NULL, email = 'guest01@guest.invalid' WHERE username = 'Guest01';
+UPDATE uzer SET guest = true, first_name = NULL, email = 'guest02@guest.invalid' WHERE username = 'Guest02';
 
 -- Rollback (after deploying the previous version; drops the guests' participations and the guest accounts first):
 -- DELETE FROM participation WHERE player_id IN (SELECT id FROM uzer WHERE guest = true);
