@@ -2108,7 +2108,8 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 .fx-player[open] .fx-player-sub:has(.fx-player-msg) > span.fx-player-msg { white-space: normal; }
 /* "Did not play last time": a small label next to the name; on a narrow row the name and then the label get cut */
 .fx-player-sub > .is-ok, .fx-player-sub > .is-ko, .fx-player-count { white-space: nowrap; }
-.fx-player-name > :first-child { flex: 0 1 auto; min-width: 3em; }
+/* The name takes its own width (a minimum width left a gap after short names such as "Léa"); only a long name gets cut */
+.fx-player-name > :first-child { flex: 0 1 auto; min-width: 0; }
 .fx-person-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .fx-rank-name { flex: 0 1 auto; }
 .fx-rank-value { margin-left: auto; }
