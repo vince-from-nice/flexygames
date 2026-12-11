@@ -49,7 +49,7 @@
 				 icon: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>']
 			].findAll { it.nbr > 0 }}" />
 			<g:set var="isGuest" value="${player.guest}" />
-			<%-- A guest shows the first name typed by the player who brought him ("Romain"), else his account ("Invité 3") --%>
+			<%-- A guest shows the first name typed by the player who brought him ("Romain"); an older one without it, his account ("Invité 3") --%>
 			<g:set var="guestLabel" value="${isGuest ? p.playerName() : ''}" />
 			<g:set var="canRemoveGuest" value="${isGuest && !isPast && request.currentUser && (p.invitedBy?.id == request.currentUser.id || sessionIsManagedByCurrentUser)}" />
 			<g:set var="lastTimeStatus" value="${previousStatusById[player.id]}" />
@@ -71,8 +71,8 @@
 					<span class="fx-player-avatar"><img src="${resource(dir: 'images/user', file: player.avatarName)}" alt="" loading="lazy" /></span>
 					<span class="fx-player-who">
 						<span class="fx-player-name">
-							<%-- A guest has no profile: his name is not a link; the badge names the guest account behind a typed first name --%>
-							<g:if test="${isGuest}"><span>${guestLabel.encodeAsHTML()}</span><g:if test="${p.guestName}"><span class="fx-guest-badge">${player.encodeAsHTML()}</span></g:if></g:if>
+							<%-- A guest has no profile: his name is not a link, followed by an "Invité" badge (the shared account behind it is never shown) --%>
+							<g:if test="${isGuest}"><span>${guestLabel.encodeAsHTML()}</span><g:if test="${p.guestName}"><span class="fx-guest-badge"><g:message code="fx.guest.badge" /></span></g:if></g:if>
 							<g:else><g:link controller="player" action="show" id="${player.id}" class="fx-player-link">${player.encodeAsHTML()}</g:link></g:else>
 							<g:if test="${p.player == request.currentUser}"><span class="fx-me-badge"><g:message code="fx.participants.me" /></span></g:if>
 						</span>
@@ -233,20 +233,16 @@
 				<span><g:message code="fx.guest.add" /></span>
 				<svg class="fx-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 			</summary>
-			<%-- The shared guest accounts not yet in the session --%>
+			<%-- Only the friend's first name: the server gives him one of the shared guest accounts not yet in the session --%>
 			<g:set var="sessionPlayerIds" value="${sessionInstance.participations*.player*.id}" />
 			<g:set var="freeGuests" value="${flexygames.User.listGuests().findAll { !(it.id in sessionPlayerIds) }}" />
 			<g:if test="${freeGuests}">
 				<g:form controller="sessions" action="addGuest" id="${sessionInstance.id}" method="post" class="fx-guest-form">
 					<p class="fx-hint"><g:message code="fx.guest.add.hint" /></p>
 					<div class="fx-guest-row">
-						<label class="fx-field fx-guest-account">
-							<span><g:message code="fx.guest.account" /></span>
-							<g:select name="guestId" from="${freeGuests}" optionKey="id" optionValue="${{ it.toString() }}" required="required" />
-						</label>
 						<label class="fx-field">
 							<span><g:message code="fx.guest.name" /></span>
-							<input type="text" name="guestName" maxlength="30" autocomplete="off" pattern="[\p{L}\p{N} .\-]+" />
+							<input type="text" name="guestName" maxlength="30" autocomplete="off" required="required" pattern="[\p{L}\p{N} .\-]+" />
 						</label>
 						<button type="submit" class="btn btn-primary"><g:message code="fx.guest.submit" /></button>
 					</div>

@@ -60,28 +60,29 @@ class SessionsService {
 	}
 
 	/**
-	 * A player of the session (or one of its managers) brings a friend who has no account: he picks one of the guest
-	 * accounts not yet in the session and may type the friend's first name. The guest joins the session as available,
-	 * like any player who signs up.
+	 * A player of the session (or one of its managers) brings a friend who has no account: he types the friend's first
+	 * name, and the friend gets one of the guest accounts not yet in the session (never shown). With every guest account
+	 * already in, the session takes no more guests. The guest joins the session as available, like any player who signs up.
 	 */
-	Participation addGuest(User inviter, Session session, Long guestId, String rawName) throws Exception {
+	Participation addGuest(User inviter, Session session, String rawName) throws Exception {
 		if (session.date < new Date() || session.canceled) {
 			throw new Exception(text('fx.error.tooLateToJoin'))
 		}
 		if (!Participation.findByPlayerAndSession(inviter, session) && !session.isManagedBy(inviter.username)) {
 			throw new Exception(text('fx.guest.error.notParticipant'))
 		}
-		User guest = guestId ? User.get(guestId) : null
-		if (!guest?.guest) {
-			throw new Exception(text('fx.guest.error.choose'))
+		// The first name. It is shown in many places, some without HTML encoding: letters, digits, spaces, dots and hyphens only
+		String name = (rawName ?: '').replaceAll(/\s+/, ' ').trim()
+		if (!name) {
+			throw new Exception(text('fx.guest.error.nameRequired'))
 		}
-		if (Participation.findByPlayerAndSession(guest, session)) {
-			throw new Exception(text('fx.guest.error.alreadyIn', guest.toString()))
-		}
-		// Optional first name. It is shown in many places, some without HTML encoding: letters, digits, spaces, dots and hyphens only
-		String name = (rawName ?: '').replaceAll(/\s+/, ' ').trim() ?: null
-		if (name && (name.length() > Participation.GUEST_NAME_MAX_SIZE || !(name ==~ /[\p{L}\p{N} .\-]+/))) {
+		if (name.length() > Participation.GUEST_NAME_MAX_SIZE || !(name ==~ /[\p{L}\p{N} .\-]+/)) {
 			throw new Exception(text('fx.guest.error.name', Participation.GUEST_NAME_MAX_SIZE))
+		}
+		def playerIds = session.participations*.player*.id
+		User guest = User.listGuests().find { !(it.id in playerIds) }
+		if (!guest) {
+			throw new Exception(text('fx.guest.full', User.GUEST_POOL_SIZE))
 		}
 		def participation = new Participation(player: guest, session: session, invitedBy: inviter, guestName: name,
 				statusCode: Participation.Status.AVAILABLE.code,

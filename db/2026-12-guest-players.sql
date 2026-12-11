@@ -1,6 +1,7 @@
 -- Guest players: a friend brought to a session by a player, without an account.
--- The site has 5 shared guest accounts, "Invité 1" to "Invité 5" (usernames guest01 to guest05): a player picks
--- one that is not yet in the session, and may type the friend's first name.
+-- The site has 5 shared guest accounts, "Invité 1" to "Invité 5" (usernames guest01 to guest05): a player types the
+-- friend's first name, and the friend gets one of the accounts not yet in the session (never shown). So a session
+-- takes 5 guests at most.
 -- Production already has guest01 and guest02: this script marks them as guest accounts (at the end). The application
 -- creates the missing ones, guest03 to guest05, itself at its first start (BootStrap), so this script can run before
 -- or after that start.

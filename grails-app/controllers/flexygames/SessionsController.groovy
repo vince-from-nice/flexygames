@@ -260,7 +260,7 @@ class SessionsController {
 			return redirect(action: "list")
 		}
 		try {
-			def participation = sessionsService.addGuest(request.currentUser, session, params.long('guestId'), params.guestName)
+			def participation = sessionsService.addGuest(request.currentUser, session, params.guestName)
 			flash.message = message(code: 'fx.guest.added', args: [participation.playerName()])
 		} catch (Exception e) {
 			flash.error = e.message

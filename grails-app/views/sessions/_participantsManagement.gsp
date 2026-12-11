@@ -51,7 +51,7 @@
                     <fieldset class="fx-manage-recipients">
                         <legend><g:message code="fx.manage.recipients"/></legend>
                         <label class="fx-check"><input type="radio" name="recipients" value="ONE_PARTICIPANT" checked> <span><g:message code="management.participations.sendToSpecificParticipant"/></span></label>
-                        <g:select name="recipientId" from="${sessionInstance.participations*.player}" optionKey="id" aria-label="${message(code: 'player')}" class="fx-manage-recipient"/>
+                        <g:select name="recipientId" from="${sessionInstance.participations*.player.findAll { !it.guest }}" optionKey="id" aria-label="${message(code: 'player')}" class="fx-manage-recipient"/>
                         <label class="fx-check"><input type="radio" name="recipients" value="AVAILABLE_PARTICIPANTS"> <span><g:message code="management.participations.sendToAllParticipantsAvailable"/></span></label>
                         <label class="fx-check"><input type="radio" name="recipients" value="ALL_PARTICIPANTS"> <span><g:message code="management.participations.sendToAllParticipants"/></span></label>
                     </fieldset>

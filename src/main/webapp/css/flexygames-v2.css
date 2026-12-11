@@ -2979,7 +2979,6 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 .fx-players.is-expanded .fx-player-sub .fx-guest-by { display: none; }
 .fx-guest-by-col { font-weight: 500; }
 .fx-player-sub .fx-guest-remove .fx-link-danger { font-size: 0.8rem; }
-.fx-guest-row .fx-guest-account { flex: 0 1 160px; }
 .fx-guest-remove { margin: 0; }
 .fx-guest-add { margin-top: 12px; border: 1px dashed var(--gray-300); border-radius: 12px; }
 .fx-guest-add[open] { border-style: solid; }
