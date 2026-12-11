@@ -43,6 +43,12 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	Date gateCrashLastDate
 	Date waitingListLastDate
 
+	// One of the shared guest accounts ("Invité 1" to "Invité 5", usernames guest01 to guest05), picked by a player who brings a friend without an
+	// account: no login, no email (an address under guest.invalid that is never mailed). Who brought him is on the participation.
+	Boolean guest = false
+	static final String GUEST_EMAIL_DOMAIN = '@guest.invalid'
+	static final int GUEST_POOL_SIZE = 5
+
 	int scoreInCurrentSession // transient
 	Membership membershipInCurrentSession // transient
 	SortedSet<Team> teamsInCurrentSession = new TreeSet<Team>() // transient
@@ -65,7 +71,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     static hasMany = [roles: Role, permissions: String, memberships: Membership, 
 		skills: GameSkill, participations: Participation, actions: GameAction, votes: Vote, receivedVotes: Vote]
 
-    static mappedBy = [actions: "mainContributor", votes: "user", receivedVotes: "player"]
+    static mappedBy = [actions: "mainContributor", votes: "user", receivedVotes: "player", participations: "player"]
 
 	static mapping = {
 		table 'uzer'
@@ -96,7 +102,10 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		roles(nullable:false, minSize:1)
         firstName(nullable: true, blank: true)
         lastName(nullable: true, blank: true)
-        email(nullable: false, blank: false, email: true, unique: true)
+        // A guest's address is a placeholder under guest.invalid (never mailed), which the usual email check refuses
+        email(nullable: false, blank: false, unique: true, validator: { val, obj ->
+			(obj.guest ? val.endsWith(GUEST_EMAIL_DOMAIN) : org.apache.commons.validator.routines.EmailValidator.getInstance().isValid(val)) ?: 'email.invalid'
+		})
         phoneNumber(nullable: true, blank: true)
         company(nullable: true, blank: true)
 		city(nullable: true, blank: true)
@@ -125,6 +134,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		gateCrashLastDate(nullable: true)
 		waitingListLastDate(nullable: true)
 		votingScoreCounter(nullable: true)
+		guest(nullable: true)
     }
 
 	///////////////////////////////////////////////////////////////////////////
@@ -460,8 +470,22 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     }
 
     public String toString() {
-        return getUsername()
+        return guest ? firstName : getUsername()
     }
+
+	/** Registered players only, guests left out: for the players list, the statistics, the newest players. */
+	static List<User> listRegistered(Map params = [:]) {
+		User.where { guest == null || guest == false }.list(params)
+	}
+
+	static int countRegistered() {
+		User.where { guest == null || guest == false }.count()
+	}
+
+	/** The shared guest accounts, "Invité 1" first */
+	static List<User> listGuests() {
+		User.where { guest == true }.list(sort: 'username', order: 'asc')
+	}
 
 	void valueBound(HttpSessionBindingEvent event) {
 		Holders.grailsApplication.mainContext.authService.logonUser(this)

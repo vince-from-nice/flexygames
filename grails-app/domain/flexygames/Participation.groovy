@@ -6,6 +6,10 @@ class Participation implements Comparable<Participation> {
 	String userLog
 	Date lastUpdate
 	String lastUpdater
+	User invitedBy // for a guest account: the player who brought him to this session
+	String guestName // for a guest account: the first name typed by that player ("Romain"), optional
+
+	static final GUEST_NAME_MAX_SIZE = 30
 
 	static final USER_LOG_MAX_SIZE = 256
 
@@ -55,6 +59,8 @@ class Participation implements Comparable<Participation> {
 		userLog(nullable: true, blank: true, maxSize: USER_LOG_MAX_SIZE)
 		lastUpdate(nullable: true)
 		lastUpdater(nullable: true, blank:false)
+		invitedBy(nullable: true)
+		guestName(nullable: true, blank: false, maxSize: GUEST_NAME_MAX_SIZE)
 	}
 
 	static mapping = {
@@ -67,6 +73,11 @@ class Participation implements Comparable<Participation> {
 	// Business methods
 	///////////////////////////////////////////////////////////////////////////
 	
+	/** The player's name in this session: a guest shows the first name he was brought with, else his account */
+	String playerName() {
+		return guestName ?: player.toString()
+	}
+
 	boolean isEffective () {
 		return statusCode == Participation.Status.DONE_GOOD.code ||
 				statusCode == Participation.Status.DONE_LATE.code ||

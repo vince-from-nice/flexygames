@@ -620,6 +620,17 @@
 			if (summary && !event.target.closest('input, a, button, select, label')) event.preventDefault();
 		});
 
+		// Session lists: hide the past or the canceled sessions, and keep the choice in a cookie for a year
+		document.querySelectorAll('[data-fx-hide]').forEach(function (button) {
+			button.addEventListener('click', function () {
+				var kind = button.getAttribute('data-fx-hide');
+				var hide = button.getAttribute('aria-checked') === 'true'; // the switch was on (shown): it now hides
+				button.setAttribute('aria-checked', hide ? 'false' : 'true');
+				button.closest('.fx-session-list').classList.toggle('hide-' + kind, hide);
+				document.cookie = 'fx-hide-' + kind + '=' + (hide ? '1' : '0') + '; path=/; max-age=31536000; SameSite=Lax';
+			});
+		});
+
 		// Participants tabs: show only the players with the chosen status
 		document.querySelectorAll('[data-fx-participants]').forEach(function (zone) {
 			var list = zone.querySelector('.fx-players');

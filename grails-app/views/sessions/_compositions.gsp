@@ -9,6 +9,8 @@
 <g:set var="acceptedOnPitch" value="${sessionInstance.participations.count { it.statusCode in flexygames.Composition.eligibleStatusesFor(secondPitchExpected ? 2 : 1) }}" />
 <g:set var="defaultPlayersPerTeam" value="${Math.max(5, Math.min(11, (int) ((acceptedOnPitch >= 10 ? acceptedOnPitch : (sessionInstance.group.defaultMaxPlayerNbr ?: 10)) / 2)))}" />
 <g:set var="isVolley" value="${sessionInstance.type?.name == 'Volleyball'}" />
+<%-- A guest goes by the first name typed for him in this session ("Romain"), never by his shared account --%>
+<g:set var="guestNames" value="${sessionInstance.participations.findAll { it.player.guest }.collectEntries { [(it.player.id): it.playerName()] }}" />
 <section class="fx-card fx-compos" data-fx-fold>
 	<div class="fx-section-head">
 		<h2><g:message code="session.show.compositions" /></h2>
@@ -108,7 +110,7 @@
 							<span class="fx-spot fx-spot--team${spot[2]}" data-x="${spot[0]}" data-y="${spot[1]}" style="left: ${spot[0] / 10}%; top: ${spot[1] / 10}%;" title="${message(code: 'fx.compo.spot')}"></span>
 						</g:each>
 						<g:each in="${placed}" var="item">
-							<g:render template="compositionToken" model="[player: item.player, x: item.x, y: item.y]" />
+							<g:render template="compositionToken" model="[player: item.player, x: item.x, y: item.y, label: guestNames[item.player.id]]" />
 						</g:each>
 					</div>
 
@@ -116,7 +118,7 @@
 						<h4><g:message code="session.show.compositions.bench" /> <span class="fx-tab-count">${bench.size()}</span></h4>
 						<div class="fx-bench-players">
 							<g:each in="${bench}" var="player">
-								<g:render template="compositionToken" model="[player: player, x: null, y: null]" />
+								<g:render template="compositionToken" model="[player: player, x: null, y: null, label: guestNames[player.id]]" />
 							</g:each>
 						</div>
 					</div>

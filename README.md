@@ -18,6 +18,15 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 - **Production package:** `./gradlew bootWar` builds `build/libs/flexygames.war`.  
   It runs with `java -jar`, or in an external Tomcat `10.1` or later, because the app uses the Jakarta EE 10 servlet API.
 
+## Database changes
+
+- **Schema updates:** every environment runs with `dbCreate: update`, so Hibernate adds new tables and columns
+  at the first start of a new version. It never drops or renames anything.
+- **Scripts:** `db/` holds one SQL script per change of the schema, for PostgreSQL.  
+  Each script says what it changes, can run more than once, and ends with its rollback.
+- **2026-12, guest players:** `db/2026-12-guest-players.sql` adds `uzer.guest`, `participation.invited_by_id` and `participation.guest_name`.  
+  There are 5 shared guest accounts, `guest01` to `guest05`. Production already has `guest01` and `guest02`: the script marks them as guests, and the app creates the 3 missing ones itself at its first start.
+
 ## Front end
 
 - **One layout:** every page uses the responsive `modern` layout, on phones too.  
