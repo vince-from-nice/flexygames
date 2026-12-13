@@ -1,8 +1,11 @@
 <%@ page import="java.text.DateFormat" %>
 
     <div class="fx-upcoming-grid">
-        <g:render template="blogEntryFromSession" bean="${nextTraining}" var="blogEntry" model="[competition: false]" />
-        <g:render template="blogEntryFromSession" bean="${nextCompetition}" var="blogEntry" model="[competition: true]" />
+        <g:render template="blogEntryFromSession" bean="${nextTraining}" var="blogEntry" model="[kind: 'training']" />
+        <g:render template="blogEntryFromSession" bean="${nextCompetition}" var="blogEntry" model="[kind: 'competition']" />
+        <g:if test="${nextSocial}">
+            <g:render template="blogEntryFromSession" bean="${nextSocial}" var="blogEntry" model="[kind: 'social']" />
+        </g:if>
     </div>
 
     <g:if test="${teamIsManagedByCurrentUser}">

@@ -8,7 +8,7 @@
 <g:set var="acceptedNbr" value="${(byStatus['APPROVED']?.size() ?: 0) + (byStatus['APPROVED_EXTRA']?.size() ?: 0)}" />
 <%-- For the managers, above the status: whether the player played (accepted, present, late, gatecrasher) or was absent in the group's previous
      session, the last one before this one that was not canceled. Only once it has been played: if it is still to come, nothing is shown. --%>
-<g:set var="previousSession" value="${!sessionIsManagedByCurrentUser ? null : sessionInstance.previousNonCanceledSessionInGroup}" />
+<g:set var="previousSession" value="${(!sessionIsManagedByCurrentUser || sessionInstance.group.social) ? null : sessionInstance.previousNonCanceledSessionInGroup}" />
 <g:if test="${previousSession && previousSession.date > new Date()}"><g:set var="previousSession" value="${null}" /></g:if>
 <g:set var="previousStatusById" value="${previousSession ? previousSession.participations.findAll { it.statusCode in ['APPROVED', 'APPROVED_EXTRA', 'DONE_GOOD', 'DONE_LATE', 'DONE_BAD', 'UNDONE'] }.collectEntries { [(it.player.id): it.statusCode] } : [:]}" />
 <g:set var="amnestyTime" value="${System.currentTimeMillis() - Integer.valueOf(grailsApplication.config.flexygames.amnestyDaysNbr) * 24L * 60 * 60 * 1000}" />
@@ -29,7 +29,7 @@
 				<button type="button" class="fx-tab" role="tab" aria-selected="false" data-filter="${code}">
 					<span class="fx-dot" data-status="${code}"></span>
 					<g:message code="fx.status.plural.${code}" />
-					<span class="fx-tab-count">${code == 'APPROVED' ? n + '/' + maxPlaces : n}</span>
+					<span class="fx-tab-count">${(code == 'APPROVED' && !sessionInstance.group.social) ? n + '/' + maxPlaces : n}</span>
 				</button>
 			</g:if>
 		</g:each>
@@ -216,7 +216,7 @@
 				</div>
 			</details>
 		</g:each>
-		<g:if test="${!isPast && maxPlaces > acceptedNbr}">
+		<g:if test="${!isPast && !sessionInstance.group.social && maxPlaces > acceptedNbr}">
 			<div class="fx-free" data-status="APPROVED"><g:message code="fx.gauge.free" args="[maxPlaces - acceptedNbr]" /></div>
 		</g:if>
 		<g:if test="${!sortedParts}">

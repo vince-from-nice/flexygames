@@ -13,6 +13,7 @@ class Session implements Comparable {
 	Integer rdvBeforeStart // time in minutes beetween rdv and session start
 	Integer lockingTime // time in minutes before the session start while session is locked (ie. user cannot update their status)
     Playground playground
+    String customLocation
     GameType type
     SessionGroup group
 	SortedSet<Participation> participations
@@ -54,7 +55,10 @@ class Session implements Comparable {
 		lockingTime(nullable: true, min: 0)
         name(nullable: true, blank: true)
         description(nullable: true, blank: true, maxSize:100)
-        playground(nullable: false)
+        playground(nullable: true, validator: { val, obj ->
+            if (!val && !obj.group?.social) return 'nullable'
+        })
+        customLocation(nullable: true, blank: true, maxSize: 200)
         type(nullable: false)
         group(nullable: false)
 		participations(nullable: true)
@@ -259,6 +263,15 @@ class Session implements Comparable {
 	int getNumberOfNonApprovedCarpoolRequest() {
 		return this.carpoolRequests.grep({!it.driver}).size()
 	}
+
+	/** Display label for the session location: playground name (plus any custom note), or free-text customLocation. */
+	String locationLabel() {
+		String custom = customLocation?.trim()
+		if (playground) {
+			return custom ? "${playground.name} (${custom})" : playground.name
+		}
+		return custom ?: null
+	}
 	
 	///////////////////////////////////////////////////////////////////////////
 	// System methods
@@ -266,7 +279,10 @@ class Session implements Comparable {
 	
 	public String toString() {
 		if (name) return name
-		else if (date) return "Session on " + date.toString().substring(0,10)  + " at $playground"
+		else if (date) {
+			String loc = locationLabel()
+			return "Session on " + date.toString().substring(0, 10) + (loc ? " at $loc" : "")
+		}
 		else return "Null session"
 	}
 	
@@ -282,13 +298,11 @@ class Session implements Comparable {
 		if (o instanceof Session && o != null) {
 			int i = o.getDate().compareTo(this.getDate())
 			if (i != 0) return i
-			else {
-				int j = this.getPlayground().compareTo(this.getPlayground())
-				if (j != 0) return j
-				else {
-					return this.getId().compareTo(o.getId())
-				}
-			}
+			String locA = this.locationLabel() ?: ''
+			String locB = o.locationLabel() ?: ''
+			int j = locA.compareTo(locB)
+			if (j != 0) return j
+			return (this.getId() ?: 0L).compareTo(o.getId() ?: 0L)
 		} else {
 			return -1
 		}

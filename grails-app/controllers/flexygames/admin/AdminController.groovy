@@ -47,7 +47,7 @@ class AdminController {
 			flash.error = message(code: 'fx.flash.groupNextYearExists')
 			return redirect(controller: 'admin', action: 'index')
 		}
-		def newGroup = new SessionGroup(name: newName, competition: group.competition, visible: group.visible, defaultTeams: [], // need to init to prevent null pointer with comparator
+		def newGroup = new SessionGroup(name: newName, competition: group.competition, social: group.social, visible: group.visible, defaultTeams: [], // need to init to prevent null pointer with comparator
 				defaultType: group.defaultType, defaultPlayground: group.defaultPlayground, defaultDuration: group.defaultDuration,
 				defaultMinPlayerNbr: group.defaultMinPlayerNbr, defaultMaxPlayerNbr: group.defaultMaxPlayerNbr, defaultPreferredPlayerNbr: group.defaultPreferredPlayerNbr,
 				defaultLockingTime: group.defaultLockingTime, defaultDayOfWeek: group.defaultDayOfWeek,

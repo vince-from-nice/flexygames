@@ -1866,11 +1866,12 @@ select option:disabled { color: var(--gray-500); }
 .fx-team-toolbar form { margin: 0; }
 .fx-team-toolbar .btn { min-height: 44px; }
 
-/* Next training and next match */
+/* Next training, next match and next social event */
 .fx-upcoming-grid { display: grid; gap: 12px; margin-bottom: 16px; }
-@media (min-width: 760px) { .fx-upcoming-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 760px) { .fx-upcoming-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
 .fx-upcoming { margin: 0; border-top: 4px solid var(--navy-500); }
 .fx-upcoming.is-competition { border-top-color: var(--amber-600); }
+.fx-upcoming.is-social { border-top-color: var(--s-APPROVED_EXTRA); }
 .fx-upcoming.is-empty { border-top-color: var(--gray-300); }
 .fx-upcoming h3 { margin: 0 0 4px; font-size: 1.15rem; font-weight: 600; }
 .fx-upcoming h3::first-letter { text-transform: uppercase; }
@@ -2407,6 +2408,7 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 	.fx-session .fx-session-foot { flex-wrap: nowrap; min-width: 0; }
 	/* Places: count and what is missing on one line, then the bar and its legend across the column */
 	.fx-session > .fx-gauge { grid-template-areas: "count need" "bar bar" "legend legend"; }
+	.fx-session > .fx-gauge--social { grid-template-areas: "count need" "legend legend"; align-self: center; }
 	.fx-session .fx-gauge-need { justify-self: end; }
 }
 
@@ -2463,9 +2465,9 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 	.fx-session .fx-gauge-need svg { width: 13px; height: 13px; }
 }
 
-/* Very small phones (320px): "places" goes */
+/* Very small phones (320px): "places" goes (social events keep "participants" since there is no "/ max") */
 @container fx-sessions (max-width: 300px) {
-	.fx-session .fx-gauge-unit { display: none; }
+	.fx-session .fx-gauge:not(.fx-gauge--social) .fx-gauge-unit { display: none; }
 }
 
 /* Session information: the ℹ️ of the locking time opens its explanation below the times box, within the screen (the panel clips anything above) */

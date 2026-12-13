@@ -1,7 +1,7 @@
-<%-- The team's next training or next match, as a card opening the session --%>
-<g:set var="code" value="${competition ? 'nextCompetition' : 'nextTraining'}" />
+<%-- The team's next training, match or social event, as a card opening the session --%>
+<g:set var="code" value="${kind == 'competition' ? 'nextCompetition' : (kind == 'social' ? 'nextSocial' : 'nextTraining')}" />
 <g:if test="${blogEntry}">
-    <article class="fx-card fx-upcoming fx-linkcard ${competition ? 'is-competition' : ''}">
+    <article class="fx-card fx-upcoming fx-linkcard ${kind == 'competition' ? 'is-competition' : (kind == 'social' ? 'is-social' : '')}">
         <p class="fx-eyebrow"><g:message code="team.show.blog.${code}"/></p>
         <h3>
             <g:link controller="sessions" action="show" id="${blogEntry.id}" class="fx-stretch">
@@ -13,13 +13,20 @@
         </g:if>
         <fx:gauge session="${blogEntry}" compact="${true}" />
         <ul class="fx-upcoming-meta">
-            <li>
-                <span><g:message code="playground"/></span>
-                <g:link controller="playgrounds" action="show" id="${blogEntry.playground.id}">${blogEntry.playground.encodeAsHTML()}</g:link>
-            </li>
+            <g:if test="${blogEntry.playground || blogEntry.customLocation}">
+                <li>
+                    <span><g:message code="${blogEntry.group.social ? 'session.location' : 'playground'}"/></span>
+                    <g:if test="${blogEntry.playground}">
+                        <g:link controller="playgrounds" action="show" id="${blogEntry.playground.id}">${blogEntry.playground.encodeAsHTML()}</g:link>
+                    </g:if>
+                    <g:else>
+                        <span>${blogEntry.customLocation.encodeAsHTML()}</span>
+                    </g:else>
+                </li>
+            </g:if>
             <li>
                 <span><g:message code="group" default="Group" /></span>
-                <g:link controller="teams" action="show" id="${blogEntry.group.defaultTeams?.first().id}" params="${['mode': blogEntry.group.competition ? 'competition' : 'training', 'group': blogEntry.group.id]}">${blogEntry.group?.encodeAsHTML()}</g:link>
+                <g:link controller="teams" action="show" id="${blogEntry.group.defaultTeams?.first().id}" params="${['mode': blogEntry.group.sessionType(), 'group': blogEntry.group.id]}">${blogEntry.group?.encodeAsHTML()}</g:link>
             </li>
             <li>
                 <span><g:message code="lastComment"/></span>

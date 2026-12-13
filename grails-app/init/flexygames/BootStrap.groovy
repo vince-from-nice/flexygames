@@ -301,6 +301,22 @@ class BootStrap {
         new Participation(lastUpdate: new Date(), player: turman, session: canceledVolley, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
         new Session(date: at21h(4), type: foot, playground: meudon, group: sgFoot, canceled: true, cancelationUser: turman, cancelationDate: hoursFromNow(-80)).save()
 
+        // A social events group for the foot team, with one upcoming social outing using a free-text location (no playground)
+        SessionGroup sgSocial = new SessionGroup(name: "Événements sociaux pour ASAS UrbanFoot Team", social: true, defaultType: foot,
+                defaultPlayground: null, defaultMinPlayerNbr: 1, defaultMaxPlayerNbr: 50, defaultPreferredPlayerNbr: 10,
+                defaultDuration: 120, defaultLockingTime: 0, ballsTaskNeeded: false, jerseyTaskNeeded: false)
+        sgSocial.addToDefaultTeams(t1)
+        sgSocial.save()
+        Session socialApero = new Session(name: "Apéro de fin d'année", description: "Verre et tapas entre joueurs",
+                date: at21h(3), duration: 180, rdvBeforeStart: 0, type: foot, playground: null,
+                customLocation: "Le Pub Saint-Michel, Paris", group: sgSocial)
+        socialApero.save()
+        [turman, user1, user3, user4].each { player ->
+            new Participation(lastUpdate: new Date(), player: player, session: socialApero, statusCode: Participation.Status.APPROVED.code, activityLog: activityLogApproved).save()
+        }
+        new Participation(lastUpdate: new Date(), player: user2, session: socialApero, statusCode: Participation.Status.AVAILABLE.code, activityLog: activityLogApproved).save()
+        new Participation(lastUpdate: new Date(), player: user5, session: socialApero, statusCode: Participation.Status.REQUESTED.code, activityLog: activityLogRequest).save()
+
         // Player counters, as the site keeps them when a status changes (SessionsService): a played session counts as a participation,
         // an absence, a delay, a gatecrash or a waiting list adds to its counter with the session's date. user6 and user7 keep their
         // made-up longer history, set above.

@@ -121,13 +121,17 @@ class Team implements Comparable {
 		}
 	}
 
-	List<Session> getSessionGroups(competition) {
-		def result = []
-		sessionGroups.each{ g ->
-			if ( (competition == g.competition) )
-				result << g
-		}
-		return result
+	List<SessionGroup> getSessionGroups(boolean competition) {
+		sessionGroups.findAll { !it.social && it.competition == competition } as List
+	}
+
+	List<SessionGroup> getSocialSessionGroups() {
+		sessionGroups.findAll { it.social } as List
+	}
+
+	List<SessionGroup> getSessionGroupsByMode(String mode) {
+		if (mode == 'social') return getSocialSessionGroups()
+		return getSessionGroups(mode == 'competition')
 	}
 
 	int countAllParticipations() {
@@ -171,7 +175,14 @@ class Team implements Comparable {
 	}
 
 	Session getNextSession(boolean competition) {
-		def groups = this.sessionGroups.grep{it.competition == competition}
+		getNextSessionForGroups(getSessionGroups(competition))
+	}
+
+	Session getNextSocialSession() {
+		getNextSessionForGroups(getSocialSessionGroups())
+	}
+
+	private Session getNextSessionForGroups(List<SessionGroup> groups) {
 		if (groups.isEmpty()) return null
 		def sessions = Session.findAllByGroupInListAndDateGreaterThan(groups, new Date(), [max: 1, sort: "date", order: "asc"])
 		if (sessions.isEmpty()) return null

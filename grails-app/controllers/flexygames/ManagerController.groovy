@@ -34,7 +34,7 @@ class ManagerController {
 		Session sessionInstance = new Session()
 		sessionInstance.setGroup(groupInstance)
 		sessionInstance.setDate(new Date() + 2)
-		sessionInstance.setRdvBeforeStart(10)
+		sessionInstance.setRdvBeforeStart(groupInstance.social ? 0 : 10)
 		sessionInstance.setDuration(groupInstance.getDefaultDuration())
 		sessionInstance.setLockingTime(groupInstance.defaultLockingTime)
 		sessionInstance.setType(groupInstance.getDefaultType())
@@ -42,18 +42,91 @@ class ManagerController {
 		render(view: "sessionForm", model: [sessionInstance: sessionInstance])
 	}
 
-	def addSession = {
-		SessionGroup groupInstance = SessionGroup.get(params.group.id)
-		if (!groupInstance) {
-			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'sessionGroup.label', default: 'SessionGroup'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+	def createSocialSession = {
+		Team team = Team.get(params.id)
+		if (!team) {
+			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'team.label', default: 'Team'), params.id])}"
+			return redirect(controller: "teams", action: "list")
 		}
 		def user = request.currentUser
-		if (!groupInstance.isManagedBy(user.username)) {
-			flash.error = message(code: 'fx.flash.notManagerOfGroup')
-			return redirect(controller: "sessions", action: "list")
+		if (!team.isManagedBy(user.username)) {
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
+			return redirect(controller: "teams", action: "show", id: team.id)
+		}
+		SessionGroup groupInstance = team.socialSessionGroups ? team.socialSessionGroups.first() : null
+		Session sessionInstance = new Session()
+		sessionInstance.setGroup(groupInstance)
+		sessionInstance.setDate(new Date() + 2)
+		sessionInstance.setRdvBeforeStart(0)
+		sessionInstance.setDuration(groupInstance?.defaultDuration ?: 120)
+		sessionInstance.setLockingTime(groupInstance?.defaultLockingTime ?: 0)
+		sessionInstance.setType(groupInstance?.defaultType ?: defaultTypeFor(team))
+		sessionInstance.setPlayground(groupInstance?.defaultPlayground)
+		render(view: "sessionForm", model: [sessionInstance: sessionInstance, socialTeam: team])
+	}
+
+	private GameType defaultTypeFor(Team team) {
+		team.sessionGroups.find { it.defaultType }?.defaultType ?: GameType.list(max: 1)[0]
+	}
+
+	private SessionGroup findOrCreateSocialGroup(Team team) {
+		if (team.socialSessionGroups) {
+			return team.socialSessionGroups.first()
+		}
+		SessionGroup group = new SessionGroup(
+				name: "Événements sociaux pour ${team.name}",
+				competition: false,
+				social: true,
+				visible: true,
+				defaultTeams: [] as TreeSet,
+				defaultType: defaultTypeFor(team),
+				defaultPlayground: null,
+				defaultMinPlayerNbr: 1,
+				defaultMaxPlayerNbr: 50,
+				defaultPreferredPlayerNbr: 10,
+				defaultDuration: 120,
+				defaultLockingTime: 0,
+				ballsTaskNeeded: false,
+				jerseyTaskNeeded: false
+		)
+		team.addToSessionGroups(group)
+		group.save(flush: true, failOnError: true)
+		team.save(flush: true, failOnError: true)
+		return group
+	}
+
+	def addSession = {
+		def user = request.currentUser
+		Team socialTeam = params.socialTeamId ? Team.get(params.socialTeamId) : null
+		SessionGroup groupInstance
+		if (socialTeam) {
+			if (!socialTeam.isManagedBy(user.username)) {
+				flash.error = message(code: 'fx.flash.notManagerOfTeam')
+				return redirect(controller: "teams", action: "show", id: socialTeam.id)
+			}
+			groupInstance = findOrCreateSocialGroup(socialTeam)
+		} else {
+			groupInstance = SessionGroup.get(params.group?.id)
+			if (!groupInstance) {
+				flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'sessionGroup.label', default: 'SessionGroup'), params.id])}"
+				return redirect(controller: "sessions", action: "list")
+			}
+			if (!groupInstance.isManagedBy(user.username)) {
+				flash.error = message(code: 'fx.flash.notManagerOfGroup')
+				return redirect(controller: "sessions", action: "list")
+			}
 		}
 		def sessionInstance = new Session(params)
+		sessionInstance.group = groupInstance
+		if (!sessionInstance.type) {
+			sessionInstance.type = groupInstance.defaultType
+		}
+		if (groupInstance.social && !params['playground.id'] && !params.playground?.id) {
+			sessionInstance.playground = null
+		}
+		if (!groupInstance.social) {
+			sessionInstance.customLocation = null
+		}
 		sessionInstance.setCreator(user);
 		sessionInstance.setCreation(new Date())
 		if (sessionInstance.save()) {
@@ -75,7 +148,7 @@ class ManagerController {
 			redirect(controller:"sessions", action: "show", id: sessionInstance.id)
 		}
 		else {
-			render(view: "sessionForm", model: [sessionInstance: sessionInstance])
+			render(view: "sessionForm", model: [sessionInstance: sessionInstance, socialTeam: socialTeam])
 		}
 	}
 
@@ -116,6 +189,12 @@ class ManagerController {
 			}
 		}
 		sessionInstance.properties = params
+		if (sessionInstance.group?.social && !params['playground.id'] && !params.playground?.id) {
+			sessionInstance.playground = null
+		}
+		if (!sessionInstance.group?.social) {
+			sessionInstance.customLocation = null
+		}
 		// Need to add new task ?
 		if (params.taskTypeId && params.taskUserId) {
 			TaskType taskType = TaskType.get(params.taskTypeId)
@@ -190,6 +269,7 @@ class ManagerController {
 			return redirect(controller:"sessions", action: "show", id: oldSession.id)
 		}
 		Session newSession = new Session(group: oldSession.group, type: oldSession.type, playground: oldSession.playground,
+				customLocation: oldSession.customLocation,
 				date: oldSession.date + duplicationOffset, duration: oldSession.duration,
 				rdvBeforeStart: oldSession.rdvBeforeStart, lockingTime: oldSession.lockingTime,
 				creation: new Date(), creator: user)
@@ -545,7 +625,7 @@ class ManagerController {
 			'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id,
 			session,
 			new SimpleDateFormat("HH:mm").format(session.date),
-			session.playground
+			session.locationLabel() ?: ''
 		])
 		def addresses = []
 		session.approvedParticipants.each { player -> addresses << player.email }
@@ -572,6 +652,9 @@ class ManagerController {
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+		}
+		if (session.group?.social) {
+			return redirect(controller: "sessions", action: "show", id: session.id)
 		}
 		// Format (players per team, which places spots on the pitch) and pitch chosen by the manager
 		Integer playersPerTeam = params.int('playersPerTeam')
@@ -681,6 +764,9 @@ class ManagerController {
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+		}
+		if (session.group?.social) {
+			return redirect(controller: "sessions", action: "show", id: session.id)
 		}
 		//def rounds = SessionRound.findAllBySession(session)
 		SessionRound round = new SessionRound(session: session/*, index: rounds.size() + 1*/)

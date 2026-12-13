@@ -48,10 +48,27 @@
 						</dd>
 					</div>
 					<div>
-						<dt><g:message code="playground" default="Playground" /></dt>
+						<dt><g:message code="${sessionInstance.group.social ? 'session.location' : 'playground'}" default="Playground" /></dt>
 						<dd>
-							<strong>${sessionInstance?.playground?.encodeAsHTML()}</strong><br />
-							<g:link controller="playgrounds" action="show" id="${sessionInstance?.playground?.id}"><g:message code="session.show.viewPlayground" /></g:link>
+							<g:if test="${sessionInstance?.playground}">
+								<strong>${sessionInstance.playground.encodeAsHTML()}</strong><br />
+								<g:link controller="playgrounds" action="show" id="${sessionInstance.playground.id}"><g:message code="session.show.viewPlayground" /></g:link>
+								<g:if test="${sessionInstance.customLocation}">
+									<br /><span>${sessionInstance.customLocation.encodeAsHTML()}</span>
+								</g:if>
+							</g:if>
+							<g:elseif test="${sessionInstance?.customLocation}">
+								<g:if test="${sessionInstance.customLocation.startsWith('http://') || sessionInstance.customLocation.startsWith('https://')}">
+									<a href="${sessionInstance.customLocation.encodeAsHTML()}" target="_blank" rel="noopener">${sessionInstance.customLocation.encodeAsHTML()}</a>
+								</g:if>
+								<g:else>
+									<strong>${sessionInstance.customLocation.encodeAsHTML()}</strong><br />
+									<a href="https://www.google.com/maps/search/?api=1&amp;query=${java.net.URLEncoder.encode(sessionInstance.customLocation, 'UTF-8')}" target="_blank" rel="noopener"><g:message code="session.show.viewOnMap" /></a>
+								</g:else>
+							</g:elseif>
+							<g:else>
+								<span class="muted"><g:message code="session.location.tbd" /></span>
+							</g:else>
 						</dd>
 					</div>
 					<div>

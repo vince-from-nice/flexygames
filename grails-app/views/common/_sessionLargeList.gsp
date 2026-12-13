@@ -25,7 +25,7 @@
 								<span class="count-min">min ${minimum}</span>
 							</td>
 							<g:render template="/common/status" model="['sessionInstance': sessionInstance, 'username': request.currentUser?.username]" />
-							<td class="col-optional small">${fieldValue(bean: sessionInstance, field: "playground")}</td>
+							<td class="col-optional small">${sessionInstance.locationLabel()?.encodeAsHTML() ?: ''}</td>
 							<td class="col-optional small clickable" onclick="document.location='${sessionLink}'">
 								<g:if test="${sessionInstance.comments}">
 									<g:set var="lastComment" value="${sessionInstance.comments.first()}" />

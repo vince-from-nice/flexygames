@@ -3,8 +3,12 @@
 <head>
 	<meta name="layout" content="modern" />
 	<g:set var="entityName" value="${message(code: 'session.label', default: 'Session')}" />
+	<g:set var="currentTeam" value="${socialTeam ?: sessionInstance?.group?.defaultTeams?.first()}" />
+	<g:set var="isSocial" value="${socialTeam != null || sessionInstance?.group?.social == true}" />
+	<g:set var="isCompetition" value="${!isSocial && sessionInstance?.group?.competition == true}" />
+	<g:set var="nonSocialGroups" value="${currentTeam.sessionGroups.findAll { !it.social }}" />
 	<g:if test="${params.create == '1'}">
-		<title><g:message code="management.session.add" /></title>
+		<title><g:message code="${isSocial ? 'management.socialSession.add' : 'management.session.add'}" /></title>
 	</g:if>
 	<g:else>
 		<title><g:message code="session.edit.title" /></title>
@@ -13,7 +17,7 @@
 <body>
 	<div class="card form-card form-wide">
 		<g:if test="${params.create == '1'}">
-			<h1><g:message code="management.session.add" /></h1>
+			<h1><g:message code="${isSocial ? 'management.socialSession.add' : 'management.session.add'}" /></h1>
 		</g:if>
 		<g:else>
 			<h1><g:message code="session.edit.title" /></h1>
@@ -43,27 +47,37 @@
 			<g:hiddenField name="id" value="${sessionInstance?.id}" />
 			<g:hiddenField name="version" value="${sessionInstance?.version}" />
 			<g:hiddenField name="create" value="${params.create}" />
+			<g:if test="${isSocial}">
+				<g:if test="${sessionInstance?.group?.id}">
+					<g:hiddenField name="group.id" value="${sessionInstance.group.id}" />
+				</g:if>
+				<g:else>
+					<g:hiddenField name="socialTeamId" value="${currentTeam.id}" />
+				</g:else>
+				<g:hiddenField name="type.id" value="${sessionInstance?.type?.id}" />
+			</g:if>
 
 			<fieldset class="form-section">
-				<div class="field-row">
-					<div class="field ${hasErrors(bean: sessionInstance, field: 'type', 'error')}">
-						<label for="type"><g:message code="session.type" default="Type" /></label>
-						<g:select id="type" name="type.id" from="${flexygames.GameType.list()}" optionKey="id" required="" value="${sessionInstance?.type?.id}" class="many-to-one"/>
-						<p class="field-help"><g:message code="session.type.infos" /></p>
-					</div>
-					<div class="field ${hasErrors(bean: sessionInstance, field: 'group', 'error')}">
-						<label for="group.id"><g:message code="session.group" default="Group" /> <span class="required-mark">*</span></label>
-						<g:select id="group.id" name="group.id" from="${sessionInstance.group.defaultTeams.first().sessionGroups}" optionKey="id" value="${sessionInstance.group.id}" />
-						<p class="field-help"><g:message code="session.group.infos" /></p>
-					</div>
-				</div>
-				<g:if test="${sessionInstance?.group.competition}">
-					<div class="field ${hasErrors(bean: sessionInstance, field: 'name', 'error')}">
-						<label for="name"><g:message code="session.name" default="Name" /></label>
-						<g:textField name="name" value="${sessionInstance?.name}" />
-						<p class="field-help"><g:message code="session.name.infos" /></p>
+				<g:if test="${!isSocial}">
+					<div class="field-row">
+						<div class="field ${hasErrors(bean: sessionInstance, field: 'type', 'error')}">
+							<label for="type"><g:message code="session.type" default="Type" /></label>
+							<g:select id="type" name="type.id" from="${flexygames.GameType.list()}" optionKey="id" required="" value="${sessionInstance?.type?.id}" class="many-to-one"/>
+							<p class="field-help"><g:message code="session.type.infos" /></p>
+						</div>
+						<div class="field ${hasErrors(bean: sessionInstance, field: 'group', 'error')}">
+							<label for="group.id"><g:message code="session.group" default="Group" /> <span class="required-mark">*</span></label>
+							<g:select id="group.id" name="group.id" from="${nonSocialGroups}" optionKey="id" value="${sessionInstance.group.id}"
+								data-competition-groups="${nonSocialGroups.findAll { it.competition }*.id.join(',')}" />
+							<p class="field-help"><g:message code="session.group.infos" /></p>
+						</div>
 					</div>
 				</g:if>
+				<div id="fx-name-field" class="field ${hasErrors(bean: sessionInstance, field: 'name', 'error')}" style="${(isCompetition || isSocial || sessionInstance?.name) ? '' : 'display: none;'}">
+					<label for="name"><g:message code="session.name" default="Name" /></label>
+					<g:textField name="name" value="${sessionInstance?.name}" />
+					<p class="field-help"><g:message code="session.name.infos" /></p>
+				</div>
 				<div class="field ${hasErrors(bean: sessionInstance, field: 'description', 'error')}">
 					<label for="description"><g:message code="session.description" default="Description" /></label>
 					<g:textField name="description" maxlength="100" value="${sessionInstance?.description}" />
@@ -92,14 +106,28 @@
 					</div>
 					<div class="field field-short ${hasErrors(bean: sessionInstance, field: 'lockingTime', 'error')}">
 						<label for="lockingTime"><g:message code="session.lockingTime" default="lockingTime" /></label>
-						<g:field type="number" name="lockingTime" min="1" value="${fieldValue(bean: sessionInstance, field: 'lockingTime')}"/>
+						<g:field type="number" name="lockingTime" min="0" value="${fieldValue(bean: sessionInstance, field: 'lockingTime')}"/>
 						<p class="field-help"><g:message code="session.lockingTime.infos" /></p>
 					</div>
 				</div>
+				<g:if test="${isSocial}">
+					<div class="field ${hasErrors(bean: sessionInstance, field: 'customLocation', 'error')}">
+						<label for="customLocation"><g:message code="session.customLocation" default="Location" /></label>
+						<g:textField id="customLocation" name="customLocation" maxlength="200" placeholder="${message(code: 'session.customLocation.placeholder')}" value="${sessionInstance?.customLocation}" />
+						<p class="field-help"><g:message code="session.customLocation.infos" /></p>
+					</div>
+				</g:if>
 				<div class="field ${hasErrors(bean: sessionInstance, field: 'playground', 'error')}">
-					<label for="playground.id"><g:message code="session.playground" default="Playground" /> <span class="required-mark">*</span></label>
-					<g:select id="playground.id" name="playground.id" from="${flexygames.Playground.list(sort: 'name')}" optionKey="id" value="${sessionInstance?.playground?.id}" />
-					<p class="field-help"><g:message code="session.playground.infos" /></p>
+					<label for="playground.id"><g:message code="session.playground" default="Playground" /><g:if test="${!isSocial}"> <span class="required-mark">*</span></g:if></label>
+					<select id="playground.id" name="playground.id">
+						<g:if test="${isSocial}">
+							<option value="" ${!sessionInstance?.playground ? 'selected' : ''}><g:message code="session.playground.none" /></option>
+						</g:if>
+						<g:each in="${flexygames.Playground.list(sort: 'name')}" var="pg">
+							<option value="${pg.id}" ${sessionInstance?.playground?.id == pg.id ? 'selected' : ''}>${pg.encodeAsHTML()}</option>
+						</g:each>
+					</select>
+					<p class="field-help"><g:message code="${isSocial ? 'session.playground.optional.infos' : 'session.playground.infos'}" /></p>
 				</div>
 			</fieldset>
 
@@ -139,7 +167,7 @@
 					<label for="taskTypeId"><g:message code="session.tasks.add" /></label>
 					<g:select name="taskTypeId" from="${flexygames.TaskType.list()}" optionKey="id" optionValue="code" valueMessagePrefix="task" noSelection="['': '']"/>
 					<label for="taskUserId"><g:message code="to" /></label>
-					<g:select name="taskUserId" from="${sessionInstance.group.defaultTeams.first().members}" optionKey="id" noSelection="['': '']"/>
+					<g:select name="taskUserId" from="${currentTeam.members}" optionKey="id" noSelection="['': '']"/>
 				</div>
 			</fieldset>
 
@@ -179,5 +207,20 @@
 			</div>
 		</g:form>
 	</div>
+	<g:if test="${!isSocial}">
+		<script>
+		(function () {
+			var groupSelect = document.getElementById('group.id');
+			if (!groupSelect) return;
+			var compIds = (groupSelect.dataset.competitionGroups || '').split(',').filter(Boolean);
+			var nameField = document.getElementById('fx-name-field');
+			var nameInput = document.getElementById('name');
+			groupSelect.addEventListener('change', function () {
+				var isComp = compIds.indexOf(groupSelect.value) !== -1;
+				if (nameField) nameField.style.display = (isComp || (nameInput && nameInput.value)) ? '' : 'none';
+			});
+		})();
+		</script>
+	</g:if>
 </body>
 </html>

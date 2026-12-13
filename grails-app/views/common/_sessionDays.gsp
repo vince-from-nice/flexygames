@@ -15,8 +15,8 @@
                     <g:if test="${team}"><span class="fx-session-logo"><flexy:teamLogo team="${team}" /></span></g:if>
                     <div class="fx-session-main">
                         <g:link controller="sessions" action="show" id="${s.id}" class="fx-stretch fx-session-group" title="${s.group?.encodeAsHTML()}">${s.group?.encodeAsHTML()}</g:link>
-                        <g:if test="${s.group.competition && (s.name || s.rounds)}"><div class="fx-session-meta">
-                            <g:if test="${s.group.competition && s.name}"><span class="fx-session-name">${s.name.encodeAsHTML()}</span></g:if>
+                        <g:if test="${((s.group.competition || s.group.social) && s.name) || (s.group.competition && s.rounds)}"><div class="fx-session-meta">
+                            <g:if test="${(s.group.competition || s.group.social) && s.name}"><span class="fx-session-name">${s.name.encodeAsHTML()}</span></g:if>
                             <g:if test="${s.group.competition && s.rounds}">
                                 <span class="fx-scores">
                                     <g:each in="${s.rounds}" var="round">

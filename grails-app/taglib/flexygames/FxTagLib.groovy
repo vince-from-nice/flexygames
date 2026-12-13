@@ -81,19 +81,49 @@ class FxTagLib {
 	def gauge = { attrs ->
 		Session s = attrs.session
 		boolean compact = attrs.compact as boolean
-		int max = Math.max(1, s.group.defaultMaxPlayerNbr ?: 1)
-		int min = Math.min(max, s.group.defaultMinPlayerNbr ?: 0)
 		int acc = 0, pen = 0, wl = 0
 		s.participations.each { p ->
 			if (p.statusCode in ACCEPTED_CODES) acc++
 			else if (p.statusCode == Status.AVAILABLE.code) pen++
 			else if (p.statusCode == Status.WAITING_LIST.code) wl++
 		}
+		boolean past = s.date < new Date()
+		String accLabel = message(code: 'fx.gauge.accepted', args: [acc])
+		String penLabel = message(code: 'fx.gauge.available', args: [pen])
+		String wlLabel = message(code: 'fx.gauge.waitingList', args: [wl])
+
+		if (s.group?.social) {
+			String needCode = null, kind = null
+			List needArgs = []
+			if (s.canceled) { needCode = 'fx.gauge.canceled'; kind = 'canceled' }
+			else if (past) { needCode = 'fx.gauge.past'; kind = 'past' }
+			else if (pen + wl > 0) { needCode = 'fx.gauge.toAccept'; needArgs = [pen + wl]; kind = 'pending' }
+
+			out << "<div class=\"fx-gauge fx-gauge--social${compact ? ' fx-gauge--compact' : ''}${(past || s.canceled) ? ' is-muted' : ''}\">"
+			out << "<div class=\"fx-gauge-head\"><span class=\"fx-gauge-count\">${iconSvg('users')}<strong>${acc}</strong> <span class=\"fx-gauge-unit\">${message(code: 'fx.gauge.participants', args: [acc]).encodeAsHTML()}</span></span>"
+			if (needCode) {
+				String need = message(code: needCode, args: needArgs)
+				String needIcon = kind == 'pending' ? iconSvg('clock') : ''
+				out << "<span class=\"fx-gauge-need fx-need--${kind}\">${needIcon}<span>${need.encodeAsHTML()}</span></span>"
+			}
+			out << "</div>"
+			if (pen > 0 || wl > 0) {
+				out << "<div class=\"fx-gauge-legend\" aria-hidden=\"true\">"
+				out << "<span class=\"fx-key fx-key--acc\">${accLabel.encodeAsHTML()}</span>"
+				if (pen > 0) out << "<span class=\"fx-key fx-key--pen\">${penLabel.encodeAsHTML()}</span>"
+				if (wl > 0) out << "<span class=\"fx-key fx-key--wl\">${wlLabel.encodeAsHTML()}</span>"
+				out << "</div>"
+			}
+			out << "</div>"
+			return
+		}
+
+		int max = Math.max(1, s.group.defaultMaxPlayerNbr ?: 1)
+		int min = Math.min(max, s.group.defaultMinPlayerNbr ?: 0)
 		int candidates = acc + pen + wl // accepted, plus the players a manager may still accept
 		// More players than places: the count shows them all ("18 / 16") and the bar spans them, with a mark at the maximum
 		int over = Math.max(0, candidates - max)
 		int scale = max + over
-		boolean past = s.date < new Date()
 
 		String needCode, kind
 		List needArgs = []
@@ -109,9 +139,6 @@ class FxTagLib {
 		String need = message(code: needCode, args: needArgs)
 
 		def pct = { int n -> String.format(Locale.ROOT, '%.2f%%', n * 100.0 / scale) }
-		String accLabel = message(code: 'fx.gauge.accepted', args: [acc])
-		String penLabel = message(code: 'fx.gauge.available', args: [pen])
-		String wlLabel = message(code: 'fx.gauge.waitingList', args: [wl])
 		String minLabel = message(code: 'fx.gauge.min', args: [min])
 		String aria = [accLabel, penLabel, wlLabel, message(code: 'fx.gauge.maxPlaces', args: [max]), minLabel].join(', ')
 

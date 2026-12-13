@@ -65,7 +65,8 @@ class TeamsController {
 		// Get next sessions
 		def nextTraining = team.getNextSession(false)
 		def nextCompetition = team.getNextSession(true)
-		return [teamInstance: team, nextTraining: nextTraining, nextCompetition: nextCompetition, normalBlogEntriesTotal: team.countBlogEntries(false), normalUserBlogEntries: normalUserBlogEntries,
+		def nextSocial = team.getNextSocialSession()
+		return [teamInstance: team, nextTraining: nextTraining, nextCompetition: nextCompetition, nextSocial: nextSocial, normalBlogEntriesTotal: team.countBlogEntries(false), normalUserBlogEntries: normalUserBlogEntries,
 				stickyUserBlogEntries: stickyUserBlogEntries, params: params]
 	}
 

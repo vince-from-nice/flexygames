@@ -60,7 +60,7 @@
 	</section>
 
 	<nav class="fx-tabs fx-tabs--page" aria-label="${teamInstance.encodeAsHTML()}">
-		<g:each in="${[['blog', 'blog'], ['training', 'trainings'], ['competition', 'competitions'], ['members', 'members'], ['ranking', 'rankings']]}" var="tab">
+		<g:each in="${[['blog', 'blog'], ['training', 'trainings'], ['competition', 'competitions'], ['social', 'socialEvents'], ['members', 'members'], ['ranking', 'rankings']]}" var="tab">
 			<g:link action="show" id="${teamInstance.id}" params="[mode: tab[0]]" class="fx-tab" aria-current="${params.mode == tab[0] ? 'page' : 'false'}">
 				<g:message code="${tab[1]}" />
 				<g:if test="${tab[0] == 'members'}"><span class="fx-tab-count">(${teamInstance.members.size()})</span></g:if>
@@ -72,7 +72,7 @@
 		<g:if test="${params.mode=='blog'}">
 			<g:render template="showBlog" />
 		</g:if>
-		<g:if test="${params.mode=='competition' || params.mode=='training' }">
+		<g:if test="${params.mode=='competition' || params.mode=='training' || params.mode=='social'}">
 			<g:render template="showSessions" />
 		</g:if>
 		<g:if test="${params.mode=='members'}">
