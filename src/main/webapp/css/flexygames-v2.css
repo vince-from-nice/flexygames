@@ -2900,9 +2900,10 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 .fx-status-menu[open] > summary:hover { filter: none; }
 
 /* ---------- Playgrounds: a bigger map on large screens ---------- */
-/* List: the map grows with the screen height */
-@media (min-width: 1400px) {
-	.map-layout:not(.map-layout--place) .map { height: clamp(560px, 68vh, 900px); }
+/* List: beside the playgrounds, the map fills the screen under the title and stays there while the list scrolls */
+@media (min-width: 901px) {
+	/* 200px is the header, the title, the intro and a small margin under the card */
+	.map-layout:not(.map-layout--place) .map { height: calc(100vh - 200px); height: calc(100dvh - 200px); }
 }
 /* A playground: wide screens put the map across the page, the facts under it, then its teams as tiles */
 @media (min-width: 1200px) {
