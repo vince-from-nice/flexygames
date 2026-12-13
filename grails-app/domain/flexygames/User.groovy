@@ -453,7 +453,49 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		}
 		return score
 	}
-	
+
+	/** Registered players only, guests left out: for the players list, the statistics, the newest players. */
+	static List<User> listRegistered(Map params = [:]) {
+		User.where { guest == null || guest == false }.list(params)
+	}
+
+	static int countRegistered() {
+		User.where { guest == null || guest == false }.count()
+	}
+
+	/** The shared guest accounts, Guest01 first */
+	static List<User> listGuests() {
+		User.where { guest == true }.list(sort: 'username', order: 'asc')
+	}
+
+	/**
+	 * Registered players whose login, first name or last name contains every word of the query.
+	 * Fewer than two characters returns nothing, so a picker can suggest matches without listing the whole site.
+	 */
+	static List<User> searchRegistered(String query, int max = 12) {
+		String q = query?.trim()
+		if (!q || q.length() < 2) return []
+		if (q.length() > 40) q = q.substring(0, 40)
+		List<String> terms = q.split(/\s+/).collect { it.replaceAll('[%_\\\\]', '') }.findAll { it }.take(3)
+		if (!terms) return []
+		User.createCriteria().list(max: max, sort: 'username', order: 'asc') {
+			or {
+				isNull('guest')
+				eq('guest', false)
+			}
+			and {
+				for (String term : terms) {
+					String pattern = "%${term}%"
+					or {
+						ilike('username', pattern)
+						ilike('firstName', pattern)
+						ilike('lastName', pattern)
+					}
+				}
+			}
+		}
+	}
+
 	///////////////////////////////////////////////////////////////////////////
 	// System methods
 	///////////////////////////////////////////////////////////////////////////
@@ -472,20 +514,6 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     public String toString() {
         return getUsername()
     }
-
-	/** Registered players only, guests left out: for the players list, the statistics, the newest players. */
-	static List<User> listRegistered(Map params = [:]) {
-		User.where { guest == null || guest == false }.list(params)
-	}
-
-	static int countRegistered() {
-		User.where { guest == null || guest == false }.count()
-	}
-
-	/** The shared guest accounts, Guest01 first */
-	static List<User> listGuests() {
-		User.where { guest == true }.list(sort: 'username', order: 'asc')
-	}
 
 	void valueBound(HttpSessionBindingEvent event) {
 		Holders.grailsApplication.mainContext.authService.logonUser(this)

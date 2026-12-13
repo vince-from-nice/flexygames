@@ -384,7 +384,122 @@
 		}).catch(fail);
 	}
 
+	// Type a login, a first name or a last name, then open that player (their stats, or their profile)
+	function initPlayerSearch(box) {
+		var input = box.querySelector('.fx-player-search-input');
+		var list = box.querySelector('.fx-player-search-list');
+		var searchUrl = box.getAttribute('data-search-url');
+		var openUrl = box.getAttribute('data-open-url');
+		var emptyLabel = box.getAttribute('data-empty');
+		var timer = null;
+		var request = 0;
+		var active = -1;
+
+		function closeList() {
+			list.hidden = true;
+			list.innerHTML = '';
+			input.setAttribute('aria-expanded', 'false');
+			input.removeAttribute('aria-activedescendant');
+			active = -1;
+		}
+
+		function setActive(index, scroll) {
+			var options = list.querySelectorAll('[role="option"]');
+			if (!options.length) return;
+			if (index < 0) index = options.length - 1;
+			if (index >= options.length) index = 0;
+			active = index;
+			options.forEach(function (option, i) {
+				option.classList.toggle('is-active', i === active);
+			});
+			input.setAttribute('aria-activedescendant', options[active].id);
+			if (scroll) options[active].scrollIntoView({ block: 'nearest' });
+		}
+
+		function openPlayer(id) {
+			window.location = openUrl + '/' + id;
+		}
+
+		function render(players) {
+			list.innerHTML = '';
+			active = -1;
+			input.removeAttribute('aria-activedescendant');
+			if (!players.length) {
+				var empty = document.createElement('li');
+				empty.className = 'fx-player-search-empty';
+				empty.textContent = emptyLabel;
+				list.appendChild(empty);
+			} else {
+				players.forEach(function (player, i) {
+					var item = document.createElement('li');
+					var name = [player.firstName, player.lastName].filter(Boolean).join(' ');
+					var login = document.createElement('strong');
+					item.id = list.id + 'Opt' + i;
+					item.setAttribute('role', 'option');
+					item.setAttribute('data-id', player.id);
+					item.setAttribute('aria-label', name ? player.username + ', ' + name : player.username);
+					login.textContent = player.username;
+					item.appendChild(login);
+					if (name) {
+						var extra = document.createElement('span');
+						extra.textContent = name;
+						item.appendChild(extra);
+					}
+					item.addEventListener('mouseenter', function () { setActive(i, false); });
+					// mousedown keeps the field focused, so blur does not close the list before the choice
+					item.addEventListener('mousedown', function (event) {
+						event.preventDefault();
+						openPlayer(player.id);
+					});
+					list.appendChild(item);
+				});
+			}
+			list.hidden = false;
+			input.setAttribute('aria-expanded', 'true');
+		}
+
+		input.addEventListener('input', function () {
+			window.clearTimeout(timer);
+			var q = input.value.trim();
+			if (q.length < 2) {
+				closeList();
+				return;
+			}
+			timer = window.setTimeout(function () {
+				var ticket = ++request;
+				var url = searchUrl + (searchUrl.indexOf('?') >= 0 ? '&' : '?') + 'q=' + encodeURIComponent(q);
+				fetch(url, { headers: { 'Accept': 'application/json' } })
+					.then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+					.then(function (players) { if (ticket === request) render(players); })
+					.catch(function () { if (ticket === request) closeList(); });
+			}, 200);
+		});
+
+		input.addEventListener('keydown', function (event) {
+			if (list.hidden) return;
+			if (event.key === 'ArrowDown') {
+				event.preventDefault();
+				setActive(active + 1, true);
+			} else if (event.key === 'ArrowUp') {
+				event.preventDefault();
+				setActive(active - 1, true);
+			} else if (event.key === 'Escape') {
+				closeList();
+			} else if (event.key === 'Enter') {
+				var options = list.querySelectorAll('[role="option"]');
+				var chosen = active >= 0 ? options[active] : (options.length === 1 ? options[0] : null);
+				if (chosen) {
+					event.preventDefault();
+					openPlayer(chosen.getAttribute('data-id'));
+				}
+			}
+		});
+
+		input.addEventListener('blur', function () { window.setTimeout(closeList, 150); });
+	}
+
 	document.addEventListener('DOMContentLoaded', function () {
+		document.querySelectorAll('.fx-player-search').forEach(initPlayerSearch);
 		document.querySelectorAll('.fx-weather[data-lat]').forEach(initWeather);
 		// Confirmation fields (password, email): the browser shows the message under the field when they differ
 		document.querySelectorAll('[data-fx-same-as]').forEach(function (copy) {

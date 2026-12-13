@@ -59,6 +59,14 @@ class PlayerController {
 		render  json as JSON
 	}
 
+	/** Suggestions for the player pickers: login, first name or last name. */
+	def search() {
+		def users = User.searchRegistered(params.q)
+		render users.collect { u ->
+			[id: u.id, username: u.username, firstName: u.firstName ?: '', lastName: u.lastName ?: '']
+		} as JSON
+	}
+
 	def show() {
 		def playerInstance = User.get(params.id)
 		if (!playerInstance) {

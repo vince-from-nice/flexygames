@@ -3027,6 +3027,36 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 .fx-session-list.hide-canceled:not(.hide-past):not(:has(.fx-session:not(.is-canceled))) .fx-all-hidden { display: block; }
 .fx-session-list.hide-past.hide-canceled:not(:has(.fx-session:not(.is-past):not(.is-canceled))) .fx-all-hidden { display: block; }
 
+/* ---------- Statistics: search a player by login, first name or last name instead of listing everyone ---------- */
+.fx-player-search { position: relative; display: grid; gap: 8px; }
+.fx-player-search label { font-size: 0.85rem; font-weight: 600; }
+.fx-player-search-input { width: 100%; }
+.fx-player-search-list {
+	position: absolute;
+	z-index: 5;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	max-height: 280px;
+	margin: 0;
+	padding: 4px;
+	overflow: auto;
+	list-style: none;
+	background: var(--surface);
+	border: 1px solid var(--gray-300);
+	border-radius: var(--radius-small);
+	box-shadow: var(--shadow);
+}
+.fx-player-search-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 10px; border-radius: 8px; }
+.fx-player-search-list li[role="option"] { cursor: pointer; }
+.fx-player-search-list li.is-active { background: var(--gray-100); }
+.fx-player-search-list li span { color: var(--gray-500); font-size: 0.85rem; }
+.fx-player-search-empty { color: var(--gray-500); cursor: default; }
+/* The list hangs out of its block and must stay above whatever follows */
+.fx-player-search:focus-within,
+.chart-grid > .card:focus-within { position: relative; z-index: 2; }
+.fx-list-filters .fx-player-search { max-width: 28rem; }
+
 /* ---------- Club themes: the FlexyGames logo in the club's colours ----------
    flexygames-logo-ink.png (the lettering and the outlines) and flexygames-logo-swoosh.png (the inside of the swoosh) are the
    two colours of the logo as masks: each layer paints one of them. The image stays in place, invisible, for its size and alt. */

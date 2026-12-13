@@ -40,10 +40,16 @@
 		</section>
 		<section class="card">
 			<h2><g:message code="statistics.users.title" /></h2>
-			<g:form name="usersForm" controller="player" action="stats" method="get" class="stacked-form">
-				<label for="userId"><g:message code="statistics.users.select" /></label>
-				<g:select id="userId" name="id" from="${flexygames.User.listRegistered(sort: 'username')}" optionKey="id" onChange="document.getElementById('usersForm').submit();" noSelection="['':'']"/>
-			</g:form>
+			<div class="fx-player-search"
+				data-search-url="${createLink(controller: 'player', action: 'search')}"
+				data-open-url="${createLink(controller: 'player', action: 'stats')}"
+				data-empty="${message(code: 'statistics.users.none').encodeAsHTML()}">
+				<label for="userSearch"><g:message code="statistics.users.select" /></label>
+				<input type="search" id="userSearch" class="fx-player-search-input" autocomplete="off" autocapitalize="none" spellcheck="false"
+					placeholder="${message(code: 'statistics.users.placeholder').encodeAsHTML()}"
+					role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="userSearchList" />
+				<ul id="userSearchList" class="fx-player-search-list" role="listbox" hidden></ul>
+			</div>
 		</section>
 
 		<g:render template="barChart" model="[title: message(code: 'statistics.global.participants'), items: participants]" />
