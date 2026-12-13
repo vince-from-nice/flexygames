@@ -1566,6 +1566,11 @@ html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-t
 .fx-field input[type="number"] { max-width: 120px; }
 .fx-field input:focus, .fx-field select:focus, .fx-field textarea:focus { outline: 3px solid var(--sky-300); outline-offset: 1px; border-color: var(--navy-500); }
 .fx-form input[type="submit"] { align-self: flex-start; min-height: 44px; }
+.fx-admin-page { display: flex; flex-direction: column; gap: 16px; max-width: 42rem; }
+.fx-admin-page > .fx-card { margin-bottom: 0; }
+.fx-admin-page .fx-admin-results { width: 100%; margin-top: 16px; border-collapse: collapse; }
+.fx-admin-page .fx-admin-results td { padding: 6px 10px 6px 0; vertical-align: top; }
+.fx-admin-duplicate select:disabled { opacity: 0.65; cursor: not-allowed; }
 
 .fx-session-page td.carpool-action { text-align: left; vertical-align: top; }
 
