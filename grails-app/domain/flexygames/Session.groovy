@@ -171,6 +171,12 @@ class Session implements Comparable {
 		return result
 	}
 	
+	/** The line-up created first. A new scoresheet copies its players and its team names. */
+	Composition getFirstComposition() {
+		if (!compositions) return null
+		return compositions.min { it.id ?: Long.MAX_VALUE }
+	}
+
 	List<User> getEffectiveParticipants() {
         def result = []
         participations.each { p ->

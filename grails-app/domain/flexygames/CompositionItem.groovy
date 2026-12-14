@@ -1,12 +1,21 @@
 package flexygames
 
 class CompositionItem implements Comparable<CompositionItem> {
-	
+
 	int x
 	int y
+	/** True for sub-team A (bottom half, or the session's side in an official match), false for sub-team B. None on line-ups saved before sub-teams: the half of the pitch decides. */
+	Boolean teamA
 
     static constraints = {
+		teamA nullable: true
     }
+
+	/** Team A, including older line-ups that only stored the position (the bottom half is team A). */
+	boolean isOnTeamA() {
+		if (teamA != null) return teamA
+		return y >= 500
+	}
 	
 	static belongsTo = [composition: Composition, player: User]
 

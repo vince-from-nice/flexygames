@@ -1443,6 +1443,34 @@ html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-t
 .fx-compo-actions .btn { flex: 1; min-height: 44px; justify-content: center; }
 .fx-compo-delete { margin: 0; text-align: right; }
 
+/* Team names sit against the half they name: B above the pitch, A below it */
+.fx-board {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 100%;
+	max-width: 460px;
+	margin: 0 auto;
+}
+
+.fx-side {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-height: 28px;
+	padding-left: 10px;
+	border-left: 4px solid var(--navy-700);
+}
+
+.fx-side--b { border-left-color: #e0a100; }
+.fx-side-label { font-size: 0.92rem; font-weight: 700; color: var(--text-strong); }
+.fx-side-edit { display: none; flex: 1; min-width: 0; }
+.fx-compo.is-editing .fx-side-edit { display: block; }
+.fx-compo.is-editing .fx-side-label { display: none; }
+.fx-side-edit input { width: 100%; min-height: 44px; font-size: 1rem; }
+.fx-side-hint { width: 100%; margin: 0; }
+
 /* The pitch keeps its proportions; players are placed in percent of its size */
 .fx-pitch {
 	position: relative;
@@ -1453,6 +1481,104 @@ html:has(.fx-jump) [id].fx-card, html:has(.fx-jump) .fx-anchor { scroll-margin-t
 	border-radius: 12px;
 	touch-action: manipulation;
 }
+
+.fx-board .fx-pitch { max-width: none; margin: 0; }
+
+/* ---------- Scoresheet: two teams, players dragged from one to the other, goals or points ---------- */
+
+.fx-sheet-add { margin: 0; }
+.fx-sheet-add .btn { min-height: 44px; }
+.fx-sheet-list { display: flex; flex-direction: column; gap: 16px; }
+.fx-round {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px;
+	border: 1px solid var(--gray-200);
+	border-radius: 14px;
+	background: var(--surface-alt);
+	scroll-margin-top: 64px;
+}
+.fx-sheet-form { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.fx-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fx-sheet-title h3 { margin: 0; font-size: 1.05rem; }
+.fx-sheet-help { display: none; margin: 0; }
+.fx-round.is-editing .fx-sheet-help { display: block; }
+.fx-round.is-editing .fx-sheet-head .btn[data-fx-sheet-edit] { display: none; }
+.fx-sheet-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.fx-sheet-team {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	padding: 8px 6px;
+	border: 1px solid var(--gray-200);
+	border-top: 4px solid var(--navy-700);
+	border-radius: 12px;
+	background: var(--surface);
+}
+.fx-sheet-team--b { border-top-color: #e0a100; }
+.fx-sheet-team h4 { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 0.78rem; }
+.fx-sheet-team-label { flex: 1; min-width: 0; }
+.fx-sheet-team-edit { display: none; flex: 1; min-width: 0; }
+.fx-round.is-editing .fx-sheet-team-edit { display: block; }
+.fx-round.is-editing .fx-sheet-team-label { display: none; }
+.fx-sheet-team-edit input { width: 100%; min-height: 44px; font-size: 1rem; }
+.fx-sheet-team-score { font-size: 1rem; flex: none; }
+.fx-sheet-team.is-ahead .fx-sheet-team-score { color: var(--green-700); }
+.fx-sheet-team.is-behind .fx-sheet-team-score { color: var(--red-700); }
+.fx-sheet-players { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fx-round.is-editing .fx-sheet-players { min-height: 52px; border-radius: 10px; }
+.fx-sheet-players.is-target { outline: 3px solid var(--sky-300); }
+.fx-sheet-empty { display: none; margin: 0; font-size: 0.85rem; color: var(--gray-500); }
+.fx-sheet-players.is-empty + .fx-sheet-empty { display: block; }
+.fx-sheet-player {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 28px;
+	padding: 1px 2px;
+	border-radius: 8px;
+}
+.fx-sheet-player img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: var(--surface-alt); flex: none; }
+.fx-sheet-player-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 0.75rem; }
+.fx-round.is-editing .fx-sheet-player { cursor: grab; touch-action: none; background: var(--surface-alt); }
+.fx-sheet-player.is-selected { outline: 3px solid var(--sky-300); }
+.fx-sheet-player.is-dragging { position: relative; z-index: 40; cursor: grabbing; opacity: 0.9; }
+.fx-sheet-points:not([hidden]) { display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: 0.75rem; font-weight: 700; }
+.fx-round.is-editing .fx-sheet-player .fx-sheet-points { display: none; }
+.fx-action-icon { width: 16px; height: 16px; flex: none; }
+.fx-sheet-stepper { display: none; align-items: center; gap: 4px; }
+.fx-round.is-editing [data-fx-zone="a"] .fx-sheet-stepper,
+.fx-round.is-editing [data-fx-zone="b"] .fx-sheet-stepper,
+.fx-round.is-editing .fx-sheet-team-actions .fx-sheet-stepper { display: inline-flex; }
+.fx-sheet-stepper button {
+	width: 36px;
+	height: 36px;
+	border: 1px solid var(--gray-300);
+	border-radius: 8px;
+	background: var(--surface);
+	color: var(--text-strong);
+	font: inherit;
+	font-size: 1.2rem;
+	line-height: 1;
+	cursor: pointer;
+}
+.fx-sheet-stepper button:focus-visible { outline: 3px solid var(--sky-300); outline-offset: 1px; }
+.fx-sheet-team-actions { display: none; align-items: flex-start; justify-content: space-between; gap: 4px; margin: 0; }
+.fx-sheet-team-actions.is-scored,
+.fx-round.is-editing .fx-sheet-team-actions { display: flex; }
+.fx-round.is-editing .fx-sheet-team-actions .fx-sheet-points { display: none; }
+.fx-sheet-team-actions-label { flex: 1; min-width: 0; font-size: 0.68rem; line-height: 1.25; color: var(--gray-700); }
+.fx-sheet-bench { padding: 10px; border: 1px dashed var(--gray-300); border-radius: 12px; background: var(--surface); }
+.fx-sheet-bench.is-empty { display: none; }
+.fx-round.is-editing .fx-sheet-bench { display: block; }
+.fx-sheet-bench h4 { margin: 0 0 6px; font-size: 0.85rem; color: var(--gray-700); }
+.fx-sheet-actions { display: none; gap: 8px; }
+.fx-round.is-editing .fx-sheet-actions { display: flex; }
+.fx-sheet-actions .btn { flex: 1; min-height: 44px; justify-content: center; }
+.fx-sheet-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fx-sheet-tools form { margin: 0; }
 
 .fx-pitch--foot {
 	color: rgba(255, 255, 255, 0.75);
