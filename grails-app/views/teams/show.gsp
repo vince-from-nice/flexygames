@@ -35,7 +35,6 @@
 			<div><dt><g:message code="team.stats.totalOfMembers" /></dt><dd>${teamInstance.members.size()}</dd></div>
 			<div><dt><g:message code="team.stats.totalOfSessions" /></dt><dd>${teamInstance.countSessions()}</dd></div>
 			<div><dt><g:message code="team.stats.totalOfEffectiveSessions" /></dt><dd>${teamInstance.countAllEffectiveSessions()}</dd></div>
-			<div><dt><g:message code="team.stats.totalOfParticipations" /></dt><dd>${teamInstance.countAllParticipations()}</dd></div>
 			<div><dt><g:message code="team.stats.totalOfEffectiveParticipations" /></dt><dd>${teamInstance.countAllEffectiveParticipations()}</dd></div>
 		</dl>
 

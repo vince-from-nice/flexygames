@@ -1925,6 +1925,13 @@ select option:disabled { color: var(--gray-500); }
 .fx-team-id .team-monogram.team-logo-large { flex: none; width: 110px; height: 110px; max-width: none; max-height: none; border-radius: 18px; font-size: 2rem; }
 .fx-team-id-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .fx-team-id h1 { margin: 0; font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 600;  line-height: 1.15; overflow-wrap: anywhere; }
+
+/* On a phone the large logo would eat the row and crush the name beside it */
+@media (max-width: 759px) {
+	.fx-team-id { flex-direction: column; align-items: flex-start; gap: 12px; }
+	.fx-team-id .team-logo-large { max-width: 120px; max-height: 120px; }
+	.fx-team-id .team-monogram.team-logo-large { width: 88px; height: 88px; font-size: 1.6rem; }
+}
 .fx-team-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--gray-700); font-weight: 600; }
 .fx-team-meta a { overflow-wrap: anywhere; }
 
