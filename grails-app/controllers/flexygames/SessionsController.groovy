@@ -139,11 +139,11 @@ class SessionsController {
 		// Prepare data about votes of participants (move it to the Vote domain class) ?
 		def currentVotes = null
 		def participantsByScore = []
-		def effectivePlayers = session.getEffectiveParticipants()
-		if (effectivePlayers.size() > 0) {
+		def votingPlayers = session.approvedParticipants
+		if (votingPlayers.size() > 0) {
 			// Fetch all relevant votes in one query
-			def allVotes = Vote.findAllBySessionAndPlayerInList(session, effectivePlayers)
-			effectivePlayers.each { player ->
+			def allVotes = Vote.findAllBySessionAndPlayerInList(session, votingPlayers)
+			votingPlayers.each { player ->
 				int score = 0
 				//def votes = Vote.findAllBySessionAndPlayer(session, player)
 				def votes = allVotes.grep { it.player == player }

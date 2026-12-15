@@ -3058,6 +3058,11 @@ table.carpool-layout > tbody > tr > td {
 	height: 28px;
 }
 
+.score-list .player-name {
+	font-size: 0.8rem;
+	line-height: 1.2;
+}
+
 .vote-form {
 	display: grid;
 	gap: 12px;
