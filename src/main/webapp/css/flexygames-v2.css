@@ -2669,14 +2669,20 @@ input[type="submit"].fx-link-danger, input[type="submit"].fx-link-danger:hover {
 
 /* ---------- Large screens (4K and wide monitors): a wider page, and a slightly bigger text on the widest ones ---------- */
 body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px */
+@media (min-width: 1440px) {
+	/* The session page uses the empty margin of a wide monitor, so the status and its note have room */
+	body:has(.fx-session-page) { --container: 1400px; }
+}
 @media (min-width: 1800px) {
 	:root { --container: 1520px; }
+	body:has(.fx-session-page) { --container: 1520px; }
 	/* Session page: still two columns, a wider side column for the compositions and the comments */
 	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 460px; }
 }
 @media (min-width: 2400px) {
 	:root { --container: 1760px; }
 	html { font-size: 112.5%; }
+	body:has(.fx-session-page) { --container: 1760px; }
 	.fx-session-layout { grid-template-columns: minmax(0, 1fr) 500px; }
 }
 
@@ -2819,7 +2825,7 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 /* Columns of the same width on every row, so that the rows line up: player, history, then status over the last update */
 .fx-players.is-expanded .fx-player > summary {
 	display: grid;
-	grid-template-columns: 44px 170px minmax(0, 1fr) 216px auto;
+	grid-template-columns: 44px 168px minmax(176px, 1fr) minmax(248px, 1.15fr) auto;
 	align-items: center;
 	gap: 16px;
 	padding: 12px 14px;
@@ -2827,7 +2833,7 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 }
 .fx-players.is-expanded .fx-player-who { min-width: 0; max-width: none; }
 @container (min-width: 900px) {
-	.fx-players.is-expanded .fx-player > summary { grid-template-columns: 48px 200px minmax(0, 1fr) 240px auto; gap: 20px; }
+	.fx-players.is-expanded .fx-player > summary { grid-template-columns: 48px 190px minmax(200px, 0.9fr) minmax(300px, 1.35fr) auto; gap: 20px; }
 }
 .fx-players.is-expanded .fx-player > summary .fx-chevron,
 .fx-players.is-expanded .fx-player-details { display: none; }
@@ -2954,7 +2960,7 @@ body { font-size: 1rem; } /* follows the root size below instead of a fixed 16px
 /* Status over the update, centred, with the same separator as the history */
 .fx-players.is-expanded .fx-player-side { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; align-self: stretch; padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--row, var(--gray-300)) 30%, transparent); }
 .fx-players.is-expanded .fx-player-stats { padding-left: 16px; }
-.fx-player-side .fx-player-meta { display: flex; }
+.fx-player-side .fx-player-meta { display: flex; align-self: stretch; }
 .fx-players.is-expanded .fx-player-who { max-width: none; }
 .fx-player-side .fx-player-state { display: flex; }
 

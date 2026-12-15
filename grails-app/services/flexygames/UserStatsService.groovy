@@ -87,4 +87,50 @@ class UserStatsService {
             user.setCommentCounter(SessionComment.findAllByUser(user).size() + BlogComment.findAllByUser(user).size())
         }
     }
+
+    /** Moves the denormalized counters the way a status change does. The participation already has its new status. */
+    void adjustUserCounters(User player, String oldStatus, Participation participation) {
+        String newStatus = participation.statusCode
+        Participation previous = new Participation(statusCode: oldStatus)
+
+        if (previous.isEffective() && !participation.isEffective()) {
+            player.participationCounter = (player.participationCounter ?: 0) - 1
+        }
+        if (!previous.isEffective() && participation.isEffective()) {
+            player.participationCounter = (player.participationCounter ?: 0) + 1
+        }
+
+        if (newStatus == Participation.Status.UNDONE.code) {
+            player.absenceLastDate = participation.session.date
+            player.absenceCounter = (player.absenceCounter ?: 0) + 1
+        }
+        if (newStatus == Participation.Status.DONE_LATE.code) {
+            player.delayLastDate = participation.session.date
+            player.delayCounter = (player.delayCounter ?: 0) + 1
+        }
+        if (newStatus == Participation.Status.DONE_BAD.code) {
+            player.gateCrashLastDate = participation.session.date
+            player.gateCrashCounter = (player.gateCrashCounter ?: 0) + 1
+        }
+        if (newStatus == Participation.Status.WAITING_LIST.code) {
+            player.waitingListLastDate = participation.session.date
+            player.waitingListCounter = (player.waitingListCounter ?: 0) + 1
+        }
+        if (oldStatus == Participation.Status.UNDONE.code) {
+            player.absenceLastDate = null
+            player.absenceCounter = (player.absenceCounter ?: 0) - 1
+        }
+        if (oldStatus == Participation.Status.DONE_LATE.code) {
+            player.delayLastDate = null
+            player.delayCounter = (player.delayCounter ?: 0) - 1
+        }
+        if (oldStatus == Participation.Status.DONE_BAD.code) {
+            player.gateCrashLastDate = null
+            player.gateCrashCounter = (player.gateCrashCounter ?: 0) - 1
+        }
+        if (oldStatus == Participation.Status.WAITING_LIST.code) {
+            player.waitingListLastDate = null
+            player.waitingListCounter = (player.waitingListCounter ?: 0) - 1
+        }
+    }
 }

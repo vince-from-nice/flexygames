@@ -17,7 +17,8 @@ class SessionsService {
 	MessageSource messageSource
 	
 	def mailerService
-	
+
+	def userStatsService
 
 	def join(User user, Session session) throws Exception {
 		// Check if the session is not in the past
@@ -254,54 +255,11 @@ class SessionsService {
 		}
 
 		///////////////////////////////////////////////////////////////////////////////////////////
-		// Statistics update
+		// Statistics and compositions update
 		///////////////////////////////////////////////////////////////////////////////////////////
 
 		User updatedUser = participation.player
-		def oldParticipation = new Participation(statusCode: oldStatusCode)
-
-		// If previous status was effective but new status is not, decrement player part counter
-		if (oldParticipation.isEffective() && !participation.isEffective()) {
-			updatedUser.participationCounter -= 1
-		}
-		// If new status is effective but old status was not, increment player part counter
-		if (!oldParticipation.isEffective() && participation.isEffective()) {
-			updatedUser.participationCounter += 1
-		}
-
-		// Update status counter with its last date
-		if (newStatus == Participation.Status.UNDONE.code) {
-			updatedUser.absenceLastDate = participation.session.date
-			updatedUser.absenceCounter += 1
-		}
-		if (newStatus == Participation.Status.DONE_LATE.code) {
-			updatedUser.delayLastDate = participation.session.date
-			updatedUser.delayCounter += 1
-		}
-		if (newStatus == Participation.Status.DONE_BAD.code) {
-			updatedUser.gateCrashLastDate = participation.session.date
-			updatedUser.gateCrashCounter += 1
-		}
-		if (newStatus == Participation.Status.WAITING_LIST.code) {
-			updatedUser.waitingListLastDate = participation.session.date
-			updatedUser.waitingListCounter += 1
-		}
-		if (oldStatusCode == Participation.Status.UNDONE.code) {
-			updatedUser.absenceLastDate = null
-			updatedUser.absenceCounter -= 1
-		}
-		if (oldStatusCode == Participation.Status.DONE_LATE.code) {
-			updatedUser.delayLastDate = null
-			updatedUser.delayCounter -= 1
-		}
-		if (oldStatusCode == Participation.Status.DONE_BAD.code) {
-			updatedUser.gateCrashLastDate = null
-			updatedUser.gateCrashCounter -= 1
-		}
-		if (oldStatusCode == Participation.Status.WAITING_LIST.code) {
-			updatedUser.waitingListLastDate = null
-			updatedUser.waitingListCounter -= 1
-		}
+		userStatsService.adjustUserCounters(updatedUser, oldStatusCode, participation)
 
 		if (!updatedUser) {
 			throw new Exception("Error on updating user : " + participation.player.errors)
