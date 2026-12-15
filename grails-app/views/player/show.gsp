@@ -58,14 +58,12 @@
 
 	<section class="fx-card">
 		<h2 class="fx-card-title"><g:message code="player.show.activity" /></h2>
-		<g:set var="userParticipations" value="${playerInstance.getActiveParticipations(['max': (params.max ? params.max : 10), 'offset': params.offset])}" />
 		<g:if test="${userParticipations.size() > 0}">
 			<g:render template="/player/activity" model="['userParticipations': userParticipations]" />
 		</g:if>
 		<g:else>
 			<p class="fx-hint"><g:message code="player.show.noParticipations" /></p>
 		</g:else>
-		<g:set var="activityTotal" value="${playerInstance.countAllActiveParticipations()}" />
 		<g:if test="${activityTotal > (params.int('max') ?: 10)}">
 			<div class="pagination">
 				<g:paginate total="${activityTotal}" id="${playerInstance.id}" />

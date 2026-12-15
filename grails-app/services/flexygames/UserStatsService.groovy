@@ -70,6 +70,21 @@ class UserStatsService {
             }
         }
 
+        def countedStatuses = [
+                Participation.Status.DONE_GOOD,
+                Participation.Status.UNDONE,
+                Participation.Status.DONE_LATE,
+                Participation.Status.DONE_BAD,
+                Participation.Status.REMOVED,
+                Participation.Status.WAITING_LIST,
+                Participation.Status.REQUESTED
+        ]
+        userStats.participationCountByStatus = countedStatuses.collectEntries { status ->
+            [(status.code()): countParticipationsByStatus(player, status.code())]
+        }
+        userStats.requestedCarpools = countRequestedCarpools(player)
+        userStats.approvedCarpools = countApprovedCarpools(player)
+
         return userStats
     }
 
@@ -77,12 +92,12 @@ class UserStatsService {
     def refreshCountersForAllUsers() {
         for (User user in User.getAll()) {
             user.setParticipationCounter(user.getEffectiveParticipations().size())
-            user.setAbsenceCounter(user.countParticipationsByStatus(Participation.Status.UNDONE.code()))
-            user.setGateCrashCounter(user.countParticipationsByStatus(Participation.Status.DONE_BAD.code()))
-            user.setDelayCounter(user.countParticipationsByStatus(Participation.Status.DONE_LATE.code()))
-            user.setWaitingListCounter(user.countParticipationsByStatus(Participation.Status.WAITING_LIST.code()))
+            user.setAbsenceCounter(countParticipationsByStatus(user, Participation.Status.UNDONE.code()))
+            user.setGateCrashCounter(countParticipationsByStatus(user, Participation.Status.DONE_BAD.code()))
+            user.setDelayCounter(countParticipationsByStatus(user, Participation.Status.DONE_LATE.code()))
+            user.setWaitingListCounter(countParticipationsByStatus(user, Participation.Status.WAITING_LIST.code()))
             user.setVoteCounter(user.getVotes().size())
-            user.setVotingScoreCounter(user.getVotingScore())
+            user.setVotingScoreCounter(getVotingScore(user))
             user.setActionCounter(user.getActions().size())
             user.setCommentCounter(SessionComment.findAllByUser(user).size() + BlogComment.findAllByUser(user).size())
         }
@@ -132,5 +147,220 @@ class UserStatsService {
             player.waitingListLastDate = null
             player.waitingListCounter = (player.waitingListCounter ?: 0) - 1
         }
+    }
+
+    def countRequestedCarpools(User player) {
+        return CarpoolRequest.countByEnquirer(player)
+    }
+
+    def countApprovedCarpools(User player) {
+        def q = CarpoolRequest.where { driver.driver == player }
+        return q.count()
+    }
+
+    def getActionsBySessionRound(User player, SessionRound sr) {
+        def result = []
+        player.actions.each { action ->
+            if (action.sessionRound.id == sr.id) {
+                result << action
+            }
+        }
+        return result
+    }
+
+    def getActionsBySessionGroup(User player, SessionGroup group) {
+        def result = []
+        player.actions.each { action ->
+            if (group.id in action.sessionRound.session.group.id) {
+                result << action
+            }
+        }
+        return result
+    }
+
+    def getActionsByTeam(User player, Team team) {
+        def result = []
+        player.actions.each { action ->
+            if (team.id in action.sessionRound.session.group.defaultTeams*.id) {
+                result << action
+            }
+        }
+        return result
+    }
+
+    int countAllActiveParticipations(User player) {
+        return Participation.countByPlayerAndStatusCodeNotEqual(player, Participation.Status.REQUESTED.code())
+    }
+
+    List<Participation> getActiveParticipations(User player, params) {
+        return Participation.findAllByPlayerAndStatusCodeNotEqual(player, Participation.Status.REQUESTED.code(), [sort: "session.date", order: 'desc', offset: params.offset, max: params.max])
+    }
+
+    List<Participation> getEffectiveParticipationsBySessionGroup(User player, group) {
+        def result = []
+        player.getEffectiveParticipations().each { p ->
+            if (group.id in p.session.group.id) {
+                result << p
+            }
+        }
+        return result
+    }
+
+    List<Participation> getEffectiveParticipationsByTeam(User player, Team team) {
+        def result = []
+        player.getEffectiveParticipations().each { p ->
+            if (team.id in p.session.group.defaultTeams*.id) {
+                result << p
+            }
+        }
+        return result
+    }
+
+    SortedSet<Participation> getParticipationsByStatus(User player, statusCodes) {
+        return player.participations.grep { it.statusCode in statusCodes }
+    }
+
+    int countParticipationsByStatus(User player, String statusCode) {
+        Participation.countByPlayerAndStatusCode(player, statusCode)
+    }
+
+    List<Participation> getParticipationsByStatusAndTeam(User player, statusCodes, Team team) {
+        def result = []
+        getParticipationsByStatus(player, statusCodes).each { p ->
+            if (team.id in p.session.group.defaultTeams*.id) {
+                result << p
+            }
+        }
+        return result
+    }
+
+    List<Participation> getParticipationsByStatusAndSessionGroup(User player, statusCodes, SessionGroup sessionGroup) {
+        def result = []
+        getParticipationsByStatus(player, statusCodes).each { p ->
+            if (sessionGroup.id == p.session.group.id) {
+                result << p
+            }
+        }
+        return result
+    }
+
+    List<SessionRound> getRoundsByTeam(User player, team) {
+        def result = []
+        player.participations.each { p ->
+            if (team.id in p.session.group.defaultTeams*.id) {
+                p.session.rounds.each { r ->
+                    if (player in r.playersForTeamA || player in r.playersForTeamB) result << r
+                }
+            }
+        }
+        return result
+    }
+
+    List<SessionRound> getRoundsBySessionGroup(User player, group) {
+        def result = []
+        player.participations.each { p ->
+            if (group.id == p.session.group.id) {
+                p.session.rounds.each { r ->
+                    if (player in r.playersForTeamA || player in r.playersForTeamB) result << r
+                }
+            }
+        }
+        return result
+    }
+
+    List<SessionRound> getWins(User player) {
+        def result = []
+        player.participations.each { p ->
+            result += p.wins
+        }
+        return result
+    }
+
+    List<SessionRound> getDraws(User player) {
+        def result = []
+        player.participations.each { p ->
+            result += p.draws
+        }
+        return result
+    }
+
+    List<SessionRound> getDefeats(User player) {
+        def result = []
+        player.participations.each { p ->
+            result += p.defeats
+        }
+        return result
+    }
+
+    List<SessionRound> getWinsByTeam(User player, team) {
+        def result = []
+        player.participations.each { p ->
+            if (team.id in p.session.group.defaultTeams*.id) result += p.wins
+        }
+        return result
+    }
+
+    List<SessionRound> getDrawsByTeam(User player, team) {
+        def result = []
+        player.participations.each { p ->
+            if (team.id in p.session.group.defaultTeams*.id) result += p.draws
+        }
+        return result
+    }
+
+    List<SessionRound> getDefeatsByTeam(User player, team) {
+        def result = []
+        player.participations.each { p ->
+            if (team.id in p.session.group.defaultTeams*.id) result += p.defeats
+        }
+        return result
+    }
+
+    List<SessionRound> getWinsBySessionGroup(User player, group) {
+        def result = []
+        player.participations.each { p ->
+            if (group.id == p.session.group.id) result += p.wins
+        }
+        return result
+    }
+
+    List<SessionRound> getDrawsBySessionGroup(User player, group) {
+        def result = []
+        player.participations.each { p ->
+            if (group.id == p.session.group.id) result += p.draws
+        }
+        return result
+    }
+
+    List<SessionRound> getDefeatsBySessionGroup(User player, group) {
+        def result = []
+        player.participations.each { p ->
+            if (group.id == p.session.group.id) result += p.defeats
+        }
+        return result
+    }
+
+    def getVotingScore(User player) {
+        int score = 0
+        player.receivedVotes.each { v ->
+            score += v.score
+        }
+        return score
+    }
+
+    def getVotingScoreByTeam(User player, team) {
+        int score = 0
+        player.receivedVotes.each { v ->
+            if (team.id in v.session.group.defaultTeams*.id) score += v.score
+        }
+        return score
+    }
+
+    def getVotingScoreBySessionGroup(User player, group) {
+        int score = 0
+        player.receivedVotes.each { v ->
+            if (group.id == v.session.group.id) score += v.score
+        }
+        return score
     }
 }

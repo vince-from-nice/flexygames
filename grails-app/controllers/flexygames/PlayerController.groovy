@@ -74,7 +74,12 @@ class PlayerController {
 			redirect(action: "list")
 		}
 		else {
-			render(view: 'show', model: [playerInstance: playerInstance])
+			def activityParams = [max: (params.max ? params.max : 10), offset: params.offset]
+			render(view: 'show', model: [
+					playerInstance: playerInstance,
+					userParticipations: userStatsService.getActiveParticipations(playerInstance, activityParams),
+					activityTotal: userStatsService.countAllActiveParticipations(playerInstance)
+			])
 		}
 	}
 
@@ -90,7 +95,8 @@ class PlayerController {
 				if (!group) {
 					flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player'), params.id])}"
 				}
-				return render(view: 'statsForGroup', model: [playerInstance: player, group: group])
+				def userParticipations = group ? userStatsService.getEffectiveParticipationsBySessionGroup(player, group) : []
+				return render(view: 'statsForGroup', model: [playerInstance: player, group: group, userParticipations: userParticipations])
 			} else {
 				// Prepare all data for user statistics
 				def userStats = userStatsService.getUserStats(player)
