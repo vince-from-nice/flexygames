@@ -6,6 +6,7 @@
 	<g:if test="${!sessionInstance.group.social}">
 		<script src="${resource(dir: 'js', file: 'interact-1.2.4.min.js')}" type="text/javascript"></script>
 	</g:if>
+	<script src="${resource(dir: 'js', file: 'ajax-forms.js')}?v=${fx.fileVersion(path: '/js/ajax-forms.js')}" defer></script>
 </head>
 <body>
 	<div class="fx-session-page">
@@ -54,9 +55,10 @@
 					<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
 				</g:if>
 				<g:if test="${!isSocial}">
-					<div id="fx-compositions" class="fx-anchor"><g:render template="compositions" /></div>
+					<div id="fx-compositions" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="compositions" /></div>
 				</g:if>
-				<div id="fx-comments" class="fx-anchor"><g:render template="comments" /></div>
+				<%-- data-fx-ajax: their forms are sent without reloading the page; the jump menu follows the counts --%>
+				<div id="fx-comments" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="comments" /></div>
 			</div>
 			<%-- The carpool tables need the width of the main column --%>
 			<div id="fx-carpool" class="fx-anchor"><g:render template="carpool" /></div>
