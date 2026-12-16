@@ -9,7 +9,7 @@ class SiteController {
 	static int STATS_SCORERS_SIZE = 20
 	
     def home = {
-		def users = User.list(sort: 'registrationDate', order:'desc', max: 3)
+		def users = User.listRegistered(sort: 'registrationDate', order:'desc', max: 3)
 		def sessions = Session.findAllByDateBetween(new Date() - 1, new Date() + 5, [sort: 'date', order:'asc'])
 		render(view: 'home', model: [users: users, sessions: sessions])
     }
@@ -44,7 +44,7 @@ class SiteController {
 	}
 	
 	def stats = {
-		def users = User.getAll()
+		def users = User.listRegistered()
 		def teams = top(Team.getAll(), STATS_TEAMS_SIZE) { it.memberships.size() }
 				.collect { [label: it.key.name, value: it.value, link: [controller: 'teams', action: 'show', id: it.key.id]] }
 		def groups = top(SessionGroup.getAll(), STATS_SESSIONS_GROUPS_SIZE) { it.sessions.size() }

@@ -7,6 +7,7 @@ class SessionGroup implements Comparable<SessionGroup> {
     String name
     String description
 	Boolean competition = false
+	Boolean social = false
 	Boolean visible = true
 	GameType defaultType
     Playground defaultPlayground
@@ -34,6 +35,9 @@ class SessionGroup implements Comparable<SessionGroup> {
         name(nullable: false, blank: true)
         description(nullable: true, blank: true, maxSize:100)
 		competition(nullable: false)
+		social(nullable: true, validator: { val, obj ->
+			if (val && obj.competition) return 'sessionGroup.social.cannotBeCompetition'
+		})
 		visible(nullable: false)
 		sessions(nullable: true)
 		defaultType(nullable: false)
@@ -99,6 +103,12 @@ class SessionGroup implements Comparable<SessionGroup> {
 		return managed
 	}
     
+	String sessionType() {
+		if (competition) return 'competition'
+		if (social) return 'social'
+		return 'training'
+	}
+
 	///////////////////////////////////////////////////////////////////////////
 	// System methods
 	///////////////////////////////////////////////////////////////////////////

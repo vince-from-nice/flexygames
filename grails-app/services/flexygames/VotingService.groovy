@@ -10,22 +10,28 @@ class VotingService {
 	MessageSource messageSource
 
 	def vote(Session session, User voter, params) throws Exception  {
-		if (!session.effectiveParticipants.contains(voter)) {
+		// Accepted is enough: present, late and gatecrasher stay included, but a player
+		// still only marked approved can vote, and can be voted for.
+		def allowed = session.approvedParticipants
+		if (!allowed.contains(voter)) {
 			throw new Exception(text('fx.error.voteNotParticipant'))
 		}
 		def existingVotes = Vote.findAllBySessionAndUser(session, voter)
-		vote(session, voter, params.firstChoiceBestPlayer, 3, existingVotes)
-		vote(session, voter, params.secondChoiceBestPlayer, 2, existingVotes)
-		vote(session, voter, params.thirdChoiceBestPlayer, 1, existingVotes)
-		vote(session, voter, params.firstChoiceWorstPlayer, -3, existingVotes)
-		vote(session, voter, params.secondChoiceWorstPlayer, -2, existingVotes)
-		vote(session, voter, params.thirdChoiceWorstPlayer, -1, existingVotes)
+		vote(session, voter, params.firstChoiceBestPlayer, 3, existingVotes, allowed)
+		vote(session, voter, params.secondChoiceBestPlayer, 2, existingVotes, allowed)
+		vote(session, voter, params.thirdChoiceBestPlayer, 1, existingVotes, allowed)
+		vote(session, voter, params.firstChoiceWorstPlayer, -3, existingVotes, allowed)
+		vote(session, voter, params.secondChoiceWorstPlayer, -2, existingVotes, allowed)
+		vote(session, voter, params.thirdChoiceWorstPlayer, -1, existingVotes, allowed)
 	}
 
-	def vote(session, voter, playerName, score, existingVotes) throws Exception {
+	def vote(session, voter, playerName, score, existingVotes, allowed) throws Exception {
 		User player
 		if (playerName) {
 			player = User.findByUsername(playerName)
+			if (!player || !allowed.contains(player)) {
+				throw new Exception(text('fx.error.voteNotEligible'))
+			}
 		}
 		if (voter == player) {
 			throw new Exception(text('fx.error.voteForYourself'))
@@ -48,8 +54,12 @@ class VotingService {
 			throw new Exception(text('fx.error.voteForYourself'))
 		}
 		
-		if (!session.effectiveParticipants.contains(voter)) {
+		def allowed = session.approvedParticipants
+		if (!allowed.contains(voter)) {
 			throw new Exception(text('fx.error.voteNotParticipant'))
+		}
+		if (player && !allowed.contains(player)) {
+			throw new Exception(text('fx.error.voteNotEligible'))
 		}
 
 		def newScore = 0

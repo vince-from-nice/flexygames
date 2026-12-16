@@ -41,6 +41,43 @@ class CalendarServiceSpec extends Specification implements ServiceUnitTest<Calen
         !service.buildCalendar([]).contains('BEGIN:VEVENT')
     }
 
+    void "a social session uses its free-text location and includes its name in the summary"() {
+        given:
+        def session = new Session(
+                name: 'Apéro de fin de saison',
+                date: parisTime('2026-12-15 19:30'),
+                rdvBeforeStart: 0,
+                duration: 180,
+                group: new SessionGroup(name: "Événements sociaux d'ASAS", social: true),
+                playground: null,
+                customLocation: 'Le Pub Saint-Michel, Paris')
+        session.id = 99
+
+        when:
+        String ics = unfold(service.buildCalendar([session]))
+
+        then:
+        ics.contains("SUMMARY:Événements sociaux d'ASAS - Apéro de fin de saison")
+        ics.contains('LOCATION:Le Pub Saint-Michel\\, Paris')
+    }
+
+    void "a social session without playground or custom location omits the LOCATION property"() {
+        given:
+        def session = new Session(
+                date: parisTime('2026-12-16 20:00'),
+                group: new SessionGroup(name: "Événements sociaux d'ASAS", social: true),
+                playground: null,
+                customLocation: null)
+        session.id = 100
+
+        when:
+        String ics = unfold(service.buildCalendar([session]))
+
+        then:
+        ics.contains('BEGIN:VEVENT')
+        !ics.contains('\nLOCATION:')
+    }
+
     private static Date parisTime(String value) {
         def format = new SimpleDateFormat('yyyy-MM-dd HH:mm')
         format.timeZone = TimeZone.getTimeZone('Europe/Paris')

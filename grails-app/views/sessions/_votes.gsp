@@ -67,7 +67,8 @@
 				</section>
 			</div>
 
-			<g:if test="${sessionInstance.effectiveParticipants.size() > 0}">
+			<g:set var="votingPlayers" value="${sessionInstance.approvedParticipants}" />
+			<g:if test="${votingPlayers.size() > 0}">
 				<shiro:notUser>
 					<p class="muted"><g:message code="session.show.votes.needLogin" /></p>
 				</shiro:notUser>
@@ -80,30 +81,30 @@
 								<legend><g:message code="session.show.votes.menOfTheMatch" /></legend>
 								<div class="field">
 									<label for="firstChoiceBestPlayer"><g:message code="session.show.votes.firstChoice" /> <span class="muted small">(<g:message code="session.show.votes.giveXpoints" args="${[3]}" />)</span></label>
-									<g:select name="firstChoiceBestPlayer" from="${sessionInstance.effectiveParticipants}" value="${currentVotes.firstPositive}" noSelection="['':'']" />
+									<g:select name="firstChoiceBestPlayer" from="${votingPlayers}" value="${currentVotes.firstPositive}" noSelection="['':'']" />
 								</div>
 								<div class="field">
 									<label for="secondChoiceBestPlayer"><g:message code="session.show.votes.secondChoice" /> <span class="muted small">(<g:message code="session.show.votes.giveXpoints" args="${[2]}" />)</span></label>
-									<g:select name="secondChoiceBestPlayer" from="${sessionInstance.effectiveParticipants}" value="${currentVotes.secondPositive}" noSelection="['':'']" />
+									<g:select name="secondChoiceBestPlayer" from="${votingPlayers}" value="${currentVotes.secondPositive}" noSelection="['':'']" />
 								</div>
 								<div class="field">
 									<label for="thirdChoiceBestPlayer"><g:message code="session.show.votes.thirdChoice" /> <span class="muted small">(<g:message code="session.show.votes.give1point" />)</span></label>
-									<g:select name="thirdChoiceBestPlayer" from="${sessionInstance.effectiveParticipants}" value="${currentVotes.thirdPositive}" noSelection="['':'']" />
+									<g:select name="thirdChoiceBestPlayer" from="${votingPlayers}" value="${currentVotes.thirdPositive}" noSelection="['':'']" />
 								</div>
 							</fieldset>
 							<fieldset class="vote-column worst">
 								<legend><g:message code="session.show.votes.bouletOfTheMatch" /></legend>
 								<div class="field">
 									<label for="firstChoiceWorstPlayer"><g:message code="session.show.votes.firstChoice" /> <span class="muted small">(<g:message code="session.show.votes.removeXpoints" args="${[3]}" />)</span></label>
-									<g:select name="firstChoiceWorstPlayer" from="${sessionInstance.effectiveParticipants}" value="${currentVotes.firstNegative}" noSelection="['':'']" />
+									<g:select name="firstChoiceWorstPlayer" from="${votingPlayers}" value="${currentVotes.firstNegative}" noSelection="['':'']" />
 								</div>
 								<div class="field">
 									<label for="secondChoiceWorstPlayer"><g:message code="session.show.votes.secondChoice" /> <span class="muted small">(<g:message code="session.show.votes.removeXpoints" args="${[2]}" />)</span></label>
-									<g:select name="secondChoiceWorstPlayer" from="${sessionInstance.effectiveParticipants}" value="${currentVotes.secondNegative}" noSelection="['':'']" />
+									<g:select name="secondChoiceWorstPlayer" from="${votingPlayers}" value="${currentVotes.secondNegative}" noSelection="['':'']" />
 								</div>
 								<div class="field">
 									<label for="thirdChoiceWorstPlayer"><g:message code="session.show.votes.thirdChoice" /> <span class="muted small">(<g:message code="session.show.votes.remove1point" />)</span></label>
-									<g:select name="thirdChoiceWorstPlayer" from="${sessionInstance.effectiveParticipants}" value="${currentVotes.thirdNegative}" noSelection="['':'']" />
+									<g:select name="thirdChoiceWorstPlayer" from="${votingPlayers}" value="${currentVotes.thirdNegative}" noSelection="['':'']" />
 								</div>
 							</fieldset>
 						</div>

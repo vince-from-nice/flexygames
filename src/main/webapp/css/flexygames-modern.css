@@ -623,6 +623,7 @@ input[type="submit"]:hover,
 input[type="text"],
 input[type="password"],
 input[type="email"],
+input[type="search"],
 input[type="number"],
 input[type="date"],
 input[type="url"],
@@ -2865,6 +2866,8 @@ table.carpool-layout > tbody > tr > td {
 
 .watch-row {
 	margin: 0 0 12px;
+	font-size: 0.85rem;
+	line-height: 1.4;
 }
 
 .comment-form {
@@ -3053,6 +3056,11 @@ table.carpool-layout > tbody > tr > td {
 .score-list .avatar-cell img {
 	width: 28px;
 	height: 28px;
+}
+
+.score-list .player-name {
+	font-size: 0.8rem;
+	line-height: 1.2;
 }
 
 .vote-form {
