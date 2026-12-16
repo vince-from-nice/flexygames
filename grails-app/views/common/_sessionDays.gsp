@@ -1,7 +1,10 @@
 <%-- Sessions grouped by day. Model: days (sessions in display order), showActions. --%>
 <g:each in="${days.groupBy { it.date.format('yyyy-MM-dd') }}" var="day">
-    <h3 class="fx-day"><fx:icon name="calendar" /><span class="capitalize"><g:formatDate date="${day.value.first().date}" format="EEEE dd MMMM" /></span></h3>
-    <ul class="fx-sessions">
+    <%-- What the day holds, so that a session list can hide the whole day when it hides its past or canceled sessions --%>
+    <g:set var="dayNow" value="${new Date()}" />
+    <g:set var="dayKinds" value="${[day.value.every { it.date < dayNow } ? 'only-past' : '', day.value.every { it.canceled } ? 'only-canceled' : '', day.value.every { it.canceled || it.date < dayNow } ? 'only-done' : ''].join(' ').trim()}" />
+    <h3 class="fx-day ${dayKinds}"><fx:icon name="calendar" /><span class="capitalize"><g:formatDate date="${day.value.first().date}" format="EEEE dd MMMM" /></span></h3>
+    <ul class="fx-sessions ${dayKinds}">
         <g:each in="${day.value}" var="s">
             <g:set var="team" value="${s.group.defaultTeams ? s.group.defaultTeams.first() : null}" />
             <g:set var="part" value="${request.currentUser ? s.getParticipationOf(request.currentUser.username) : null}" />
@@ -12,8 +15,8 @@
                     <g:if test="${team}"><span class="fx-session-logo"><flexy:teamLogo team="${team}" /></span></g:if>
                     <div class="fx-session-main">
                         <g:link controller="sessions" action="show" id="${s.id}" class="fx-stretch fx-session-group" title="${s.group?.encodeAsHTML()}">${s.group?.encodeAsHTML()}</g:link>
-                        <g:if test="${s.group.competition && (s.name || s.rounds)}"><div class="fx-session-meta">
-                            <g:if test="${s.group.competition && s.name}"><span class="fx-session-name">${s.name.encodeAsHTML()}</span></g:if>
+                        <g:if test="${((s.group.competition || s.group.social) && s.name) || (s.group.competition && s.rounds)}"><div class="fx-session-meta">
+                            <g:if test="${(s.group.competition || s.group.social) && s.name}"><span class="fx-session-name">${s.name.encodeAsHTML()}</span></g:if>
                             <g:if test="${s.group.competition && s.rounds}">
                                 <span class="fx-scores">
                                     <g:each in="${s.rounds}" var="round">

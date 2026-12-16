@@ -470,7 +470,7 @@ class PagesSpec extends Specification {
         page.selectFirst('script[src*=ajax-forms.js]') != null
         page.selectFirst('#fx-comments[data-fx-ajax]').attr('data-fx-ajax') == 'nav.fx-jump'
         page.select('#fx-comments form').size() >= 2
-        page.selectFirst('#fx-compositions[data-fx-ajax]') != null
+        page.selectFirst('#fx-compositions[data-fx-ajax]').attr('data-fx-ajax') == 'nav.fx-jump'
     }
 
     void "a player cannot edit the comment of another player"() {
@@ -572,6 +572,146 @@ class PagesSpec extends Specification {
 
         cleanup:
         deleteSessionComments(ids.session)
+    }
+
+    void "a social group has its own team tab and blog card, and its session hides compositions, scoresheet and min/max gauge"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Map ids = Session.withNewTransaction {
+            Team team = Team.findByName(TEAM)
+            Team volleyTeam = Team.findByName('ASAS Volleyball Team')
+            Session social = Session.findByName("Apéro de fin d'année")
+            [team: team.id, volleyTeam: volleyTeam.id, social: social.id]
+        }
+
+        when:
+        def blog = get(client, "/teams/show/${ids.team}?mode=blog")
+        def volleyBlog = get(client, "/teams/show/${ids.volleyTeam}?mode=blog")
+        def socialTab = get(client, "/teams/show/${ids.team}?mode=social")
+        def trainingTab = get(client, "/teams/show/${ids.team}?mode=training")
+        def socialPage = get(client, "/sessions/show/${ids.social}")
+
+        then:
+        blog.statusCode() == 200
+        blog.body().contains("Apéro de fin d&#39;année") || blog.body().contains("Apéro de fin d'année")
+        blog.body().contains('Le Pub Saint-Michel, Paris')
+        blog.body().contains('is-social')
+
+        volleyBlog.statusCode() == 200
+        !volleyBlog.body().contains('is-social')
+
+        socialTab.statusCode() == 200
+        socialTab.body().contains('Événements sociaux pour ASAS UrbanFoot Team')
+        socialTab.body().contains("Apéro de fin d&#39;année") || socialTab.body().contains("Apéro de fin d'année")
+        !socialTab.body().contains('name="sessionGroupForm"')
+
+        trainingTab.statusCode() == 200
+        !trainingTab.body().contains('Événements sociaux pour ASAS UrbanFoot Team')
+
+        socialPage.statusCode() == 200
+        socialPage.body().contains('Le Pub Saint-Michel, Paris')
+        socialPage.body().contains('google.com/maps/search')
+        socialPage.body().contains('fx-gauge--social')
+        !socialPage.body().contains('fx-gauge-bar')
+        !socialPage.body().contains('class="fx-free"')
+        !socialPage.body().contains('id="fx-compositions"')
+        !socialPage.body().contains('id="fx-scoresheet"')
+        !socialPage.body().contains('fx-player-lasttime')
+        socialPage.body().contains('id="fx-participants"')
+        socialPage.body().contains('id="fx-tasks"')
+        socialPage.body().contains('id="fx-comments"')
+        socialPage.body().contains('id="fx-carpool"')
+    }
+
+    void "a manager creates the first social event of a team and its social group is created automatically"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Long teamId = Team.withNewTransaction { Team.findByName('ASAS Volleyball Team').id }
+
+        when:
+        def socialTab = get(client, "/teams/show/${teamId}?mode=social")
+        def formPage = get(client, "/manager/createSocialSession/${teamId}?create=1")
+        def form = Jsoup.parse(formPage.body())
+        String typeId = form.selectFirst('input[name="type.id"]').attr('value')
+        String socialTeamId = form.selectFirst('input[name="socialTeamId"]').attr('value')
+        def createResp = post(client, '/manager/addSession', [
+                ['create', '1'],
+                ['socialTeamId', socialTeamId],
+                ['type.id', typeId],
+                ['name', 'Resto de rentrée'],
+                ['description', 'Menu pizza'],
+                ['date', 'struct'],
+                ['date_year', '2027'],
+                ['date_month', '1'],
+                ['date_day', '20'],
+                ['date_hour', '20'],
+                ['date_minute', '00'],
+                ['duration', '120'],
+                ['rdvBeforeStart', '0'],
+                ['lockingTime', '0'],
+                ['playground.id', ''],
+                ['customLocation', 'Pizzeria Mario, Lyon']
+        ])
+
+        then:
+        socialTab.statusCode() == 200
+        socialTab.body().contains('_action_createSocialSession')
+        formPage.statusCode() == 200
+        formPage.body().contains('name="customLocation"')
+        form.selectFirst('select[name="group.id"]') == null
+        socialTeamId == teamId as String
+        createResp.statusCode() == 302
+        location(createResp) ==~ /.*\/sessions\/show\/\d+/
+
+        and:
+        Long createdId = (location(createResp) =~ /\/sessions\/show\/(\d+)/)[0][1] as Long
+        Session.withNewTransaction {
+            Session s = Session.get(createdId)
+            assert s != null
+            assert s.playground == null
+            assert s.customLocation == 'Pizzeria Mario, Lyon'
+            assert s.name == 'Resto de rentrée'
+            assert s.group.social
+            assert s.group.name == 'Événements sociaux pour ASAS Volleyball Team'
+            true
+        }
+
+        cleanup:
+        Session.withNewTransaction {
+            Session s = Session.findByName('Resto de rentrée')
+            SessionGroup g = s?.group
+            if (s) {
+                Reminder.findAllBySession(s)*.delete(flush: true)
+                s.delete(flush: true)
+            }
+            if (g && g.name == 'Événements sociaux pour ASAS Volleyball Team') {
+                Team team = Team.get(teamId)
+                team.removeFromSessionGroups(g)
+                team.save(flush: true)
+                g.delete(flush: true)
+            }
+        }
+    }
+
+    void "a non-social session still requires a playground and a group cannot be both competition and social"() {
+        expect:
+        SessionGroup.withNewTransaction {
+            GameType foot = GameType.findByName('Football')
+            SessionGroup invalid = new SessionGroup(name: 'Invalid', competition: true, social: true, defaultType: foot,
+                    defaultMinPlayerNbr: 5, defaultMaxPlayerNbr: 10, defaultPreferredPlayerNbr: 10,
+                    defaultDuration: 60, defaultLockingTime: 0)
+            assert !invalid.validate()
+            assert invalid.errors.hasFieldErrors('social')
+
+            SessionGroup trainingGroup = SessionGroup.findByCompetitionAndSocial(false, false) ?:
+                    SessionGroup.list().find { !it.competition && !it.social }
+            Session noPg = new Session(date: new Date() + 10, type: foot, group: trainingGroup, playground: null)
+            assert !noPg.validate()
+            assert noPg.errors.hasFieldErrors('playground')
+            true
+        }
     }
 
     private static Map createSessionComment(String username, String text) {

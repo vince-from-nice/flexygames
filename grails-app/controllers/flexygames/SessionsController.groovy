@@ -139,11 +139,11 @@ class SessionsController {
 		// Prepare data about votes of participants (move it to the Vote domain class) ?
 		def currentVotes = null
 		def participantsByScore = []
-		def effectivePlayers = session.getEffectiveParticipants()
-		if (effectivePlayers.size() > 0) {
+		def votingPlayers = session.approvedParticipants
+		if (votingPlayers.size() > 0) {
 			// Fetch all relevant votes in one query
-			def allVotes = Vote.findAllBySessionAndPlayerInList(session, effectivePlayers)
-			effectivePlayers.each { player ->
+			def allVotes = Vote.findAllBySessionAndPlayerInList(session, votingPlayers)
+			votingPlayers.each { player ->
 				int score = 0
 				//def votes = Vote.findAllBySessionAndPlayer(session, player)
 				def votes = allVotes.grep { it.player == player }
@@ -250,6 +250,40 @@ class SessionsController {
 			log.warn flash.error
 		}
 		redirect(action: "show", id: params.id)
+	}
+
+	/** A player of the session brings a friend who has no account, as one of the shared guest accounts */
+	def addGuest() {
+		def session = Session.get(params.id)
+		if (!session) {
+			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session', default: 'Session'), params.id])}"
+			return redirect(action: "list")
+		}
+		try {
+			def participation = sessionsService.addGuest(request.currentUser, session, params.guestName)
+			flash.message = message(code: 'fx.guest.added', args: [participation.playerName()])
+		} catch (Exception e) {
+			flash.error = e.message
+		}
+		redirect(action: "show", id: session.id, fragment: "fx-participants")
+	}
+
+	/** The player who brought a guest, or a manager, takes him out of the session */
+	def removeGuest() {
+		def participation = Participation.get(params.id)
+		if (!participation) {
+			flash.error = message(code: 'fx.flash.participationNotFound')
+			return redirect(action: "list")
+		}
+		def sessionId = participation.session.id
+		String name = participation.playerName()
+		try {
+			sessionsService.removeGuest(request.currentUser, participation)
+			flash.message = message(code: 'fx.guest.removed', args: [name])
+		} catch (Exception e) {
+			flash.error = e.message
+		}
+		redirect(action: "show", id: sessionId, fragment: "fx-participants")
 	}
 
 	// Used by the mails sent by reminders (here the id is for the session, not for the participation like it is in the original method)

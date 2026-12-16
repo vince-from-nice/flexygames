@@ -34,7 +34,7 @@ class ManagerController {
 		Session sessionInstance = new Session()
 		sessionInstance.setGroup(groupInstance)
 		sessionInstance.setDate(new Date() + 2)
-		sessionInstance.setRdvBeforeStart(10)
+		sessionInstance.setRdvBeforeStart(groupInstance.social ? 0 : 10)
 		sessionInstance.setDuration(groupInstance.getDefaultDuration())
 		sessionInstance.setLockingTime(groupInstance.defaultLockingTime)
 		sessionInstance.setType(groupInstance.getDefaultType())
@@ -42,18 +42,91 @@ class ManagerController {
 		render(view: "sessionForm", model: [sessionInstance: sessionInstance])
 	}
 
-	def addSession = {
-		SessionGroup groupInstance = SessionGroup.get(params.group.id)
-		if (!groupInstance) {
-			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'sessionGroup.label', default: 'SessionGroup'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+	def createSocialSession = {
+		Team team = Team.get(params.id)
+		if (!team) {
+			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'team.label', default: 'Team'), params.id])}"
+			return redirect(controller: "teams", action: "list")
 		}
 		def user = request.currentUser
-		if (!groupInstance.isManagedBy(user.username)) {
-			flash.error = message(code: 'fx.flash.notManagerOfGroup')
-			return redirect(controller: "sessions", action: "list")
+		if (!team.isManagedBy(user.username)) {
+			flash.error = message(code: 'fx.flash.notManagerOfTeam')
+			return redirect(controller: "teams", action: "show", id: team.id)
+		}
+		SessionGroup groupInstance = team.socialSessionGroups ? team.socialSessionGroups.first() : null
+		Session sessionInstance = new Session()
+		sessionInstance.setGroup(groupInstance)
+		sessionInstance.setDate(new Date() + 2)
+		sessionInstance.setRdvBeforeStart(0)
+		sessionInstance.setDuration(groupInstance?.defaultDuration ?: 120)
+		sessionInstance.setLockingTime(groupInstance?.defaultLockingTime ?: 0)
+		sessionInstance.setType(groupInstance?.defaultType ?: defaultTypeFor(team))
+		sessionInstance.setPlayground(groupInstance?.defaultPlayground)
+		render(view: "sessionForm", model: [sessionInstance: sessionInstance, socialTeam: team])
+	}
+
+	private GameType defaultTypeFor(Team team) {
+		team.sessionGroups.find { it.defaultType }?.defaultType ?: GameType.list(max: 1)[0]
+	}
+
+	private SessionGroup findOrCreateSocialGroup(Team team) {
+		if (team.socialSessionGroups) {
+			return team.socialSessionGroups.first()
+		}
+		SessionGroup group = new SessionGroup(
+				name: "Événements sociaux pour ${team.name}",
+				competition: false,
+				social: true,
+				visible: true,
+				defaultTeams: [] as TreeSet,
+				defaultType: defaultTypeFor(team),
+				defaultPlayground: null,
+				defaultMinPlayerNbr: 1,
+				defaultMaxPlayerNbr: 50,
+				defaultPreferredPlayerNbr: 10,
+				defaultDuration: 120,
+				defaultLockingTime: 0,
+				ballsTaskNeeded: false,
+				jerseyTaskNeeded: false
+		)
+		team.addToSessionGroups(group)
+		group.save(flush: true, failOnError: true)
+		team.save(flush: true, failOnError: true)
+		return group
+	}
+
+	def addSession = {
+		def user = request.currentUser
+		Team socialTeam = params.socialTeamId ? Team.get(params.socialTeamId) : null
+		SessionGroup groupInstance
+		if (socialTeam) {
+			if (!socialTeam.isManagedBy(user.username)) {
+				flash.error = message(code: 'fx.flash.notManagerOfTeam')
+				return redirect(controller: "teams", action: "show", id: socialTeam.id)
+			}
+			groupInstance = findOrCreateSocialGroup(socialTeam)
+		} else {
+			groupInstance = SessionGroup.get(params.group?.id)
+			if (!groupInstance) {
+				flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'sessionGroup.label', default: 'SessionGroup'), params.id])}"
+				return redirect(controller: "sessions", action: "list")
+			}
+			if (!groupInstance.isManagedBy(user.username)) {
+				flash.error = message(code: 'fx.flash.notManagerOfGroup')
+				return redirect(controller: "sessions", action: "list")
+			}
 		}
 		def sessionInstance = new Session(params)
+		sessionInstance.group = groupInstance
+		if (!sessionInstance.type) {
+			sessionInstance.type = groupInstance.defaultType
+		}
+		if (groupInstance.social && !params['playground.id'] && !params.playground?.id) {
+			sessionInstance.playground = null
+		}
+		if (!groupInstance.social) {
+			sessionInstance.customLocation = null
+		}
 		sessionInstance.setCreator(user);
 		sessionInstance.setCreation(new Date())
 		if (sessionInstance.save()) {
@@ -75,7 +148,7 @@ class ManagerController {
 			redirect(controller:"sessions", action: "show", id: sessionInstance.id)
 		}
 		else {
-			render(view: "sessionForm", model: [sessionInstance: sessionInstance])
+			render(view: "sessionForm", model: [sessionInstance: sessionInstance, socialTeam: socialTeam])
 		}
 	}
 
@@ -116,6 +189,12 @@ class ManagerController {
 			}
 		}
 		sessionInstance.properties = params
+		if (sessionInstance.group?.social && !params['playground.id'] && !params.playground?.id) {
+			sessionInstance.playground = null
+		}
+		if (!sessionInstance.group?.social) {
+			sessionInstance.customLocation = null
+		}
 		// Need to add new task ?
 		if (params.taskTypeId && params.taskUserId) {
 			TaskType taskType = TaskType.get(params.taskTypeId)
@@ -190,6 +269,7 @@ class ManagerController {
 			return redirect(controller:"sessions", action: "show", id: oldSession.id)
 		}
 		Session newSession = new Session(group: oldSession.group, type: oldSession.type, playground: oldSession.playground,
+				customLocation: oldSession.customLocation,
 				date: oldSession.date + duplicationOffset, duration: oldSession.duration,
 				rdvBeforeStart: oldSession.rdvBeforeStart, lockingTime: oldSession.lockingTime,
 				creation: new Date(), creator: user)
@@ -545,7 +625,7 @@ class ManagerController {
 			'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id,
 			session,
 			new SimpleDateFormat("HH:mm").format(session.date),
-			session.playground
+			session.locationLabel() ?: ''
 		])
 		def addresses = []
 		session.approvedParticipants.each { player -> addresses << player.email }
@@ -573,19 +653,25 @@ class ManagerController {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
-		// Format (players per team, which places spots on the pitch) and pitch chosen by the manager
+		if (session.group?.social) {
+			return redirect(controller: "sessions", action: "show", id: session.id)
+		}
+		// Format (players per team, which places spots on the pitch), one or two sub-teams, and pitch chosen by the manager
 		Integer playersPerTeam = params.int('playersPerTeam')
-		if (playersPerTeam != null && !(playersPerTeam in 5..11)) playersPerTeam = null
+		if (playersPerTeam != null && !(playersPerTeam in 4..11)) playersPerTeam = null
+		boolean singleTeam = params.singleTeam == 'true'
 		Integer field = params.int('field') == 2 ? 2 : 1
 		String description = "Compo #" + (session.compositions.size() + 1)
 		if (playersPerTeam) description += " · " + message(code: 'fx.compo.format', args: [playersPerTeam])
+		if (singleTeam) description += " · " + message(code: 'fx.compo.singleTeamShort')
 		if (field == 2) description += " · " + message(code: 'fx.compo.field2')
 		Composition composition = new Composition(session: session,
 				description: description,
 				lastUpdate: new Date(),
 				lastUpdater: user,
 				field: field,
-				playersPerTeam: playersPerTeam)
+				playersPerTeam: playersPerTeam,
+				singleTeam: singleTeam)
 		// The spots start empty, unless the manager asked to place the accepted players of that pitch at once
 		if (params.autoPlace) composition.placeEligiblePlayers()
 		session.addToCompositions(composition)
@@ -612,6 +698,8 @@ class ManagerController {
 		
 		// Update the composition
 		composition.description = params["description"]
+		composition.teamAName = compositionTeamName(params.teamAName)
+		composition.teamBName = compositionTeamName(params.teamBName)
 		composition.lastUpdate = new Date()
 		composition.lastUpdater = user 
 		
@@ -639,6 +727,7 @@ class ManagerController {
 			CompositionItem item = new CompositionItem(player: placedPlayer, composition: composition)
 			item.x = Math.max(1, Math.min(999, player['x'] as int))
 			item.y = Math.max(1, Math.min(999, player['y'] as int))
+			item.teamA = composition.teamAFor(item.x, item.y)
 			composition.addToItems(item)
 		}		
 		if (composition.save()) {
@@ -682,16 +771,19 @@ class ManagerController {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
-		//def rounds = SessionRound.findAllBySession(session)
-		SessionRound round = new SessionRound(session: session/*, index: rounds.size() + 1*/)
-		session.addToRounds(round)
-		session.approvedParticipants.each { p -> round.addToPlayersForTeamA(p)}
-		if (session.save()) {
-			flash.message = message(code: 'fx.flash.roundAdded')
-		} else {
-			flash.error = message(code: 'fx.flash.roundNotAdded')
+		if (session.group?.social) {
+			return redirect(controller: "sessions", action: "show", id: session.id)
 		}
-		redirect(uri: "/sessions/show/" + session.id + "#scoresheetArea")
+		SessionRound round = new SessionRound(session: session)
+		// Players and team names come from the first line-up. A match keeps the opponent side empty.
+		round.fillFromLineup(session.firstComposition, session.approvedParticipants)
+		session.addToRounds(round)
+		if (session.save(flush: true)) {
+			flash.message = message(code: 'fx.flash.roundAdded')
+			return redirect(uri: "/sessions/show/" + session.id + "#edit-sheet-" + round.id)
+		}
+		flash.error = message(code: 'fx.flash.roundNotAdded')
+		redirect(uri: "/sessions/show/" + session.id + "#fx-scoresheet")
 	}
 
 	def deleteRound = {
@@ -715,7 +807,7 @@ class ManagerController {
 		}
 		round.delete()
 		flash.message = message(code: 'fx.flash.roundDeleted')
-		redirect(uri: "/sessions/show/" + session.id + "#scoresheetArea")
+		redirect(uri: "/sessions/show/" + session.id + "#fx-scoresheet")
 	}
 
 	def updateRound = {
@@ -730,40 +822,43 @@ class ManagerController {
 			return redirect(controller: "sessions", action: "show", params: [id: round.session.id])
 		}
 		def session = round.session
-		// delete ALL actions
-		round.actions.clear()
-		round.save()
-		// for each participants : reset his team and create his actions
-		session.approvedParticipants.each { p ->
-			round.removeFromPlayersForTeamA(p)
-			round.removeFromPlayersForTeamB(p)
-			//p.removeFromSessionRounds(round)
-			if(params.get("player" + p.id + "Team") == "TeamA") round.addToPlayersForTeamA(p)
-			if(params.get("player" + p.id + "Team") == "TeamB") round.addToPlayersForTeamB(p)
-			def scoreParam = params.get("player" + p.id + "Score")
-			if (scoreParam) {
-				def score = Integer.parseInt(scoreParam)
-				if(score > 0) {
-					for (i in 0..<score) {
-						GameAction action = new GameAction(sessionRound: round, mainContributor: p)
-						action.save()
-					}
-				}
+		def sheet
+		try {
+			sheet = new JsonSlurper().parseText(params.data ?: '')
+		} catch (ignored) {
+			flash.error = message(code: 'fx.flash.roundNotUpdated', args: [''])
+			return redirect(uri: "/sessions/show/" + session.id + "#fx-sheet-" + round.id)
+		}
+		round.teamAName = compositionTeamName(params.teamAName)
+		round.teamBName = compositionTeamName(params.teamBName)
+		// Replace the teams and every goal or point
+		round.actions?.clear()
+		(round.playersForTeamA?.toList() ?: []).each { round.removeFromPlayersForTeamA(it) }
+		(round.playersForTeamB?.toList() ?: []).each { round.removeFromPlayersForTeamB(it) }
+		round.save(flush: true)
+		Set<Long> allowed = (session.approvedParticipants ?: []).collect { it.id } as Set
+		(sheet.players ?: []).each { player ->
+			User placed = User.get(player.id as Long)
+			if (!placed || !(placed.id in allowed)) return
+			boolean teamA = player.team == 'a'
+			boolean teamB = player.team == 'b'
+			if (teamA) round.addToPlayersForTeamA(placed)
+			else if (teamB) round.addToPlayersForTeamB(placed)
+			else return
+			sheetScore(player.score).times {
+				new GameAction(sessionRound: round, mainContributor: placed).save()
 			}
 		}
-		// create unattribued actions
-		def unattribuedScoreForTeamA = Integer.parseInt(params.unattribuedScoreForTeamA)
-		def unattribuedScoreForTeamB = Integer.parseInt(params.unattribuedScoreForTeamB)
-		for (i in 0..<unattribuedScoreForTeamA) {
+		def unattributed = sheet.unattributed ?: [:]
+		sheetScore(unattributed.a).times {
 			new GameAction(sessionRound: round, mainContributor: null, forFirstTeamIfOrphelin: true).save()
 		}
-		for (i in 0..<unattribuedScoreForTeamB) {
+		sheetScore(unattributed.b).times {
 			new GameAction(sessionRound: round, mainContributor: null, forFirstTeamIfOrphelin: false).save()
 		}
-		// save round
 		if (round.save()) flash.message = message(code: 'fx.flash.roundUpdated')
 		else flash.error = message(code: 'fx.flash.roundNotUpdated', args: [round.errors])
-		redirect(uri: "/sessions/show/" + session.id + "#scoresheetArea")
+		redirect(uri: "/sessions/show/" + session.id + "#fx-sheet-" + round.id)
 	}
 
 	def duplicateRound = {
@@ -778,7 +873,7 @@ class ManagerController {
 			return redirect(controller: "sessions", action: "show", params: [id: oldRound.session.id])
 		}
 		def session = oldRound.session
-		SessionRound newRound = new SessionRound(session: session/*, index: rounds.size() + 1*/)
+		SessionRound newRound = new SessionRound(session: session, teamAName: oldRound.teamAName, teamBName: oldRound.teamBName)
 		for (User p in oldRound.playersForTeamA) {
 			newRound.addToPlayersForTeamA(p)
 		}
@@ -786,12 +881,12 @@ class ManagerController {
 			newRound.addToPlayersForTeamB(p)
 		}
 		session.addToRounds(newRound)
-		if (session.save()) {
+		if (session.save(flush: true)) {
 			flash.message = message(code: 'fx.flash.roundDuplicated')
-		} else {
-			flash.error = message(code: 'fx.flash.roundNotDuplicated')
+			return redirect(uri: "/sessions/show/" + session.id + "#edit-sheet-" + newRound.id)
 		}
-		redirect(uri: "/sessions/show/" + session.id + "#scoresheetArea")
+		flash.error = message(code: 'fx.flash.roundNotDuplicated')
+		redirect(uri: "/sessions/show/" + session.id + "#fx-scoresheet")
 	}
 
 	/*********************************************************************************************
@@ -1018,5 +1113,23 @@ class ManagerController {
 		}
 		flash.message = message(code: 'fx.flash.blogDeleted')
 		redirect(controller:"teams", action: "show", id: team.id)
+	}
+
+	/** A goal or point count typed from the scoresheet, kept between 0 and 99. */
+	private int sheetScore(value) {
+		int score
+		try {
+			score = value as int
+		} catch (ignored) {
+			return 0
+		}
+		return Math.max(0, Math.min(99, score))
+	}
+
+	/** Short sub-team name typed by the manager. Blank becomes none. */
+	private String compositionTeamName(value) {
+		String name = value?.toString()?.replaceAll('\\s+', ' ')?.trim()
+		if (!name) return null
+		return name.length() > 40 ? name.substring(0, 40) : name
 	}
 }

@@ -5,6 +5,8 @@ import grails.gorm.transactions.Transactional
 @Transactional (readOnly = true)
 class TeamStatsService {
 
+    def userStatsService
+
     def getTeamMembersRanking(Team team, String criteria, SessionGroup sessionGroup) {
         TreeMap<User, Number> memberRankingMap = new TreeMap<User, Number>()
 
@@ -26,45 +28,45 @@ class TeamStatsService {
                 if (criteria.equals('successRatio')) {
                     def wins, parts
                     if (sessionGroup) {
-                        wins = player.getWinsBySessionGroup(sessionGroup).size()
-                        parts = wins + player.getDrawsBySessionGroup(sessionGroup).size() + player.getDefeatsBySessionGroup(sessionGroup).size()
+                        wins = userStatsService.getWinsBySessionGroup(player, sessionGroup).size()
+                        parts = wins + userStatsService.getDrawsBySessionGroup(player, sessionGroup).size() + userStatsService.getDefeatsBySessionGroup(player, sessionGroup).size()
                     } else {
-                        wins = player.getWinsByTeam(team).size()
-                        parts = wins + player.getDrawsByTeam(team).size() + player.getDefeatsByTeam(team).size()
+                        wins = userStatsService.getWinsByTeam(player, team).size()
+                        parts = wins + userStatsService.getDrawsByTeam(player, team).size() + userStatsService.getDefeatsByTeam(player, team).size()
                     }
                     if (parts > 0) {
                         value = wins / parts
                     }
                 } else if (criteria.equals('actionScore')) {
                     if (sessionGroup) {
-                        value = player.getActionsBySessionGroup(sessionGroup).size()
+                        value = userStatsService.getActionsBySessionGroup(player, sessionGroup).size()
                     } else {
-                        value = player.getActionsByTeam(team).size()
+                        value = userStatsService.getActionsByTeam(player, team).size()
                     }
                 } else if (criteria.equals('actionByRound')) {
                     def actions, rounds
                     if (sessionGroup) {
-                        actions = player.getActionsBySessionGroup(sessionGroup).size()
-                        rounds = player.getRoundsBySessionGroup(sessionGroup).size()
+                        actions = userStatsService.getActionsBySessionGroup(player, sessionGroup).size()
+                        rounds = userStatsService.getRoundsBySessionGroup(player, sessionGroup).size()
                     } else {
-                        actions = player.getActionsByTeam(team).size()
-                        rounds = player.getRoundsByTeam(team).size()
+                        actions = userStatsService.getActionsByTeam(player, team).size()
+                        rounds = userStatsService.getRoundsByTeam(player, team).size()
                     }
                     if (rounds > 0) {
                         value = actions / rounds
                     }
                 } else if (criteria.equals('votingScore')) {
                     if (sessionGroup) {
-                        value = player.getVotingScoreBySessionGroup(sessionGroup)
+                        value = userStatsService.getVotingScoreBySessionGroup(player, sessionGroup)
                     } else {
-                        value = player.getVotingScoreByTeam(team)
+                        value = userStatsService.getVotingScoreByTeam(player, team)
                     }
                 } else if (criteria.equals('statuses.present')) {
                     def statusCodes = [Participation.Status.DONE_GOOD.code, Participation.Status.DONE_BAD.code, Participation.Status.DONE_LATE.code]
                     if (sessionGroup) {
-                        value = player.getParticipationsByStatusAndSessionGroup(statusCodes, sessionGroup).size()
+                        value = userStatsService.getParticipationsByStatusAndSessionGroup(player, statusCodes, sessionGroup).size()
                     } else {
-                        value = player.getParticipationsByStatusAndTeam(statusCodes, team).size()
+                        value = userStatsService.getParticipationsByStatusAndTeam(player, statusCodes, team).size()
                     }
                 } else if (criteria.startsWith('statuses.')) {
                     def status
@@ -80,9 +82,9 @@ class TeamStatsService {
                         status = Participation.Status.REMOVED.code
                     }
                     if (sessionGroup) {
-                        value = player.getParticipationsByStatusAndSessionGroup(status, sessionGroup).size()
+                        value = userStatsService.getParticipationsByStatusAndSessionGroup(player, status, sessionGroup).size()
                     } else {
-                        value = player.getParticipationsByStatusAndTeam(status, team).size()
+                        value = userStatsService.getParticipationsByStatusAndTeam(player, status, team).size()
                     }
                 }
                 memberRankingMap.put(player, value)
@@ -115,9 +117,9 @@ class TeamStatsService {
         if (criteria.equals('actionByRound') && criteria.equals('successRatio')) {
             def x
             if (sessionGroup) {
-                x = player.getEffectiveParticipationsBySessionGroup(sessionGroup).size()
+                x = userStatsService.getEffectiveParticipationsBySessionGroup(player, sessionGroup).size()
             } else {
-                x = player.getEffectiveParticipationsByTeam(team).size()
+                x = userStatsService.getEffectiveParticipationsByTeam(player, team).size()
             }
             return x >= MIN_PARTS_FOR_AVERAGE_SCORING
         }

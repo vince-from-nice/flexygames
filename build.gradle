@@ -63,6 +63,8 @@ dependencies {
     implementation "org.jsoup:jsoup:$jsoupVersion"
     implementation 'org.apache.groovy:groovy-dateutil'
 
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
     runtimeOnly 'cloud.wondrify:asset-pipeline-grails'
     runtimeOnly 'com.zaxxer:HikariCP'
     runtimeOnly 'org.postgresql:postgresql'

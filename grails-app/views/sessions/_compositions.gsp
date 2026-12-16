@@ -5,10 +5,17 @@
 <%-- A 2nd pitch when players are accepted on it; it is proposed once the main pitch has its composition --%>
 <g:set var="hasSecondPitch" value="${sessionInstance.participations.any { it.statusCode == flexygames.Participation.Status.APPROVED_EXTRA.code }}" />
 <g:set var="secondPitchExpected" value="${hasSecondPitch && sessionInstance.compositions.any { (it.field ?: 1) == 1 } && !sessionInstance.compositions.any { it.field == 2 }}" />
-<%-- Default format: half of the players accepted on that pitch (or of the group's maximum), between 5 and 11 per team --%>
+<%-- Default format: half of the players accepted on that pitch (or of the group's maximum).
+     An official match (competition group) lines up one team, so the format follows the whole pool.
+     Volleyball defaults to 4 against 4; other sports stay between 5 and 11. --%>
 <g:set var="acceptedOnPitch" value="${sessionInstance.participations.count { it.statusCode in flexygames.Composition.eligibleStatusesFor(secondPitchExpected ? 2 : 1) }}" />
-<g:set var="defaultPlayersPerTeam" value="${Math.max(5, Math.min(11, (int) ((acceptedOnPitch >= 10 ? acceptedOnPitch : (sessionInstance.group.defaultMaxPlayerNbr ?: 10)) / 2)))}" />
 <g:set var="isVolley" value="${sessionInstance.type?.name == 'Volleyball'}" />
+<g:set var="defaultSingleTeam" value="${sessionInstance.group?.competition == true}" />
+<g:set var="pool" value="${acceptedOnPitch >= 10 ? acceptedOnPitch : (sessionInstance.group.defaultMaxPlayerNbr ?: 10)}" />
+<g:set var="perTeam" value="${defaultSingleTeam ? pool : (int) (pool / 2)}" />
+<g:set var="defaultPlayersPerTeam" value="${isVolley ? 4 : Math.max(5, Math.min(11, perTeam))}" />
+<%-- A guest goes by the first name typed for him in this session ("Romain"), never by his shared account --%>
+<g:set var="guestNames" value="${sessionInstance.participations.findAll { it.player.guest }.collectEntries { [(it.player.id): it.playerName()] }}" />
 <section class="fx-card fx-compos" data-fx-fold>
 	<div class="fx-section-head">
 		<h2><g:message code="session.show.compositions" /></h2>
@@ -23,10 +30,17 @@
 					<div class="fx-field">
 						<label for="compoFormat${sessionInstance.id}"><g:message code="fx.compo.formatLabel" /></label>
 						<select id="compoFormat${sessionInstance.id}" name="playersPerTeam">
-							<g:each in="${5..11}" var="n">
+							<g:each in="${4..11}" var="n">
 								<option value="${n}" ${n == defaultPlayersPerTeam ? 'selected' : ''}><g:message code="fx.compo.format" args="[n]" /></option>
 							</g:each>
 							<option value=""><g:message code="fx.compo.free" /></option>
+						</select>
+					</div>
+					<div class="fx-field">
+						<label for="compoSides${sessionInstance.id}"><g:message code="fx.compo.sides" /></label>
+						<select id="compoSides${sessionInstance.id}" name="singleTeam">
+							<option value="false" ${defaultSingleTeam ? '' : 'selected'}><g:message code="fx.compo.twoTeams" /></option>
+							<option value="true" ${defaultSingleTeam ? 'selected' : ''}><g:message code="fx.compo.singleTeam" /></option>
 						</select>
 					</div>
 					<g:if test="${hasSecondPitch}">
@@ -62,7 +76,7 @@
 			<g:set var="placed" value="${composition.items.findAll { it.player in eligiblePlayers && it.x > 0 && it.x < 1000 && it.y > 0 && it.y < 1000 }}" />
 			<g:set var="placedPlayers" value="${placed*.player}" />
 			<g:set var="bench" value="${eligiblePlayers.findAll { !(it in placedPlayers) }}" />
-			<article class="fx-compo" data-fx-compo id="compo-${composition.id}">
+			<article class="fx-compo" data-fx-compo id="compo-${composition.id}" data-single-team="${composition.singleTeam ? 'true' : 'false'}">
 				<g:form controller="manager" action="updateComposition" method="post" class="fx-compo-form">
 					<g:hiddenField name="id" value="${composition.id}" />
 					<input type="hidden" name="data" value="" />
@@ -84,6 +98,21 @@
 
 					<p class="fx-compo-help fx-hint"><g:message code="fx.compo.help" /></p>
 
+					<g:set var="teamALabel" value="${composition.teamAName?.trim() ?: message(code: 'fx.compo.teamA')}" />
+					<g:set var="teamBLabel" value="${composition.teamBName?.trim() ?: message(code: 'fx.compo.teamB')}" />
+					<div class="fx-board">
+					<div class="fx-side fx-side--b">
+						<strong class="fx-side-label">${teamBLabel.encodeAsHTML()}</strong>
+						<g:if test="${sessionIsManagedByCurrentUser}">
+							<label class="fx-side-edit">
+								<span class="fx-visually-hidden"><g:message code="fx.compo.teamBName" /></span>
+								<input type="text" name="teamBName" maxlength="40" autocomplete="off" value="${composition.teamBName?.encodeAsHTML()}" placeholder="${message(code: 'fx.compo.teamBPlaceholder').encodeAsHTML()}" />
+							</label>
+						</g:if>
+						<g:if test="${composition.singleTeam}">
+							<p class="fx-side-hint fx-hint"><g:message code="fx.compo.opponentHint" /></p>
+						</g:if>
+					</div>
 					<div class="fx-pitch ${isVolley ? 'fx-pitch--volley' : 'fx-pitch--foot'}" data-fx-pitch>
 						<svg class="fx-pitch-lines" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
 							<g fill="none" stroke="currentColor" stroke-width="2.5">
@@ -105,18 +134,28 @@
 							</g>
 						</svg>
 						<g:each in="${composition.spots}" var="spot">
-							<span class="fx-spot fx-spot--team${spot[2]}" data-x="${spot[0]}" data-y="${spot[1]}" style="left: ${spot[0] / 10}%; top: ${spot[1] / 10}%;" title="${message(code: 'fx.compo.spot')}"></span>
+							<span class="fx-spot fx-spot--team${spot[2]}" data-x="${spot[0]}" data-y="${spot[1]}" data-team="${spot[2]}" style="left: ${spot[0] / 10}%; top: ${spot[1] / 10}%;" title="${message(code: 'fx.compo.spot')}"></span>
 						</g:each>
 						<g:each in="${placed}" var="item">
-							<g:render template="compositionToken" model="[player: item.player, x: item.x, y: item.y]" />
+							<g:render template="compositionToken" model="[player: item.player, x: item.x, y: item.y, teamA: item.onTeamA, label: guestNames[item.player.id]]" />
 						</g:each>
+					</div>
+					<div class="fx-side fx-side--a">
+						<strong class="fx-side-label">${teamALabel.encodeAsHTML()}</strong>
+						<g:if test="${sessionIsManagedByCurrentUser}">
+							<label class="fx-side-edit">
+								<span class="fx-visually-hidden"><g:message code="fx.compo.teamAName" /></span>
+								<input type="text" name="teamAName" maxlength="40" autocomplete="off" value="${composition.teamAName?.encodeAsHTML()}" placeholder="${message(code: 'fx.compo.teamAPlaceholder').encodeAsHTML()}" />
+							</label>
+						</g:if>
+					</div>
 					</div>
 
 					<div class="fx-bench" data-fx-bench>
 						<h4><g:message code="session.show.compositions.bench" /> <span class="fx-tab-count">${bench.size()}</span></h4>
 						<div class="fx-bench-players">
 							<g:each in="${bench}" var="player">
-								<g:render template="compositionToken" model="[player: player, x: null, y: null]" />
+								<g:render template="compositionToken" model="[player: player, x: null, y: null, label: guestNames[player.id]]" />
 							</g:each>
 						</div>
 					</div>

@@ -7,7 +7,7 @@
 		<h2 id="fxTasksTitle"><g:message code="session.show.tasks" /></h2>
 	</div>
 
-	<g:if test="${isComing}">
+	<g:if test="${isComing && !sessionInstance.group.social}">
 		<g:if test="${sessionInstance.group.ballsTaskNeeded && !('BALLS' in taskCodes)}">
 			<p class="fx-task-alert ${isSoon ? 'is-urgent' : ''}" role="status"><g:message code="session.show.tasks.ballsNotAssigned" /></p>
 		</g:if>

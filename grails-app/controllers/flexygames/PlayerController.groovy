@@ -25,12 +25,14 @@ class PlayerController {
 		params.max = Math.min(params.max ? params.int('max') : 20, 100)
 		if(!params.sort) params.sort = "username"
 		if(!params.order) params.order = "asc"
-		def users = User.list(params)
-		def total = User.count()
+		def users = User.listRegistered(params)
+		def total = User.countRegistered()
 		if (params.sort == "username") {
 			if (!params.first) params.first = ''
-			users = User.findAllByUsernameIlike(params.first + "%", params)
-			total = User.countByUsernameIlike(params.first + "%")
+			String prefix = params.first + "%"
+			def registered = User.where { (guest == null || guest == false) && username =~ prefix }
+			users = registered.list(params)
+			total = registered.count()
 		}
 //		if (params.sort == "firstName") {
 //			users = User.findAllByFirstNameIlike(params.first + "%", params)
@@ -49,12 +51,20 @@ class PlayerController {
 	}
 
 	def jsonList() {
-		def users = User.list(sort: 'username', order: 'asc')
+		def users = User.listRegistered(sort: 'username', order: 'asc')
 		def json = []
 		users.each { u ->
 			json << [id: u.id, username: u.username]
 		}
 		render  json as JSON
+	}
+
+	/** Suggestions for the player pickers: login, first name or last name. */
+	def search() {
+		def users = User.searchRegistered(params.q)
+		render users.collect { u ->
+			[id: u.id, username: u.username, firstName: u.firstName ?: '', lastName: u.lastName ?: '']
+		} as JSON
 	}
 
 	def show() {
@@ -64,7 +74,12 @@ class PlayerController {
 			redirect(action: "list")
 		}
 		else {
-			render(view: 'show', model: [playerInstance: playerInstance])
+			def activityParams = [max: (params.max ? params.max : 10), offset: params.offset]
+			render(view: 'show', model: [
+					playerInstance: playerInstance,
+					userParticipations: userStatsService.getActiveParticipations(playerInstance, activityParams),
+					activityTotal: userStatsService.countAllActiveParticipations(playerInstance)
+			])
 		}
 	}
 
@@ -80,7 +95,8 @@ class PlayerController {
 				if (!group) {
 					flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player'), params.id])}"
 				}
-				return render(view: 'statsForGroup', model: [playerInstance: player, group: group])
+				def userParticipations = group ? userStatsService.getEffectiveParticipationsBySessionGroup(player, group) : []
+				return render(view: 'statsForGroup', model: [playerInstance: player, group: group, userParticipations: userParticipations])
 			} else {
 				// Prepare all data for user statistics
 				def userStats = userStatsService.getUserStats(player)

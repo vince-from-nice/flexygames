@@ -43,6 +43,12 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	Date gateCrashLastDate
 	Date waitingListLastDate
 
+	// One of the shared guest accounts (usernames Guest01 to Guest05), picked by a player who brings a friend without an
+	// account: no login, no email (an address under guest.invalid that is never mailed). Who brought him is on the participation.
+	Boolean guest = false
+	static final String GUEST_EMAIL_DOMAIN = '@guest.invalid'
+	static final int GUEST_POOL_SIZE = 5
+
 	int scoreInCurrentSession // transient
 	Membership membershipInCurrentSession // transient
 	SortedSet<Team> teamsInCurrentSession = new TreeSet<Team>() // transient
@@ -65,7 +71,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     static hasMany = [roles: Role, permissions: String, memberships: Membership, 
 		skills: GameSkill, participations: Participation, actions: GameAction, votes: Vote, receivedVotes: Vote]
 
-    static mappedBy = [actions: "mainContributor", votes: "user", receivedVotes: "player"]
+    static mappedBy = [actions: "mainContributor", votes: "user", receivedVotes: "player", participations: "player"]
 
 	static mapping = {
 		table 'uzer'
@@ -81,7 +87,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	static transients = [ 'authService', 'name',
 						  'scoreInCurrentSession', 'membershipInCurrentSession', 'teamsInCurrentSession',
 						  'allSubscribedTeams', 'allSubscribedSessionGroups', 'allSessions',
-						  'wins', 'defeats', 'draws', 'rounds', 'votingScore', 'actionScore', 'effectiveParticipations' ]
+						  'rounds', 'actionScore', 'effectiveParticipations' ]
 
 	// Be careful with the character encoding:
 	// - following line is ok in ANSI or ISO-8859
@@ -96,7 +102,10 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		roles(nullable:false, minSize:1)
         firstName(nullable: true, blank: true)
         lastName(nullable: true, blank: true)
-        email(nullable: false, blank: false, email: true, unique: true)
+        // A guest's address is a placeholder under guest.invalid (never mailed), which the usual email check refuses
+        email(nullable: false, blank: false, unique: true, validator: { val, obj ->
+			(obj.guest ? val.endsWith(GUEST_EMAIL_DOMAIN) : org.apache.commons.validator.routines.EmailValidator.getInstance().isValid(val)) ?: 'email.invalid'
+		})
         phoneNumber(nullable: true, blank: true)
         company(nullable: true, blank: true)
 		city(nullable: true, blank: true)
@@ -125,6 +134,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		gateCrashLastDate(nullable: true)
 		waitingListLastDate(nullable: true)
 		votingScoreCounter(nullable: true)
+		guest(nullable: true)
     }
 
 	///////////////////////////////////////////////////////////////////////////
@@ -223,227 +233,48 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		return result
 	}
 
-	///////////////////////////////////////////////////////////////////////////
-	// Stats methods (need to move them to UserStatsService)
-	///////////////////////////////////////////////////////////////////////////
-
-	def countRequestedCarpools() {
-		return CarpoolRequest.countByEnquirer(this)
+	/** Registered players only, guests left out: for the players list, the statistics, the newest players. */
+	static List<User> listRegistered(Map params = [:]) {
+		User.where { guest == null || guest == false }.list(params)
 	}
 
-	def countApprovedCarpools() {
-		def q = CarpoolRequest.where {driver.driver == this}
-		return q.count()
+	static int countRegistered() {
+		User.where { guest == null || guest == false }.count()
 	}
 
-	def getActionsBySessionRound(SessionRound sr) {
-		def result = []
-		actions.each{ action ->
-			if (action.sessionRound.id == sr.id) {
-				result << action
-			}
-		}
-		return result
+	/** The shared guest accounts, Guest01 first */
+	static List<User> listGuests() {
+		User.where { guest == true }.list(sort: 'username', order: 'asc')
 	}
 
-	def getActionsBySessionGroup(SessionGroup group) {
-		def result = []
-		actions.each{ action ->
-			if (group.id in action.sessionRound.session.group.id) {
-				result << action
+	/**
+	 * Registered players whose login, first name or last name contains every word of the query.
+	 * Fewer than two characters returns nothing, so a picker can suggest matches without listing the whole site.
+	 */
+	static List<User> searchRegistered(String query, int max = 12) {
+		String q = query?.trim()
+		if (!q || q.length() < 2) return []
+		if (q.length() > 40) q = q.substring(0, 40)
+		List<String> terms = q.split(/\s+/).collect { it.replaceAll('[%_\\\\]', '') }.findAll { it }.take(3)
+		if (!terms) return []
+		User.createCriteria().list(max: max, sort: 'username', order: 'asc') {
+			or {
+				isNull('guest')
+				eq('guest', false)
 			}
-		}
-		return result
-	}
-	
-	def getActionsByTeam(Team team) {
-		def result = []
-		actions.each{ action ->
-			if (team.id in action.sessionRound.session.group.defaultTeams*.id) {
-				result << action
-			}
-		}
-		return result
-	}
-	
-	int countAllActiveParticipations() {
-		return Participation.countByPlayerAndStatusCodeNotEqual(this, Participation.Status.REQUESTED.code())
-	}
-	
-	List<Participation> getActiveParticipations(params) {
-		return Participation.findAllByPlayerAndStatusCodeNotEqual(this, Participation.Status.REQUESTED.code(), [sort: "session.date", order:'desc', offset: params.offset, max: params.max])
-	}
-
-	List<Participation> getEffectiveParticipationsBySessionGroup(group) {
-		def result = []
-		getEffectiveParticipations().each { p ->
-			if (group.id in p.session.group.id) {
-				result << p
-			}
-		}
-		return result
-	}
-	
-	List<Participation> getEffectiveParticipationsByTeam(Team team) {
-		def result = []
-		getEffectiveParticipations().each { p ->
-			if (team.id in p.session.group.defaultTeams*.id) {
-				result << p
-			}
-		}
-		return result
-	}
-	
-	SortedSet<Participation> getParticipationsByStatus(statusCodes) {
-        return participations.grep { it.statusCode in statusCodes }
-    }
-	
-	int countParticipationsByStatus(String statusCode) {
-		Participation.countByPlayerAndStatusCode(this, statusCode)
-	}
-	
-	List<Participation> getParticipationsByStatusAndTeam(statusCodes, Team team) {
-		def result = []
-		def parts = getParticipationsByStatus(statusCodes)
-		parts.each { p ->
-			//log.debug "\t${p.session.group.defaultTeams*.id}"
-			if (team.id in p.session.group.defaultTeams*.id) {
-				result << p
-			}
-		}
-		return result
-	}
-
-	List<Participation> getParticipationsByStatusAndSessionGroup(statusCodes, SessionGroup sessionGroup) {
-		def result = []
-		getParticipationsByStatus(statusCodes).each { p ->
-			if (sessionGroup.id == p.session.group.id) {
-				result << p
-			}
-		}
-		return result
-	}
-
-	List<SessionRound> getRoundsByTeam(team) {
-		def result = []
-		participations.each{ p ->
-			if (team.id in p.session.group.defaultTeams*.id) {
-				p.session.rounds.each { r ->
-					if (this in r.playersForTeamA || this in r.playersForTeamB) result << r
+			and {
+				for (String term : terms) {
+					String pattern = "%${term}%"
+					or {
+						ilike('username', pattern)
+						ilike('firstName', pattern)
+						ilike('lastName', pattern)
+					}
 				}
 			}
 		}
-		return result
-	}
-	
-	List<SessionRound> getRoundsBySessionGroup(group) {
-		def result = []
-		participations.each{ p ->
-			if (group.id == p.session.group.id) {
-				p.session.rounds.each { r ->
-					if (this in r.playersForTeamA || this in r.playersForTeamB) result << r
-				}
-			}
-		}
-		return result
-	}
-	
-	List<SessionRound> getWins() {
-		def result = []
-		participations.each{ p ->
-			result += p.wins
-		}
-		return result
-	}
-	
-	List<SessionRound> getDraws() {
-		def result = []
-		participations.each{ p ->
-			result += p.draws
-		}
-		return result
-	}
-	
-	List<SessionRound> getDefeats() {
-		def result = []
-		participations.each{ p ->
-			result += p.defeats
-		}
-		return result
-	}
-	
-	List<SessionRound> getWinsByTeam(team) {
-		def result = []
-		participations.each{ p ->
-			if (team.id in p.session.group.defaultTeams*.id) result += p.wins
-		}
-		return result
-	}
-	
-	List<SessionRound> getDrawsByTeam(team) {
-		def result = []
-		participations.each{ p ->
-			if (team.id in p.session.group.defaultTeams*.id) result += p.draws
-		}
-		return result
-	}
-	
-	List<SessionRound> getDefeatsByTeam(team) {
-		def result = []
-		participations.each{ p ->
-			if (team.id in p.session.group.defaultTeams*.id) result += p.defeats
-		}
-		return result
-	}
-	
-	List<SessionRound> getWinsBySessionGroup(group) {
-		def result = []
-		participations.each{ p ->
-			if (group.id == p.session.group.id) result += p.wins
-		}
-		return result
-	}
-	
-	List<SessionRound> getDrawsBySessionGroup(group) {
-		def result = []
-		participations.each{ p ->
-			if (group.id == p.session.group.id) result += p.draws
-		}
-		return result
-	}
-	
-	List<SessionRound> getDefeatsBySessionGroup(group) {
-		def result = []
-		participations.each{ p ->
-			if (group.id == p.session.group.id) result += p.defeats
-		}
-		return result
 	}
 
-	def getVotingScore() {
-		int score = 0
-		receivedVotes.each { v ->
-			score += v.score
-		}
-		return score
-	}
-
-	def getVotingScoreByTeam(team) {
-		int score = 0
-		receivedVotes.each { v ->
-			if (team.id in v.session.group.defaultTeams*.id) score += v.score
-		}
-		return score
-	}
-	
-	def getVotingScoreBySessionGroup(group) {
-		int score = 0
-		receivedVotes.each { v ->
-			if (group.id == v.session.group.id) score += v.score
-		}
-		return score
-	}
-	
 	///////////////////////////////////////////////////////////////////////////
 	// System methods
 	///////////////////////////////////////////////////////////////////////////

@@ -31,7 +31,7 @@
 									</g:each>
 								</td>
 							</g:if>
-							<td class="small clickable" onclick="document.location='${sessionLink}'">${sessionInstance.playground}</td>
+							<td class="small clickable" onclick="document.location='${sessionLink}'">${sessionInstance.locationLabel()?.encodeAsHTML() ?: ''}</td>
 							<g:render template="/common/status" model="['sessionInstance': sessionInstance, 'username': request.currentUser?.username]" />
 							<td class="clickable" onclick="document.location='${sessionLink}'">
 								<span class="count-pill ${available >= sessionInstance.group.defaultMinPlayerNbr ? 'ok' : 'low'}">${available} / ${sessionInstance.participations.size()}</span>
