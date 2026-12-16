@@ -13,7 +13,7 @@
 				<g:hiddenField name="id" value="${sessionInstance.id}" />
 				<label class="check-row">
 					<g:checkBox name="watch" value="${true}" checked="${request.currentUser.isWatchingSession(sessionInstance)}"
-						onclick="document.getElementById('watchForm').submit();" />
+						onclick="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit();" />
 					<g:message code="session.show.comments.checkToWatch" />
 				</label>
 			</g:form>
