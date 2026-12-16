@@ -26,7 +26,7 @@
 	<div class="stat-tiles">
 		<g:each in="${statusTiles}" var="tile">
 			<div class="stat-tile">
-				<strong>${userStats.player.countParticipationsByStatus(tile[1].code)}</strong>
+				<strong>${userStats.participationCountByStatus[tile[1].code]}</strong>
 				<span><span class="fx-dot" data-status="${tile[1].code}"></span> <g:message code="${tile[0]}" /></span>
 			</div>
 		</g:each>
@@ -39,11 +39,11 @@
 			<span><g:message code="player.stats.sentVotes" /></span>
 		</div>
 		<div class="stat-tile">
-			<strong>${userStats.player.countRequestedCarpools()}</strong>
+			<strong>${userStats.requestedCarpools}</strong>
 			<span><g:message code="player.stats.requestedCarpools" /></span>
 		</div>
 		<div class="stat-tile">
-			<strong>${userStats.player.countApprovedCarpools()}</strong>
+			<strong>${userStats.approvedCarpools}</strong>
 			<span><g:message code="player.stats.approvedCarpools" /></span>
 		</div>
 	</div>

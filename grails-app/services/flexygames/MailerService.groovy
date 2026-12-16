@@ -14,6 +14,9 @@ class MailerService {
     //def messageSource
 
     def mail(addresses, title, body) {
+        // Guests have no real address: leave them out, and send nothing when nobody is left
+        addresses = (addresses instanceof Collection ? addresses : [addresses]).findAll { it && !it.toString().endsWith(User.GUEST_EMAIL_DOMAIN) }
+        if (!addresses) return
         def conf = grailsApplication.config.flexygames.mailing
         def htmlTitle = '' + conf.title.prefix + title + conf.title.suffix
         def bodyHeader = grailsApplication.getMainContext().getMessage("mail.body.header", [] as Object[], LCH.getLocale())

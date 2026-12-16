@@ -3,6 +3,7 @@ package flexygames
 import grails.gorm.transactions.Transactional
 import groovy.time.TimeCategory
 import org.apache.shiro.SecurityUtils
+import org.apache.shiro.crypto.hash.Sha512Hash
 import org.jsoup.Jsoup
 import org.jsoup.safety.Safelist
 import org.springframework.context.MessageSource;
@@ -16,7 +17,8 @@ class SessionsService {
 	MessageSource messageSource
 	
 	def mailerService
-	
+
+	def userStatsService
 
 	def join(User user, Session session) throws Exception {
 		// Check if the session is not in the past
@@ -35,6 +37,80 @@ class SessionsService {
 		if (!newParticipation.save()) {
 			throw new Exception("Error on saving : " + newParticipation.errors)
 		}
+	}
+
+	/**
+	 * Creates the shared guest accounts Guest01 to Guest05 that are missing, at the start of the application.
+	 * They are the only guest accounts: bringing a friend never creates one.
+	 */
+	void ensureGuestPool() {
+		Role playerRole = Role.findByName('Player')
+		(1..User.GUEST_POOL_SIZE).each { int n ->
+			String username = String.format('Guest%02d', n) // Guest01 to Guest05, the names production already uses for the first two
+			if (!User.findByUsername(username)) {
+				User guest = new User(username: username,
+						email: username.toLowerCase() + User.GUEST_EMAIL_DOMAIN,
+						passwordHash: new Sha512Hash(UUID.randomUUID().toString()).toHex(), // nobody knows it: no login
+						registrationDate: new Date(), guest: true)
+				guest.addToRoles(playerRole)
+				if (!guest.save()) {
+					throw new Exception("Error on saving : " + guest.errors)
+				}
+			}
+		}
+	}
+
+	/**
+	 * A player of the session (or one of its managers) brings a friend who has no account: he types the friend's first
+	 * name, and the friend gets one of the guest accounts not yet in the session (never shown). With every guest account
+	 * already in, the session takes no more guests. The guest joins the session as available, like any player who signs up.
+	 */
+	Participation addGuest(User inviter, Session session, String rawName) throws Exception {
+		if (session.date < new Date() || session.canceled) {
+			throw new Exception(text('fx.error.tooLateToJoin'))
+		}
+		if (!Participation.findByPlayerAndSession(inviter, session) && !session.isManagedBy(inviter.username)) {
+			throw new Exception(text('fx.guest.error.notParticipant'))
+		}
+		// The first name. It is shown in many places, some without HTML encoding: letters, digits, spaces, dots and hyphens only
+		String name = (rawName ?: '').replaceAll(/\s+/, ' ').trim()
+		if (!name) {
+			throw new Exception(text('fx.guest.error.nameRequired'))
+		}
+		if (name.length() > Participation.GUEST_NAME_MAX_SIZE || !(name ==~ /[\p{L}\p{N} .\-]+/)) {
+			throw new Exception(text('fx.guest.error.name', Participation.GUEST_NAME_MAX_SIZE))
+		}
+		def playerIds = session.participations*.player*.id
+		User guest = User.listGuests().find { !(it.id in playerIds) }
+		if (!guest) {
+			throw new Exception(text('fx.guest.full', User.GUEST_POOL_SIZE))
+		}
+		def participation = new Participation(player: guest, session: session, invitedBy: inviter, guestName: name,
+				statusCode: Participation.Status.AVAILABLE.code,
+				lastUpdate: new Date(), lastUpdater: inviter.username)
+		session.addToParticipations(participation)
+		if (!participation.save()) {
+			throw new Exception("Error on saving : " + participation.errors)
+		}
+		return participation
+	}
+
+	/** The player who brought the guest, or a manager, takes him out of a session to come. The guest account stays. */
+	void removeGuest(User remover, Participation participation) throws Exception {
+		User guest = participation.player
+		Session session = participation.session
+		if (!guest.guest) {
+			throw new Exception(text('fx.guest.error.notGuest'))
+		}
+		if (participation.invitedBy?.id != remover.id && !session.isManagedBy(remover.username)) {
+			throw new Exception(text('fx.guest.error.notAllowed'))
+		}
+		if (session.date < new Date()) {
+			throw new Exception(text('fx.guest.error.past'))
+		}
+		session.removeFromParticipations(participation)
+		guest.removeFromParticipations(participation)
+		participation.delete(flush: true)
 	}
 
 	def updatePlayerStatus(User updater, Participation participation, String newStatus, String userLogText) throws Exception  {
@@ -179,54 +255,11 @@ class SessionsService {
 		}
 
 		///////////////////////////////////////////////////////////////////////////////////////////
-		// Statistics update
+		// Statistics and compositions update
 		///////////////////////////////////////////////////////////////////////////////////////////
 
 		User updatedUser = participation.player
-		def oldParticipation = new Participation(statusCode: oldStatusCode)
-
-		// If previous status was effective but new status is not, decrement player part counter
-		if (oldParticipation.isEffective() && !participation.isEffective()) {
-			updatedUser.participationCounter -= 1
-		}
-		// If new status is effective but old status was not, increment player part counter
-		if (!oldParticipation.isEffective() && participation.isEffective()) {
-			updatedUser.participationCounter += 1
-		}
-
-		// Update status counter with its last date
-		if (newStatus == Participation.Status.UNDONE.code) {
-			updatedUser.absenceLastDate = participation.session.date
-			updatedUser.absenceCounter += 1
-		}
-		if (newStatus == Participation.Status.DONE_LATE.code) {
-			updatedUser.delayLastDate = participation.session.date
-			updatedUser.delayCounter += 1
-		}
-		if (newStatus == Participation.Status.DONE_BAD.code) {
-			updatedUser.gateCrashLastDate = participation.session.date
-			updatedUser.gateCrashCounter += 1
-		}
-		if (newStatus == Participation.Status.WAITING_LIST.code) {
-			updatedUser.waitingListLastDate = participation.session.date
-			updatedUser.waitingListCounter += 1
-		}
-		if (oldStatusCode == Participation.Status.UNDONE.code) {
-			updatedUser.absenceLastDate = null
-			updatedUser.absenceCounter -= 1
-		}
-		if (oldStatusCode == Participation.Status.DONE_LATE.code) {
-			updatedUser.delayLastDate = null
-			updatedUser.delayCounter -= 1
-		}
-		if (oldStatusCode == Participation.Status.DONE_BAD.code) {
-			updatedUser.gateCrashLastDate = null
-			updatedUser.gateCrashCounter -= 1
-		}
-		if (oldStatusCode == Participation.Status.WAITING_LIST.code) {
-			updatedUser.waitingListLastDate = null
-			updatedUser.waitingListCounter -= 1
-		}
+		userStatsService.adjustUserCounters(updatedUser, oldStatusCode, participation)
 
 		if (!updatedUser) {
 			throw new Exception("Error on updating user : " + participation.player.errors)

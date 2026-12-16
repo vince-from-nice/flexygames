@@ -15,7 +15,6 @@
 	</g:if>
 	<section class="fx-stats-section">
 		<h2><g:message code="player.stats.title.forSessionGroup" args="[group]" /></h2>
-		<g:set var="userParticipations" value="${playerInstance.getEffectiveParticipationsBySessionGroup(group)}" />
 		<g:if test="${userParticipations.size() > 0}">
 			<div class="fx-group-stat is-total">
 				<div class="fx-group-stat-head"><strong class="fx-group-stat-name"><g:message code="total" /></strong></div>

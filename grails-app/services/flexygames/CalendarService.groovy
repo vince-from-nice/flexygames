@@ -45,14 +45,18 @@ class CalendarService implements GrailsConfigurationAware {
         calendar.add(TimeZoneRegistryFactory.instance.createRegistry().getTimeZone(TIME_ZONE).getVTimeZone())
         sessions.each { Session s ->
             Playground pg = s.playground
+            String summary = s.name ? "${s.group.name} - ${s.name}" : s.group.name
             VEvent event = new VEvent(
                     ZonedDateTime.ofInstant(s.rdvDate.toInstant(), zone),
                     ZonedDateTime.ofInstant(s.endDate.toInstant(), zone),
-                    s.group.name)
+                    summary)
             // A stable UID lets calendar apps update an event instead of adding a copy.
             event.add(new Uid("session-${s.id}@flexygames.net"))
             event.add(new Description("Session link : ${serverUrl}/sessions/show/${s.id}"))
-            event.add(new Location("${pg.name}, ${pg.postalAddress}"))
+            String location = pg ? "${pg.name}, ${pg.postalAddress}" : s.customLocation?.trim()
+            if (location) {
+                event.add(new Location(location))
+            }
             calendar.add(event)
         }
         calendar.toString()

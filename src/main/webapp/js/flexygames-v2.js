@@ -38,6 +38,7 @@
 	// Composition editor. A player is moved by dragging it (mouse or finger) or by tapping it then its destination:
 	// an empty spot, another player (they swap places), a free area of the pitch or the bench.
 	// Positions are per mille of the pitch. With a format a player only stands on one of its spots.
+	// Team A is the bottom half, team B the top half. An official match (data-single-team) keeps everyone on team A.
 	function initComposition(compo) {
 		var form = compo.querySelector('.fx-compo-form');
 		var pitch = compo.querySelector('[data-fx-pitch]');
@@ -46,11 +47,15 @@
 		var benchCount = benchZone.querySelector('.fx-tab-count');
 		var editButton = compo.querySelector('[data-fx-compo-edit]');
 		var cancelButton = compo.querySelector('[data-fx-compo-cancel]');
+		var teamAInput = form.querySelector('input[name="teamAName"]');
+		var teamBInput = form.querySelector('input[name="teamBName"]');
 		var spots = Array.prototype.slice.call(pitch.querySelectorAll('.fx-spot'));
 		var SNAP = 80;
+		var singleTeam = compo.getAttribute('data-single-team') === 'true';
 		refreshSpots();
 		if (!editButton) return;
 		var initial = pitch.innerHTML + '\u0000' + bench.innerHTML;
+		var initialNames = [teamAInput ? teamAInput.value : '', teamBInput ? teamBInput.value : ''];
 		var selected = null;
 		var drag = null;
 
@@ -63,9 +68,12 @@
 				var at = { x: Number(spot.dataset.x), y: Number(spot.dataset.y) };
 				spot.classList.toggle('is-taken', tokens().some(function (t) { return distance(position(t), at) < 15; }));
 			});
-			// Players of the top half form the second team, shown with another label color
-			tokens().forEach(function (t) { t.classList.toggle('is-top', Number(t.dataset.y) < 500); });
-			bench.querySelectorAll('.fx-token').forEach(function (t) { t.classList.remove('is-top'); });
+			// Team B (the top half) wears the amber label; team A keeps the dark one. An official match is all team A.
+			tokens().forEach(function (t) {
+				t.dataset.team = teamOf(position(t));
+				t.classList.toggle('is-top', t.dataset.team === 'b');
+			});
+			bench.querySelectorAll('.fx-token').forEach(function (t) { t.classList.remove('is-top'); delete t.dataset.team; });
 			if (benchCount) benchCount.textContent = bench.querySelectorAll('.fx-token').length;
 		}
 		function select(token) {
@@ -90,10 +98,24 @@
 		}
 		function pitchPoint(clientX, clientY) {
 			var r = pitch.getBoundingClientRect();
-			return {
+			var point = {
 				x: Math.min(980, Math.max(20, (clientX - r.left) / r.width * 1000)),
 				y: Math.min(980, Math.max(20, (clientY - r.top) / r.height * 1000))
 			};
+			// Official match: the top half is the opponent, so our players stay on the bottom half
+			if (singleTeam) point.y = Math.max(520, point.y);
+			return point;
+		}
+		// Team of a point: the spot it stands on, otherwise the half of the pitch. Team A is the bottom half.
+		function teamOf(at) {
+			if (singleTeam) return 'a';
+			var spot = null, best = 15;
+			spots.forEach(function (s) {
+				var d = distance(at, { x: Number(s.dataset.x), y: Number(s.dataset.y) });
+				if (d < best) { best = d; spot = s; }
+			});
+			if (spot) return spot.dataset.team === '1' ? 'b' : 'a';
+			return at.y < 500 ? 'b' : 'a';
 		}
 		function inside(element, clientX, clientY) {
 			var r = element.getBoundingClientRect();
@@ -144,6 +166,8 @@
 			var parts = initial.split('\u0000');
 			pitch.innerHTML = parts[0];
 			bench.innerHTML = parts[1];
+			if (teamAInput) teamAInput.value = initialNames[0];
+			if (teamBInput) teamBInput.value = initialNames[1];
 			spots = Array.prototype.slice.call(pitch.querySelectorAll('.fx-spot'));
 			refreshSpots();
 			select(null);
@@ -217,9 +241,162 @@
 
 		form.addEventListener('submit', function () {
 			var players = tokens().map(function (token) {
-				return { id: Number(token.dataset.player), x: Number(token.dataset.x), y: Number(token.dataset.y) };
+				return { id: Number(token.dataset.player), x: Number(token.dataset.x), y: Number(token.dataset.y), teamA: token.dataset.team !== 'b' };
 			});
 			form.querySelector('input[name="data"]').value = JSON.stringify({ compositionId: Number(form.querySelector('input[name="id"]').value), players: players });
+		});
+	}
+
+	// Scoresheet editor. A player moves by dragging it onto the other team or off the sheet,
+	// or by tapping it then the destination. + and − add or remove a goal or a point.
+	function initSheet(sheet) {
+		var form = sheet.querySelector('.fx-sheet-form');
+		var body = sheet.querySelector('.fx-sheet-body');
+		var editButton = sheet.querySelector('[data-fx-sheet-edit]');
+		var cancelButton = sheet.querySelector('[data-fx-sheet-cancel]');
+		if (!form || !body || !editButton) return;
+		var initial = body.innerHTML;
+		var selected = null;
+		var drag = null;
+
+		function editing() { return sheet.classList.contains('is-editing'); }
+		function zones() { return Array.prototype.slice.call(sheet.querySelectorAll('[data-fx-zone]')); }
+		function refreshEmpty() {
+			zones().forEach(function (zone) {
+				zone.classList.toggle('is-empty', !zone.querySelector('.fx-sheet-player'));
+			});
+			var bench = sheet.querySelector('.fx-sheet-bench');
+			var benchZone = bench && bench.querySelector('[data-fx-zone]');
+			if (bench && benchZone) {
+				var count = benchZone.querySelectorAll('.fx-sheet-player').length;
+				bench.classList.toggle('is-empty', count === 0);
+				var badge = bench.querySelector('.fx-tab-count');
+				if (badge) badge.textContent = count;
+			}
+		}
+		function refreshTotals() {
+			var totals = { a: 0, b: 0 };
+			['a', 'b'].forEach(function (side) {
+				var zone = sheet.querySelector('[data-fx-zone="' + side + '"]');
+				if (zone) zone.querySelectorAll('.fx-sheet-player').forEach(function (row) { totals[side] += Number(row.dataset.score) || 0; });
+				var extra = sheet.querySelector('[data-fx-unattributed="' + side + '"]');
+				totals[side] += extra ? (Number(extra.dataset.score) || 0) : 0;
+			});
+			sheet.querySelectorAll('[data-fx-total]').forEach(function (el) { el.textContent = totals[el.getAttribute('data-fx-total')]; });
+			var teamA = sheet.querySelector('.fx-sheet-team--a');
+			var teamB = sheet.querySelector('.fx-sheet-team--b');
+			if (teamA && teamB) {
+				teamA.classList.toggle('is-ahead', totals.a > totals.b);
+				teamA.classList.toggle('is-behind', totals.a < totals.b);
+				teamB.classList.toggle('is-ahead', totals.b > totals.a);
+				teamB.classList.toggle('is-behind', totals.b < totals.a);
+			}
+		}
+		function setScore(anchor, value) {
+			var n = Math.max(0, Math.min(99, value));
+			var box = anchor.closest('.fx-sheet-player') || anchor.closest('.fx-sheet-team-actions');
+			if (!box) return;
+			var store = box.querySelector('[data-fx-unattributed]') || box;
+			store.dataset.score = String(n);
+			box.querySelectorAll('[data-fx-score]').forEach(function (el) { el.textContent = String(n); });
+			box.classList.toggle('is-scored', n > 0);
+			var badge = box.classList.contains('fx-sheet-player') ? box.querySelector('.fx-sheet-points') : null;
+			if (badge) badge.hidden = n === 0;
+			refreshTotals();
+		}
+		function select(row) {
+			if (selected) selected.classList.remove('is-selected');
+			selected = row;
+			if (row) row.classList.add('is-selected');
+		}
+		function moveRow(row, zone) {
+			if (!zone || row.parentNode === zone) return;
+			zone.appendChild(row);
+			refreshEmpty();
+			refreshTotals();
+		}
+		function zoneAt(x, y, except) {
+			if (except) except.style.pointerEvents = 'none';
+			var under = document.elementFromPoint(x, y);
+			if (except) except.style.pointerEvents = '';
+			return under && under.closest ? under.closest('[data-fx-zone]') : null;
+		}
+
+		editButton.addEventListener('click', function () { sheet.classList.add('is-editing'); });
+		cancelButton.addEventListener('click', function () {
+			body.innerHTML = initial;
+			select(null);
+			sheet.classList.remove('is-editing');
+			refreshEmpty();
+			refreshTotals();
+		});
+		sheet.addEventListener('click', function (event) {
+			if (!editing()) return;
+			var button = event.target.closest('[data-fx-minus], [data-fx-plus]');
+			if (!button) return;
+			var box = button.closest('.fx-sheet-player') || button.closest('.fx-sheet-team-actions');
+			var store = box && (box.querySelector('[data-fx-unattributed]') || box);
+			if (!store) return;
+			setScore(button, (Number(store.dataset.score) || 0) + (button.hasAttribute('data-fx-plus') ? 1 : -1));
+		});
+		sheet.addEventListener('pointerdown', function (event) {
+			var row = event.target.closest('.fx-sheet-player');
+			if (!editing() || !row || event.button > 0 || event.target.closest('button')) return;
+			drag = { row: row, startX: event.clientX, startY: event.clientY, moved: false };
+			row.setPointerCapture(event.pointerId);
+		});
+		sheet.addEventListener('pointermove', function (event) {
+			if (!drag) return;
+			var dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+			if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+			drag.moved = true;
+			drag.row.classList.add('is-dragging');
+			drag.row.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+			zones().forEach(function (zone) { zone.classList.remove('is-target'); });
+			var zone = zoneAt(event.clientX, event.clientY, drag.row);
+			if (zone) zone.classList.add('is-target');
+		});
+		sheet.addEventListener('pointerup', function (event) {
+			if (!drag) return;
+			var row = drag.row;
+			row.classList.remove('is-dragging');
+			row.style.transform = '';
+			zones().forEach(function (zone) { zone.classList.remove('is-target'); });
+			if (drag.moved) {
+				moveRow(row, zoneAt(event.clientX, event.clientY, row));
+				select(null);
+			} else if (selected && selected !== row) {
+				moveRow(selected, row.parentNode);
+				select(null);
+			} else {
+				select(selected === row ? null : row);
+			}
+			drag = null;
+		});
+		sheet.addEventListener('pointercancel', function () {
+			if (!drag) return;
+			drag.row.classList.remove('is-dragging');
+			drag.row.style.transform = '';
+			zones().forEach(function (zone) { zone.classList.remove('is-target'); });
+			drag = null;
+		});
+		body.addEventListener('click', function (event) {
+			if (!editing() || !selected || event.target.closest('.fx-sheet-player') || event.target.closest('button')) return;
+			var zone = event.target.closest('[data-fx-zone]');
+			if (!zone) return;
+			moveRow(selected, zone);
+			select(null);
+		});
+		form.addEventListener('submit', function () {
+			var players = Array.prototype.slice.call(sheet.querySelectorAll('.fx-sheet-player')).map(function (row) {
+				var zone = row.closest('[data-fx-zone]');
+				return { id: Number(row.dataset.player), team: zone ? zone.getAttribute('data-fx-zone') : 'none', score: Number(row.dataset.score) || 0 };
+			});
+			var unattributed = { a: 0, b: 0 };
+			sheet.querySelectorAll('[data-fx-unattributed]').forEach(function (el) {
+				unattributed[el.getAttribute('data-fx-unattributed')] = Number(el.dataset.score) || 0;
+			});
+			form.querySelector('input[name="data"]').value = JSON.stringify({ players: players, unattributed: unattributed });
 		});
 	}
 
@@ -348,7 +525,11 @@
 			'&daily=temperature_2m_max,temperature_2m_min&wind_speed_unit=kmh&timezone=auto' +
 			'&start_date=' + day + '&end_date=' + day;
 		var wait = box.querySelector('.fx-weather-wait');
-		var fail = function () { if (wait) wait.textContent = labels.unavailable; };
+		var fail = function () {
+			var panel = box.closest('.forecast-panel');
+			if (panel) panel.remove();
+			else box.remove();
+		};
 		fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (data) {
 			var i = data.hourly.time.indexOf(hour);
 			if (i < 0) return fail();
@@ -378,6 +559,120 @@
 			if (wait) wait.remove();
 			box.insertAdjacentHTML('beforeend', html);
 		}).catch(fail);
+	}
+
+	// Type a login, a first name or a last name, then open that player (their stats, or their profile)
+	function initPlayerSearch(box) {
+		var input = box.querySelector('.fx-player-search-input');
+		var list = box.querySelector('.fx-player-search-list');
+		var searchUrl = box.getAttribute('data-search-url');
+		var openUrl = box.getAttribute('data-open-url');
+		var emptyLabel = box.getAttribute('data-empty');
+		var timer = null;
+		var request = 0;
+		var active = -1;
+
+		function closeList() {
+			list.hidden = true;
+			list.innerHTML = '';
+			input.setAttribute('aria-expanded', 'false');
+			input.removeAttribute('aria-activedescendant');
+			active = -1;
+		}
+
+		function setActive(index, scroll) {
+			var options = list.querySelectorAll('[role="option"]');
+			if (!options.length) return;
+			if (index < 0) index = options.length - 1;
+			if (index >= options.length) index = 0;
+			active = index;
+			options.forEach(function (option, i) {
+				option.classList.toggle('is-active', i === active);
+			});
+			input.setAttribute('aria-activedescendant', options[active].id);
+			if (scroll) options[active].scrollIntoView({ block: 'nearest' });
+		}
+
+		function openPlayer(id) {
+			window.location = openUrl + '/' + id;
+		}
+
+		function render(players) {
+			list.innerHTML = '';
+			active = -1;
+			input.removeAttribute('aria-activedescendant');
+			if (!players.length) {
+				var empty = document.createElement('li');
+				empty.className = 'fx-player-search-empty';
+				empty.textContent = emptyLabel;
+				list.appendChild(empty);
+			} else {
+				players.forEach(function (player, i) {
+					var item = document.createElement('li');
+					var name = [player.firstName, player.lastName].filter(Boolean).join(' ');
+					var login = document.createElement('strong');
+					item.id = list.id + 'Opt' + i;
+					item.setAttribute('role', 'option');
+					item.setAttribute('data-id', player.id);
+					item.setAttribute('aria-label', name ? player.username + ', ' + name : player.username);
+					login.textContent = player.username;
+					item.appendChild(login);
+					if (name) {
+						var extra = document.createElement('span');
+						extra.textContent = name;
+						item.appendChild(extra);
+					}
+					item.addEventListener('mouseenter', function () { setActive(i, false); });
+					// mousedown keeps the field focused, so blur does not close the list before the choice
+					item.addEventListener('mousedown', function (event) {
+						event.preventDefault();
+						openPlayer(player.id);
+					});
+					list.appendChild(item);
+				});
+			}
+			list.hidden = false;
+			input.setAttribute('aria-expanded', 'true');
+		}
+
+		input.addEventListener('input', function () {
+			window.clearTimeout(timer);
+			var q = input.value.trim();
+			if (q.length < 2) {
+				closeList();
+				return;
+			}
+			timer = window.setTimeout(function () {
+				var ticket = ++request;
+				var url = searchUrl + (searchUrl.indexOf('?') >= 0 ? '&' : '?') + 'q=' + encodeURIComponent(q);
+				fetch(url, { headers: { 'Accept': 'application/json' } })
+					.then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+					.then(function (players) { if (ticket === request) render(players); })
+					.catch(function () { if (ticket === request) closeList(); });
+			}, 200);
+		});
+
+		input.addEventListener('keydown', function (event) {
+			if (list.hidden) return;
+			if (event.key === 'ArrowDown') {
+				event.preventDefault();
+				setActive(active + 1, true);
+			} else if (event.key === 'ArrowUp') {
+				event.preventDefault();
+				setActive(active - 1, true);
+			} else if (event.key === 'Escape') {
+				closeList();
+			} else if (event.key === 'Enter') {
+				var options = list.querySelectorAll('[role="option"]');
+				var chosen = active >= 0 ? options[active] : (options.length === 1 ? options[0] : null);
+				if (chosen) {
+					event.preventDefault();
+					openPlayer(chosen.getAttribute('data-id'));
+				}
+			}
+		});
+
+		input.addEventListener('blur', function () { window.setTimeout(closeList, 150); });
 	}
 
 	// The elements of root (root included) that match the selector
@@ -434,6 +729,7 @@
 	});
 
 	document.addEventListener('DOMContentLoaded', function () {
+		document.querySelectorAll('.fx-player-search').forEach(initPlayerSearch);
 		document.querySelectorAll('.fx-weather[data-lat]').forEach(initWeather);
 		// Confirmation fields (password, email): the browser shows the message under the field when they differ
 		document.querySelectorAll('[data-fx-same-as]').forEach(function (copy) {
@@ -575,6 +871,7 @@
 		initJumpMenu();
 
 		document.querySelectorAll('[data-fx-compo]').forEach(initComposition);
+		document.querySelectorAll('[data-fx-sheet]').forEach(initSheet);
 
 		// A composition just created opens at once for editing (#edit-compo-ID)
 		var editMatch = /^#edit-compo-(\d+)$/.exec(location.hash);
@@ -586,6 +883,18 @@
 				newCompo.scrollIntoView({ block: 'start' });
 			}
 			if (history.replaceState) history.replaceState(null, '', '#compo-' + editMatch[1]);
+		}
+
+		// A scoresheet just created opens at once for editing (#edit-sheet-ID)
+		var sheetEdit = /^#edit-sheet-(\d+)$/.exec(location.hash);
+		if (sheetEdit) {
+			var newSheet = document.getElementById('fx-sheet-' + sheetEdit[1]);
+			var sheetButton = newSheet && newSheet.querySelector('[data-fx-sheet-edit]');
+			if (sheetButton) {
+				sheetButton.click();
+				newSheet.scrollIntoView({ block: 'start' });
+			}
+			if (history.replaceState) history.replaceState(null, '', '#fx-sheet-' + sheetEdit[1]);
 		}
 
 		// Session zones whose title shows or hides the details (former toggleDisplay headers): a chevron that follows
@@ -635,6 +944,17 @@
 		document.addEventListener('click', function (event) {
 			var summary = event.target.closest && event.target.closest('.fx-players.is-expanded details.fx-player > summary');
 			if (summary && !event.target.closest('input, a, button, select, label')) event.preventDefault();
+		});
+
+		// Session lists: hide the past or the canceled sessions, and keep the choice in a cookie for a year
+		document.querySelectorAll('[data-fx-hide]').forEach(function (button) {
+			button.addEventListener('click', function () {
+				var kind = button.getAttribute('data-fx-hide');
+				var hide = button.getAttribute('aria-checked') === 'true'; // the switch was on (shown): it now hides
+				button.setAttribute('aria-checked', hide ? 'false' : 'true');
+				button.closest('.fx-session-list').classList.toggle('hide-' + kind, hide);
+				document.cookie = 'fx-hide-' + kind + '=' + (hide ? '1' : '0') + '; path=/; max-age=31536000; SameSite=Lax';
+			});
 		});
 
 		// Participants tabs: show only the players with the chosen status

@@ -14,9 +14,19 @@
 	</g:if>
 
 	<div class="fx-list-filters">
+		<div class="fx-player-search"
+			data-search-url="${createLink(controller: 'player', action: 'search')}"
+			data-open-url="${createLink(controller: 'player', action: 'show')}"
+			data-empty="${message(code: 'statistics.users.none').encodeAsHTML()}">
+			<label for="playerSearch"><g:message code="player.list.findPlayer" /></label>
+			<input type="search" id="playerSearch" class="fx-player-search-input" autocomplete="off" autocapitalize="none" spellcheck="false"
+				placeholder="${message(code: 'statistics.users.placeholder').encodeAsHTML()}"
+				role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="playerSearchList" />
+			<ul id="playerSearchList" class="fx-player-search-list" role="listbox" hidden></ul>
+		</div>
+
 		<%-- First letter of the username --%>
 		<nav class="fx-sort" aria-label="${message(code: 'player.list.findPlayer')}">
-			<span class="fx-sort-label"><g:message code="player.list.findPlayer" /></span>
 			<div class="fx-chips fx-letters">
 				<g:link action="list" params="[first: '']" class="fx-chip-link" aria-current="${params.first ? 'false' : 'true'}"><g:message code="All" /></g:link>
 				<g:each in="${('A'..'Z')}" var="first">

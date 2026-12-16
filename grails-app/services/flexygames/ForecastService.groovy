@@ -8,6 +8,9 @@ import org.grails.web.json.JSONObject
 import groovy.json.JsonBuilder
 import groovy.json.JsonSlurper
 
+/**
+* Obsolete service : the Meteocity and then Yahoo services has been replaced by Windy and then by Open-Meteo.
+*/
 @Transactional (readOnly = true)
 class OldForecastService {
 
