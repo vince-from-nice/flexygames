@@ -3,11 +3,11 @@ package flexygames
 import grails.gorm.transactions.Transactional
 import grails.util.Holders
 
-import java.util.regex.Matcher
-import java.util.regex.Pattern
-
 import jakarta.servlet.http.HttpSessionBindingEvent
 import jakarta.servlet.http.HttpSessionBindingListener
+
+import java.util.regex.Matcher
+import java.util.regex.Pattern
 
 class User implements Comparable<User>, HttpSessionBindingListener {
 

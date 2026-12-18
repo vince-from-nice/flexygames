@@ -40,12 +40,12 @@
 	max-width: 60px;
 	height: 60px;
 	max-height: 60px;
-	margin : 5%;
+	margin: 5%;
 	background-color: #29e;
 	color: white;
 	border-radius: 0.75em;
 	border: 1px solid black;
-	
+
 	margin: 5px 5px 5px 5px;
 	line-height: 1.1;
 	-webkit-transform: translate(0px, 0px);
@@ -54,16 +54,16 @@
 }
 
 .draggableCompoPlayer.can-drop {
-  /*color: #000;
+	/*color: #000;
   background-color: #4e4;*/
 }
 
 .drop-active {
-  /*border-color: #aaa;*/
+	/*border-color: #aaa;*/
 }
 
 .drop-target {
-  /*background-color: #29e;
+	/*background-color: #29e;
   border-color: #fff;
   border-style: solid;*/
 }
@@ -131,25 +131,32 @@ a.tooltip {
 	position: relative;
 	color: inherit;
 	text-decoration: none;
-	border-bottom: 1px currentColor dotted; /* on souligne le texte */
+	border-bottom: 1px currentColor dotted;
+	/* on souligne le texte */
 }
 
 a.tooltip span {
-	display: none; /* on masque l'infobulle */
+	display: none;
+	/* on masque l'infobulle */
 }
 
 a.tooltip:hover {
-	background: none; /* correction d'un bug IE */
-	z-index: 500; /* on définit une valeur pour l'ordre d'affichage */
-	cursor: help; /* on change le curseur par défaut en curseur d'aide */
+	background: none;
+	/* correction d'un bug IE */
+	z-index: 500;
+	/* on définit une valeur pour l'ordre d'affichage */
+	cursor: help;
+	/* on change le curseur par défaut en curseur d'aide */
 }
 
 a.tooltip:hover span {
-	display: inline; /* on affiche l'infobulle */
+	display: inline;
+	/* on affiche l'infobulle */
 	position: absolute;
 	white-space: nowrap;
 	/* on change la valeur de la propriété white-space pour qu'il n'y ait pas de retour à la ligne non-désiré */
-	top: 30px; /* on positionne notre infobulle */
+	top: 30px;
+	/* on positionne notre infobulle */
 	left: -200px;
 	background: var(--surface, white);
 	color: var(--green-700, green);
@@ -161,28 +168,52 @@ a.tooltip:hover span {
 /* Blinking text */
 .blink_text {
 
-	animation:1s blinker linear infinite;
-	-webkit-animation:1s blinker linear infinite;
-	-moz-animation:1s blinker linear infinite;
+	animation: 1s blinker linear infinite;
+	-webkit-animation: 1s blinker linear infinite;
+	-moz-animation: 1s blinker linear infinite;
 	color: red;
 }
 
 @-moz-keyframes blinker {
-	0% { opacity: 1.0; }
-	50% { opacity: 0.0; }
-	100% { opacity: 1.0; }
+	0% {
+		opacity: 1.0;
+	}
+
+	50% {
+		opacity: 0.0;
+	}
+
+	100% {
+		opacity: 1.0;
+	}
 }
 
 @-webkit-keyframes blinker {
-	0% { opacity: 1.0; }
-	50% { opacity: 0.0; }
-	100% { opacity: 1.0; }
+	0% {
+		opacity: 1.0;
+	}
+
+	50% {
+		opacity: 0.0;
+	}
+
+	100% {
+		opacity: 1.0;
+	}
 }
 
 @keyframes blinker {
-	0% { opacity: 1.0; }
-	50% { opacity: 0.0; }
-	100% { opacity: 1.0; }
+	0% {
+		opacity: 1.0;
+	}
+
+	50% {
+		opacity: 0.0;
+	}
+
+	100% {
+		opacity: 1.0;
+	}
 }
 
 /* Tooltip container */

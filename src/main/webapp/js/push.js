@@ -189,8 +189,8 @@
 		log(enabling ? 'enable clicked' : 'disable clicked');
 		// Ask in the click, before any request, so the prompt stays tied to the gesture.
 		var permission = enabling && Notification.permission !== 'granted'
-				? Notification.requestPermission()
-				: Promise.resolve(Notification.permission);
+			? Notification.requestPermission()
+			: Promise.resolve(Notification.permission);
 		show('working');
 		permission.then(function (result) {
 			log('permission result ' + result);

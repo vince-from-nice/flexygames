@@ -541,20 +541,20 @@
 			var round = function (v) { return Math.round(v); };
 			var html =
 				'<div class="fx-weather-now">' +
-					'<span class="fx-weather-sky fx-weather-sky--' + kind.tone + '">' + weatherSvg(kind.icon, 48) + '</span>' +
-					'<div><strong class="fx-weather-temp">' + round(h.temperature_2m[i]) + '°C</strong>' +
-					'<span class="fx-weather-desc">' + labels[kind.label] + '</span></div>' +
+				'<span class="fx-weather-sky fx-weather-sky--' + kind.tone + '">' + weatherSvg(kind.icon, 48) + '</span>' +
+				'<div><strong class="fx-weather-temp">' + round(h.temperature_2m[i]) + '°C</strong>' +
+				'<span class="fx-weather-desc">' + labels[kind.label] + '</span></div>' +
 				'</div>' +
 				'<p class="fx-weather-range">' +
-					'<span class="is-max" title="' + labels.max + '">' + weatherSvg('up', 14) + round(data.daily.temperature_2m_max[0]) + '°</span>' +
-					'<span class="is-min" title="' + labels.min + '">' + weatherSvg('down', 14) + round(data.daily.temperature_2m_min[0]) + '°</span>' +
+				'<span class="is-max" title="' + labels.max + '">' + weatherSvg('up', 14) + round(data.daily.temperature_2m_max[0]) + '°</span>' +
+				'<span class="is-min" title="' + labels.min + '">' + weatherSvg('down', 14) + round(data.daily.temperature_2m_min[0]) + '°</span>' +
 				'</p>' +
 				'<div class="fx-weather-wind">' +
-					'<span class="fx-weather-wind-icon">' + weatherSvg('wind', 20) + '</span>' +
-					'<span><strong>' + round(h.wind_speed_10m[i]) + ' km/h ' + dir + '</strong>' +
-					'<small>' + labels.gusts.replace('{0}', round(h.wind_gusts_10m[i])) + '</small></span>' +
-					// The arrow points where the wind blows to
-					'<span class="fx-weather-compass" title="' + dir + '"><span style="transform: rotate(' + ((from + 180) % 360) + 'deg)">' + weatherSvg('arrow', 22) + '</span></span>' +
+				'<span class="fx-weather-wind-icon">' + weatherSvg('wind', 20) + '</span>' +
+				'<span><strong>' + round(h.wind_speed_10m[i]) + ' km/h ' + dir + '</strong>' +
+				'<small>' + labels.gusts.replace('{0}', round(h.wind_gusts_10m[i])) + '</small></span>' +
+				// The arrow points where the wind blows to
+				'<span class="fx-weather-compass" title="' + dir + '"><span style="transform: rotate(' + ((from + 180) % 360) + 'deg)">' + weatherSvg('arrow', 22) + '</span></span>' +
 				'</div>';
 			if (wait) wait.remove();
 			box.insertAdjacentHTML('beforeend', html);
