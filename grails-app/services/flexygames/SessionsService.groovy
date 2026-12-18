@@ -16,7 +16,7 @@ class SessionsService {
 	
 	MessageSource messageSource
 	
-	def mailerService
+	def notificationService
 
 	def userStatsService
 
@@ -219,6 +219,8 @@ class SessionsService {
 
 		// TODO get Locale from user profile
 		def locale = new Locale("en","Us")
+		def pushLocale = LocaleContextHolder.locale
+		def statusLabel = messageSource.getMessage('participation.status.' + participation.statusCode, [] as Object[], pushLocale)
 
 		// If the status update has not been performed by user itself, notify him by email
 		if (updater != participation.player) {
@@ -234,7 +236,10 @@ class SessionsService {
 				participation.session.group.defaultTeams.first()
 			].toArray(), locale)
 			body = body.replace("USER_LOG", participation.userLog)
-			mailerService.mail(participation.player.email, title, body)
+			notificationService.notify([participation.player], title, body,
+					messageSource.getMessage('push.status.title', [statusLabel] as Object[], pushLocale),
+					messageSource.getMessage('push.status.body', [updater.username, participation.session.toString()] as Object[], pushLocale),
+					'/sessions/show/' + participation.session.id)
 		}
 
 		// If a non manager user change its status from APPROVED to DECLINED, notify managers by email
@@ -249,9 +254,10 @@ class SessionsService {
 				messageSource.getMessage("participation.status." + participation.statusCode, [].toArray(), locale)
 			].toArray(), locale)
 			body = body.replace("USER_LOG", participation.userLog)
-			participation.session.managers.each{manager ->
-				mailerService.mail(manager.email, title, body)
-			}
+			notificationService.notify(participation.session.managers, title, body,
+					messageSource.getMessage('push.status.manager.title', [updater.username] as Object[], pushLocale),
+					messageSource.getMessage('push.status.manager.body', [updater.username, statusLabel, participation.session.toString()] as Object[], pushLocale),
+					'/sessions/show/' + participation.session.id)
 		}
 
 		///////////////////////////////////////////////////////////////////////////////////////////

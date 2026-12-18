@@ -71,6 +71,24 @@ class MyselfController {
 	}
 
 	@Transactional
+	def updateNotifications() {
+		User user = request.currentUser
+		if (!user) {
+			redirect(action: 'myAccount')
+			return
+		}
+		// An unchecked box is absent from the request, and params.boolean returns null for that.
+		user.notifyByEmail = params.boolean('notifyByEmail') == true
+		user.notifyByPush = params.boolean('notifyByPush') == true
+		if (user.save(flush: true)) {
+			flash.message = message(code: 'myAccount.notifications.saved')
+		} else {
+			flash.error = message(code: 'myAccount.notifications.error', args: [user.errors])
+		}
+		redirect(action: 'myAccount')
+	}
+
+	@Transactional
 	def updateMyProfile() {
 		User user = request.currentUser
 		if (user) {

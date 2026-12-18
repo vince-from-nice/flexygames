@@ -1792,6 +1792,14 @@ td.carpool-request {
 	font-size: 1rem;
 }
 
+#fxPushCard p {
+	margin: 0 0 12px;
+}
+
+#fxPushCard form {
+	margin: 0 0 16px;
+}
+
 .avatar-card {
 	display: flex;
 	flex-direction: column;

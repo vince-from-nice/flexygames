@@ -22,7 +22,7 @@ class ForumService {
 	
 	MessageSource messageSource
 	
-	def mailerService
+	def notificationService
 
 	// A web address in a comment, without the punctuation that usually ends the sentence after it
 	static final Pattern URL_PATTERN = ~/https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]*[A-Za-z0-9\-_~\/#=&%]/
@@ -35,8 +35,7 @@ class ForumService {
 			user.commentCounter = (user.commentCounter ?: 0) + 1
 			// notify by email users who are watching that session
 			def watches = SessionWatcher.findAllBySession(session)
-			def emails = watches*.user.email
-			if (emails.size() > 0) {
+			if (watches.size() > 0) {
 				// TODO get Locale from user profile
 				def locale = new Locale("fr")
 				def title = messageSource.getMessage('mails.newComment.title', [user.username].toArray(), locale)
@@ -45,7 +44,13 @@ class ForumService {
 					'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id,
 					session].toArray(), locale)
 				body = body.replace("BODY_STRING", comment.text)
-				mailerService.mail(emails, title, body)
+				def watchers = watches*.user.findAll { it && it.id != user.id }
+				notificationService.notify(watches*.user, title, body,
+						messageSource.getMessage('push.comment.title', [user.username] as Object[], LocaleContextHolder.locale),
+						comment.text,
+						'/sessions/show/' + session.id,
+						false,
+						watchers)
 			}
 		} else {
 			throw new Exception(errorText(comment.errors))

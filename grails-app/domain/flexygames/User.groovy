@@ -49,6 +49,10 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	static final String GUEST_EMAIL_DOMAIN = '@guest.invalid'
 	static final int GUEST_POOL_SIZE = 5
 
+	// Null means the player has not chosen yet, which keeps the historical behaviour: both channels on.
+	Boolean notifyByEmail = true
+	Boolean notifyByPush = true
+
 	int scoreInCurrentSession // transient
 	Membership membershipInCurrentSession // transient
 	SortedSet<Team> teamsInCurrentSession = new TreeSet<Team>() // transient
@@ -135,6 +139,8 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		waitingListLastDate(nullable: true)
 		votingScoreCounter(nullable: true)
 		guest(nullable: true)
+		notifyByEmail(nullable: true)
+		notifyByPush(nullable: true)
     }
 
 	///////////////////////////////////////////////////////////////////////////

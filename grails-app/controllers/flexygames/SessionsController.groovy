@@ -8,6 +8,8 @@ class SessionsController {
 
 	def sessionsService
 
+	def notificationService
+
 	def votingService
 
 	def forumService
@@ -432,11 +434,22 @@ class SessionsController {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session', default: 'Session'), params.id])}"
 			return redirect(action: "list")
 		}
-		CarpoolRequest request = new CarpoolRequest(session: session, enquirer: request.currentUser, pickupLocation: params.pickupLocation, pickupTimeRange: params.pickupTimeRange)
-		if (!request.save()) {
-			flash.error = message(code: 'fx.flash.carpoolRequestNotSaved') + request.errors
+		User enquirer = request.currentUser
+		CarpoolRequest ride = new CarpoolRequest(session: session, enquirer: enquirer, pickupLocation: params.pickupLocation, pickupTimeRange: params.pickupTimeRange)
+		if (!ride.save()) {
+			flash.error = message(code: 'fx.flash.carpoolRequestNotSaved') + ride.errors
 		} else {
 			flash.message = message(code: 'fx.flash.carpoolRequestSaved')
+			def link = '' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id + '#fx-carpool'
+			def place = ride.pickupLocation?.trim()
+			def mailBody = place
+					? message(code: 'mail.carpoolRequest.bodyWithPlace', args: [enquirer.username, link, session.toString(), place])
+					: message(code: 'mail.carpoolRequest.body', args: [enquirer.username, link, session.toString()])
+			notificationService.notify(session.approvedParticipants.findAll { it?.id != enquirer?.id },
+					message(code: 'mail.carpoolRequest.title'), mailBody,
+					message(code: 'push.carpool.title'),
+					message(code: 'push.carpool.body', args: [enquirer.username, session.toString()]),
+					'/sessions/show/' + session.id + '#fx-carpool')
 		}
 		redirect(action: "show", id: session.id)
 	}

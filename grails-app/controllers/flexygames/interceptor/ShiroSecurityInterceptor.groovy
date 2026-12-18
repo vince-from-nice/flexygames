@@ -30,6 +30,11 @@ class ShiroSecurityInterceptor {
             return true
         }
 
+        // The service worker, the manifest and the public key are fetched by the browser before login.
+        if (controllerName == 'push' && actionName in ['serviceWorker', 'manifest', 'publicKey']) {
+            return true
+        }
+
         // turman : no access control for some controllers.
         if (controllerName in ['auth', 'player', 'playgrounds', 'site', 'stats', 'teams', 'assets', 'fileUpload']) {
             return true

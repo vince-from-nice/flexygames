@@ -12,7 +12,7 @@ class ReminderService {
 	
 	MessageSource messageSource
 	
-	def mailerService
+	def notificationService
 
 	def remindParticipants() {
 		def sessions = Session.findAllByDateGreaterThanEquals(new Date())
@@ -25,7 +25,7 @@ class ReminderService {
 				delay = ((int) minutesBeforeSession / 60) + " hours ($minutesBeforeSession minutes)"
 			} 
 			session.reminders.each { reminder ->
-				def emails = []
+				def pending = []
 				if (reminder.jobExecuted) {
 					//log.debug "\t$reminder is already executed"
 				} else if (reminder.minutesBeforeSession > minutesBeforeSession) {
@@ -34,7 +34,7 @@ class ReminderService {
 						//log.debug "\t\tParticipation status for player $participation.player.username is $participation.statusCode"
 						if (participation.statusCode == Participation.Status.REQUESTED.code) {
 							//log.debug "\tParticipation for player $participation.player.username has the REQUESTED status, need to remind him"
-							emails << participation.player.email
+							pending << participation.player
 						}
 					}
 					// TODO get Locale from user profile
@@ -54,11 +54,14 @@ class ReminderService {
 					title = title.replace("{0}", session.group.toString())
 					//def body = grailsApplication.getMainContext().getMessage("mail.requestNotification.body", null, "", LCH.getLocale())
 					//def body = getApplicationTagLib().message(code:'mail.requestNotification.body', bodyArgs)
-					if (!emails.empty) {
-						mailerService.mail(emails, title, body)
-					} else {
+					if (pending.isEmpty()) {
 						log.info "Ok nothing to do, no player need to be reminded"
 					}
+					notificationService.notify(pending, title, body,
+							messageSource.getMessage('push.reminder.title', [session.toString()] as Object[], locale),
+							messageSource.getMessage('push.reminder.body', [] as Object[], locale),
+							'/sessions/show/' + session.id,
+							true)
 					reminder.jobExecuted = true
 					reminder.save()
 				}

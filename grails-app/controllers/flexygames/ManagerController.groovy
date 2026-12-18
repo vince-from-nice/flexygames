@@ -14,6 +14,8 @@ class ManagerController {
 
 	def mailerService
 
+	def notificationService
+
 	def sessionsService
 
 	/*********************************************************************************************
@@ -307,19 +309,21 @@ class ManagerController {
 		sessionInstance.cancelationDate = new Date()
 		sessionInstance.cancelationLog = params.cancelationLog
 		sessionInstance.cancelationUser = user
-		def emails = []
+		def players = []
 		sessionInstance.participations.each { p ->
-			// Mail all non declined participants
-			if (p.statusCode != Participation.Status.DECLINED)
-				emails << p.player.email
+			// Notify every non declined participant
+			if (p.statusCode != Participation.Status.DECLINED) {
+				players << p.player
+			}
 		}
-		if (!emails.isEmpty()) {
-			def title = message(code: 'mail.cancelSession.title')
-			def body = message(code: 'mail.cancelSession.body', args: ['' + grailsApplication.config.grails.serverURL + '/sessions/show/' + sessionInstance.id,
-																	   sessionInstance, sessionInstance.cancelationUser,
-																	   sessionInstance.cancelationDate, sessionInstance.cancelationLog])
-			mailerService.mail(emails, title, body)
-		}
+		def title = message(code: 'mail.cancelSession.title')
+		def body = message(code: 'mail.cancelSession.body', args: ['' + grailsApplication.config.grails.serverURL + '/sessions/show/' + sessionInstance.id,
+																   sessionInstance, sessionInstance.cancelationUser,
+																   sessionInstance.cancelationDate, sessionInstance.cancelationLog])
+		notificationService.notify(players, title, body,
+				message(code: 'push.cancel.title'),
+				sessionInstance.cancelationLog ?: sessionInstance.toString(),
+				'/sessions/show/' + sessionInstance.id, true)
 		flash.message = message(code: 'management.session.cancelSuccess')
 		redirect(controller:"sessions", action: "show", id: sessionInstance.id)
 	}
@@ -572,13 +576,18 @@ class ManagerController {
 			return redirect(controller: "sessions", action: "show", params: [id: params.id])
 		}
 		def addresses = []
+		def players = []
 		if (params.recipients == "ALL_PARTICIPANTS") {
-			session.participations.each { addresses << it.player.email }
+			session.participations.each {
+				addresses << it.player.email
+				players << it.player
+			}
 		} else if (params.recipients == "AVAILABLE_PARTICIPANTS") {
 			session.participations.each { p ->
 				if (p.statusCode == Participation.Status.AVAILABLE.code ||
 						p.statusCode == Participation.Status.APPROVED.code || p.statusCode == Participation.Status.APPROVED_EXTRA.code) {
 					addresses << p.player.email
+					players << p.player
 				}
 			}
 		} else if (params.recipients == "ONE_PARTICIPANT") {
@@ -588,6 +597,7 @@ class ManagerController {
 				return redirect(controller:"sessions", action: "show", id: session.id)
 			}
 			addresses << player.email
+			players << player
 		}
 		if (addresses.size() == 0) {
 			flash.error = message(code: 'fx.flash.noParticipantsToMail')
@@ -604,8 +614,10 @@ class ManagerController {
 			session.group.defaultTeams.first()
 		])
 		body = body.replace("BODY_STRING", info)
-		mailerService.mail(addresses, title, body)
-		flash.message = message(code: 'fx.flash.mailSentTo', args: [addresses.size()])
+		int mailed = notificationService.notify(players, title, body,
+				message(code: 'push.message.title', args: [user.username]), info,
+				'/sessions/show/' + session.id)
+		flash.message = message(code: 'fx.flash.mailSentTo', args: [mailed])
 		redirect(controller:"sessions", action: "show", id: session.id)
 	}
 
@@ -633,8 +645,11 @@ class ManagerController {
 			flash.error = message(code: 'fx.flash.noApprovedToMail')
 			return redirect(controller:"sessions", action: "show", id: session.id)
 		}
-		mailerService.mail(addresses, title, body)
-		flash.message = message(code: 'fx.flash.mailSentTo', args: [addresses.size()])
+		int mailed = notificationService.notify(session.approvedParticipants, title, body,
+				message(code: 'push.gogogo.title'),
+				message(code: 'push.gogogo.body', args: [session.toString(), new SimpleDateFormat("HH:mm").format(session.date)]),
+				'/sessions/show/' + session.id, true)
+		flash.message = message(code: 'fx.flash.mailSentTo', args: [mailed])
 		redirect(controller:"sessions", action: "show", id: session.id)
 	}
 	
@@ -732,6 +747,13 @@ class ManagerController {
 		}		
 		if (composition.save()) {
 			flash.message = message(code: 'fx.flash.compositionUpdated')
+			def link = '' + grailsApplication.config.grails.serverURL + '/sessions/show/' + composition.session.id + '#compo-' + composition.id
+			notificationService.notify(composition.session.approvedParticipants.findAll { it?.id != user.id },
+					message(code: 'mail.composition.title'),
+					message(code: 'mail.composition.body', args: [user.username, link, composition.session.toString()]),
+					message(code: 'push.composition.title'),
+					message(code: 'push.composition.body', args: [user.username, composition.session.toString()]),
+					'/sessions/show/' + composition.session.id + '#compo-' + composition.id)
 		} else {
 			flash.error = message(code: 'fx.flash.compositionNotUpdated')
 		}
@@ -856,8 +878,16 @@ class ManagerController {
 		sheetScore(unattributed.b).times {
 			new GameAction(sessionRound: round, mainContributor: null, forFirstTeamIfOrphelin: false).save()
 		}
-		if (round.save()) flash.message = message(code: 'fx.flash.roundUpdated')
-		else flash.error = message(code: 'fx.flash.roundNotUpdated', args: [round.errors])
+		if (round.save()) {
+			flash.message = message(code: 'fx.flash.roundUpdated')
+			def link = '' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id + '#fx-sheet-' + round.id
+			notificationService.notify(session.approvedParticipants.findAll { it?.id != user.id },
+					message(code: 'mail.round.title'),
+					message(code: 'mail.round.body', args: [user.username, link, session.toString()]),
+					message(code: 'push.round.title'),
+					message(code: 'push.round.body', args: [user.username, session.toString()]),
+					'/sessions/show/' + session.id + '#fx-sheet-' + round.id)
+		} else flash.error = message(code: 'fx.flash.roundNotUpdated', args: [round.errors])
 		redirect(uri: "/sessions/show/" + session.id + "#fx-sheet-" + round.id)
 	}
 
@@ -1085,11 +1115,12 @@ class ManagerController {
 		}
 		// If the save was a creation and the user wants to mail members...
 		if (!params.id && params.mailAllMembers) {
-			def addresses = team.getMembers()*.email
 			def link = createLink(controller: 'teams', action: 'displayBlogEntry', id: be.id, absolute: true)
 			def body = message(code:'mails.newBlogEntry.body', args:[user.username, team, link])
-			mailerService.mail(addresses, be.title, body)
-			flash.message = message(code: 'fx.flash.blogSavedAndMailed', args: [addresses.size()])
+			int mailed = notificationService.notify(team.members, be.title, body,
+					message(code: 'push.blog.title', args: [be.title]),
+					message(code: 'push.blog.body', args: [user.username, team.toString()]), link)
+			flash.message = message(code: 'fx.flash.blogSavedAndMailed', args: [mailed])
 		}
 		redirect(controller:"teams", action: "show", id: team.id)
 	}

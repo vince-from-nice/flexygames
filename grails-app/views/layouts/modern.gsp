@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10285c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FlexyGames" />
     <title><g:layoutTitle default="FlexyGames"/></title>
 
     <link rel="icon" href="${resource(dir: 'images', file: 'flexygames-icon-32x32.png')}" type="image/png" />
     <link rel="apple-touch-icon" sizes="114x114" href="${resource(dir: 'images', file: 'flexygames-icon-114x114.png')}" />
+    <link rel="manifest" href="${createLink(controller: 'push', action: 'manifest')}" />
 
     <script src="${resource(dir: 'js', file: 'theme.js')}"></script>
     <script src="${resource(dir: 'js', file: 'forms.js')}" defer></script>
@@ -139,7 +144,7 @@
                 <ul class="inline-list">
                     <g:each var="c" in="${grailsApplication.controllerClasses.sort { it.logicalPropertyName }}">
                         <g:if test="${!(['assets', 'auth', 'dbdoc', 'site', 'sessions', 'stats', 'player', 'teams', 'playgrounds', 'manager', 'myself',
-                                         'fileUploader', 'fileUpload', 'download', 'openFileManagerConnector'].contains(c.logicalPropertyName))}">
+                                         'fileUploader', 'fileUpload', 'download', 'openFileManagerConnector', 'push'].contains(c.logicalPropertyName))}">
                             <li><g:link controller="${c.logicalPropertyName}">${c.name}</g:link></li>
                         </g:if>
                     </g:each>
@@ -255,6 +260,15 @@
         </div>
     </form>
 </dialog>
+
+<shiro:user>
+    <div id="fxPushConfig" hidden
+         data-key-url="${createLink(controller: 'push', action: 'publicKey')}"
+         data-subscribe-url="${createLink(controller: 'push', action: 'subscribe')}"
+         data-unsubscribe-url="${createLink(controller: 'push', action: 'unsubscribe')}"
+         data-sw-url="${createLink(controller: 'push', action: 'serviceWorker')}"></div>
+    <script src="${resource(dir: 'js', file: 'push.js')}?v=${fx.fileVersion(path: '/js/push.js')}"></script>
+</shiro:user>
 
 </body>
 </html>

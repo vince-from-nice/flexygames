@@ -52,6 +52,29 @@
 				</g:form>
 			</section>
 
+			<section class="card" id="fxPushCard"
+			         data-label-enable="${message(code: 'push.account.enable').encodeAsHTML()}"
+			         data-label-disable="${message(code: 'push.account.disable').encodeAsHTML()}"
+			         data-label-enabled="${message(code: 'push.account.enabled').encodeAsHTML()}"
+			         data-label-disabled="${message(code: 'push.account.disabled').encodeAsHTML()}"
+			         data-label-denied="${message(code: 'push.account.denied').encodeAsHTML()}"
+			         data-label-unsupported="${message(code: 'push.account.unsupported').encodeAsHTML()}"
+			         data-label-insecure="${message(code: 'push.account.insecure').encodeAsHTML()}"
+			         data-label-ios="${message(code: 'push.account.ios').encodeAsHTML()}"
+			         data-label-working="${message(code: 'push.account.working').encodeAsHTML()}"
+			         data-label-error="${message(code: 'push.account.error').encodeAsHTML()}">
+				<h2><g:message code="push.account.title" /></h2>
+				<p><g:message code="myAccount.notifications.intro" /></p>
+				<g:form action="updateNotifications" class="stacked-form" method="post">
+					<label class="check-row"><g:checkBox name="notifyByEmail" value="${playerInstance?.notifyByEmail != false}" /> <g:message code="myAccount.notifications.email" /></label>
+					<label class="check-row"><g:checkBox name="notifyByPush" value="${playerInstance?.notifyByPush != false}" /> <g:message code="myAccount.notifications.push" /></label>
+					<g:submitButton name="save" value="${message(code: 'myAccount.notifications.save')}" />
+				</g:form>
+				<p class="muted" id="fxPushStatus"><g:message code="push.account.disabled" /></p>
+				<p class="muted" id="fxPushHelp" hidden></p>
+				<button type="button" class="btn btn-primary" id="fxPushToggle"><g:message code="push.account.enable" /></button>
+			</section>
+
 			<section class="card">
 				<h2><g:message code="myAccount.changeMyPassword" /></h2>
 				<g:form class="stacked-form">
