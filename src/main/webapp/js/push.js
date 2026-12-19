@@ -43,7 +43,12 @@
 		var enabled = state === 'enabled';
 		var busy = state === 'working';
 		log('state ' + state);
-		if (status) status.textContent = label(state) || label('error');
+		if (status) {
+			status.textContent = label(state) || label('error');
+			status.classList.toggle('is-on', enabled);
+			status.classList.toggle('is-off', !enabled && !denied && state !== 'error');
+			status.classList.toggle('is-warn', denied || state === 'error');
+		}
 		if (help) help.hidden = true;
 		if (!button) return;
 		button.hidden = denied;

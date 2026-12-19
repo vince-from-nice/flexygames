@@ -2976,41 +2976,171 @@ select option:disabled {
 	color: var(--gray-500);
 }
 
+/* Notification status on the account page: a filled line, not a gray hint */
+.fx-push-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: var(--gray-100);
+	color: var(--text-strong);
+	font-size: 0.92rem;
+	font-weight: 600;
+}
+
+.fx-push-status:empty { display: none; }
+
+.fx-push-status::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--gray-500);
+}
+
+.fx-push-status.is-on {
+	background: var(--s-APPROVED-bg);
+	color: var(--s-APPROVED-fg);
+}
+
+.fx-push-status.is-on::before { background: var(--s-APPROVED); }
+
+.fx-push-status.is-warn {
+	background: var(--s-DECLINED-bg);
+	color: var(--s-DECLINED-fg);
+}
+
+.fx-push-status.is-warn::before { background: var(--s-DECLINED); }
+
 /* ---------- My account: one card per team membership ---------- */
 
 .fx-memberships {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 12px;
 	margin: 0 0 18px;
 	padding: 0;
 	list-style: none;
 }
 
 .fx-membership {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 10px 12px;
-	align-items: end;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
 	margin: 0;
-	padding: 14px;
+	padding: 16px;
 	border: 1px solid var(--gray-200);
-	border-radius: 14px;
+	border-radius: 16px;
 	background: var(--surface);
 }
 
-.fx-membership-team {
-	grid-column: 1 / -1;
+.fx-membership-head {
 	display: flex;
 	align-items: center;
+	gap: 12px;
+}
+
+.fx-membership .team-logo,
+.fx-membership .team-monogram {
+	flex: none;
+	width: 52px;
+	height: 52px;
+	margin: 0;
+	border-radius: 14px;
+	object-fit: contain;
+}
+
+.fx-membership .team-monogram {
+	font-size: 1rem;
+}
+
+.fx-membership-id {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.fx-membership-name {
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: var(--text-strong);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.fx-membership-name:hover { text-decoration: underline; }
+
+.fx-membership-city {
+	font-size: 0.8rem;
+	font-weight: 500;
+	color: var(--gray-500);
+}
+
+.fx-membership-choices {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
 	gap: 10px;
+}
+
+.fx-membership-choice {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	min-width: 0;
+}
+
+.fx-membership-label {
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--gray-500);
+}
+
+.fx-seg {
+	display: inline-flex;
+	padding: 3px;
+	border-radius: 999px;
+	background: var(--gray-100);
+}
+
+.fx-seg label {
+	position: relative;
+	margin: 0;
+	cursor: pointer;
+}
+
+.fx-seg input {
+	position: absolute;
+	opacity: 0;
+	inset: 0;
+	margin: 0;
+	cursor: pointer;
+}
+
+.fx-seg span {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 0 12px;
+	border-radius: 999px;
+	color: var(--gray-700);
+	font-size: 0.82rem;
 	font-weight: 600;
 }
 
-.fx-membership-team.fx-field {
-	flex-direction: column;
-	align-items: stretch;
-	gap: 4px;
+.fx-seg input:checked + span {
+	background: var(--surface);
+	color: var(--navy-700);
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+.fx-seg input:focus-visible + span {
+	outline: 3px solid var(--sky-300);
+	outline-offset: 1px;
 }
 
 .fx-membership .fx-field select {
@@ -3018,29 +3148,56 @@ select option:disabled {
 }
 
 .fx-membership-actions {
-	grid-column: 1 / -1;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
+	margin-left: auto;
 }
 
 .fx-membership-actions input {
-	min-height: 44px;
+	min-height: 40px;
 }
 
-@media (min-width: 760px) {
-	.fx-membership {
-		grid-template-columns: minmax(180px, 2fr) 1fr 1fr auto;
-	}
+.fx-membership--join .fx-membership-actions {
+	margin-left: 0;
+}
 
-	.fx-membership-team,
-	.fx-membership-actions {
-		grid-column: auto;
-	}
+.fx-membership-join {
+	margin-top: 8px;
+	padding: 16px;
+	border: 1px dashed var(--gray-300);
+	border-radius: 16px;
+	background: var(--gray-100);
+}
 
-	.fx-membership--join .fx-membership-team {
-		grid-column: auto;
-	}
+.fx-membership-join h3,
+.fx-membership-note h3 {
+	margin: 0 0 12px;
+	font-size: 1rem;
+}
+
+.fx-membership-join .fx-membership {
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+.fx-membership-note {
+	margin-top: 16px;
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: var(--gray-100);
+	color: var(--gray-700);
+	font-size: 0.9rem;
+}
+
+.fx-membership-note p { margin: 0; }
+.fx-membership-note ul { margin: 8px 0 0; padding-left: 1.2em; }
+
+@media (max-width: 640px) {
+	.fx-membership-head { flex-wrap: wrap; }
+	.fx-membership-actions { width: 100%; margin-left: 0; }
+	.fx-membership-choices { grid-template-columns: 1fr; }
 }
 
 .fx-session a.fx-stretch,
@@ -3293,7 +3450,6 @@ select option:disabled {
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b7c0ce' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 	}
 }
-
 
 .fx-empty {
 	padding: 24px;

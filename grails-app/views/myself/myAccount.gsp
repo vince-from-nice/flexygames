@@ -96,7 +96,7 @@
 						</label>
 						<g:submitButton name="save" value="${message(code: 'myAccount.notifications.save')}" />
 					</g:form>
-					<p class="muted" id="fxPushStatus">
+					<p class="fx-push-status is-off" id="fxPushStatus">
 						<g:message code="push.account.disabled" />
 					</p>
 					<p class="muted" id="fxPushHelp" hidden></p>
