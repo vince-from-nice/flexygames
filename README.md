@@ -22,6 +22,8 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 
 - **Schema updates:** every environment runs with `dbCreate: update`, so Hibernate adds new tables and columns
   at the first start of a new version. It never drops or renames anything.
+- **Remember me:** the Shiro cipher key is generated at the first start and kept in the `setting` table, so a restart
+  keeps players signed in. `FLEXYGAMES_REMEMBER_ME_KEY` is optional and overrides that stored key.
 - **Scripts:** `db/` holds one SQL script per change of the schema, for PostgreSQL.  
   Each script says what it changes, can run more than once, and ends with its rollback.
 - **2026-12, guest players:** `db/2026-12-guest-players.sql` adds `uzer.guest`, `participation.invited_by_id` and `participation.guest_name`.  
