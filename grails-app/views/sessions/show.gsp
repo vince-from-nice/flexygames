@@ -3,8 +3,12 @@
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<meta name="layout" content="modern" />
+	<script src="${resource(dir: 'js', file: 'session.js')}?v=${flexy.fileVersion(path: '/js/session.js')}" defer></script>
 	<g:if test="${!sessionInstance.group.social}">
-		<script src="${resource(dir: 'js', file: 'interact-1.2.4.min.js')}" type="text/javascript"></script>
+		<%-- interact.js 1.2.4, pinned: the carpool drag and drop still uses that API. --%>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/interact.js/1.2.4/interact.min.js"
+			integrity="sha384-hpTaGpPqJ0cCaECcQVGmZYO9M6sW/jl8AJLfeHkznL0ghbrQbMFk/kj4T5G6n92s"
+			crossorigin="anonymous"></script>
 	</g:if>
 </head>
 <body>

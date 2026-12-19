@@ -32,7 +32,7 @@ import java.util.concurrent.ThreadFactory
 @Transactional
 class WebPushService implements DisposableBean {
 
-    static final String ICON = '/static/images/flexygames-icon-114x114.png'
+    static final String ICON = '/static/img/logo/flexygames-icon-114x114.png'
     static final int TTL_SECONDS = 7 * 24 * 60 * 60
 
     static {

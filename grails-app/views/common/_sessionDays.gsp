@@ -6,7 +6,7 @@
             <g:set var="dayKinds"
                 value="${[day.value.every { it.date < dayNow } ? 'only-past' : '', day.value.every { it.canceled } ? 'only-canceled' : '', day.value.every { it.canceled || it.date < dayNow } ? 'only-done' : ''].join(' ').trim()}" />
             <h3 class="fx-day ${dayKinds}">
-                <fx:icon name="calendar" /><span class="capitalize">
+                <flexy:icon name="calendar" /><span class="capitalize">
                     <g:formatDate date="${day.value.first().date}" format="EEEE dd MMMM yyyy" />
                 </span>
             </h3>
@@ -48,16 +48,16 @@
                                     </g:if>
                                 </div>
                                 <strong class="fx-session-hour">
-                                    <fx:icon name="clock" size="20" />
+                                    <flexy:icon name="clock" size="20" />
                                     <g:formatDate date="${s.date}" format="HH:mm" />
                                 </strong>
                             </div>
-                            <fx:gauge session="${s}" compact="${true}" />
+                            <flexy:gauge session="${s}" compact="${true}" />
                             <%-- My status, and the last message posted on the session (straight to it). Phones: one
                                 row; wide lists: the message gets its own column --%>
                                 <div class="fx-session-foot">
                                     <shiro:user>
-                                        <fx:statusMenu participation="${part}"
+                                        <flexy:statusMenu participation="${part}"
                                             editable="${showActions && !isPast && !s.canceled}" />
                                     </shiro:user>
                                     <g:if test="${s.comments}">
@@ -76,7 +76,7 @@
                                                         class="fx-comment-sep"> · </span><span class="fx-comment-verb">
                                                         <g:message code="fx.comments.commented" />
                                                     </span>
-                                                    <fx:shortAgo date="${lastComment.date}" />
+                                                    <flexy:shortAgo date="${lastComment.date}" />
                                                 </span>
                                             </g:link>
                                     </g:if>
@@ -87,7 +87,7 @@
                                     </g:else>
                                 </div>
                                 <g:if test="${showActions && part && !isPast && !s.canceled}">
-                                    <fx:statusActions participation="${part}" />
+                                    <flexy:statusActions participation="${part}" />
                                 </g:if>
                         </li>
                 </g:each>

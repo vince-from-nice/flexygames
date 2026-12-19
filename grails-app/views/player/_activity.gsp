@@ -26,7 +26,7 @@
 					</p>
 				</g:if>
 			</div>
-			<span class="fx-activity-status"><fx:statusChip code="${part.statusCode}" /></span>
+			<span class="fx-activity-status"><flexy:statusChip code="${part.statusCode}" /></span>
 		</li>
 	</g:each>
 </ul>

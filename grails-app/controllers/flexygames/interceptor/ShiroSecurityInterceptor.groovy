@@ -26,7 +26,7 @@ class ShiroSecurityInterceptor {
         // turman: no access control for static resources
         if (controllerName == 'images' || controllerName == 'css'
                 || controllerName == 'js' || controllerName == 'favicon.ico'
-                || controllerName == 'robots.txt' || controllerName == 'index2.html') {
+                || controllerName == 'robots.txt') {
             return true
         }
 
@@ -36,7 +36,7 @@ class ShiroSecurityInterceptor {
         }
 
         // turman : no access control for some controllers.
-        if (controllerName in ['auth', 'player', 'playgrounds', 'site', 'stats', 'teams', 'assets', 'fileUpload']) {
+        if (controllerName in ['auth', 'player', 'playgrounds', 'site', 'teams', 'fileUpload']) {
             return true
         }
 

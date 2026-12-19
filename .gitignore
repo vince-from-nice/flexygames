@@ -13,5 +13,5 @@ classes
 *.iml
 *.iws
 *.ipr
-src/main/webapp/images/team/team-*
-src/main/webapp/images/user/user-*
+src/main/webapp/img/team/team-*
+src/main/webapp/img/user/user-*

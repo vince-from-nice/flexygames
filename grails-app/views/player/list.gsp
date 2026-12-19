@@ -57,7 +57,7 @@
 		<ul class="fx-people">
 			<g:each in="${playerInstanceList}" var="playerInstance">
 				<li class="fx-person fx-linkcard ${playerInstance.id == request.currentUser?.id ? 'is-me' : ''}">
-					<img class="fx-member-avatar" src="${resource(dir: 'images/user', file: playerInstance.avatarName)}" alt="" loading="lazy" />
+					<img class="fx-member-avatar" src="${resource(dir: 'img/user', file: playerInstance.avatarName)}" alt="" loading="lazy" />
 					<div class="fx-person-main">
 						<span class="fx-person-name">
 							<g:link action="show" id="${playerInstance.id}" class="fx-stretch fx-member-name">${fieldValue(bean: playerInstance, field: "username")}</g:link>

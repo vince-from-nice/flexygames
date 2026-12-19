@@ -75,9 +75,11 @@
 
 	<g:if test="${hasPosition}">
 		<script>
-			flexyPlaygroundMap('map_canvas', [
-				{name: '${playground.name?.encodeAsJavaScript()}', address: '${playground.postalAddress?.encodeAsJavaScript()}', lon: ${playground.longitude}, lat: ${playground.latitude}}
-			], {zoom: 15, openPopup: true});
+			document.addEventListener('DOMContentLoaded', function () {
+				flexyPlaygroundMap('map_canvas', [
+					{name: '${playground.name?.encodeAsJavaScript()}', address: '${playground.postalAddress?.encodeAsJavaScript()}', lon: ${playground.longitude}, lat: ${playground.latitude}}
+				], {zoom: 15, openPopup: true});
+			});
 		</script>
 	</g:if>
 </body>

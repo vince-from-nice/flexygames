@@ -6,12 +6,12 @@
 	<div class="fx-mystatus-side">
 		<div class="fx-mystatus-title">
 			<span id="fxMyStatusTitle"><g:message code="fx.session.myStatus" /></span>
-			<shiro:user><fx:statusMenu participation="${myPart}" editable="${!isPast && !sessionInstance.canceled}" size="large" /></shiro:user>
+			<shiro:user><flexy:statusMenu participation="${myPart}" editable="${!isPast && !sessionInstance.canceled}" size="large" /></shiro:user>
 		</div>
 		<shiro:user>
 			<g:if test="${myPart}">
 				<g:if test="${!isPast && !sessionInstance.canceled}">
-					<fx:statusActions participation="${myPart}" size="large" />
+					<flexy:statusActions participation="${myPart}" size="large" />
 				</g:if>
 				<g:set var="myMembership" value="${myPart.player.membershipInCurrentSession}" />
 				<g:if test="${myMembership}">
@@ -40,5 +40,5 @@
 			<g:link controller="auth" action="login" class="btn btn-primary"><g:message code="logbox.login" /></g:link>
 		</shiro:notUser>
 	</div>
-	<fx:gauge session="${sessionInstance}" />
+	<flexy:gauge session="${sessionInstance}" />
 </section>

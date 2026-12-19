@@ -220,7 +220,7 @@
 							<div class="carpoolRequestDropZone">
 								<g:each in="${sessionInstance.carpoolRequests}" var="r">
 									<div id="carpoolRequestOf${r.id}" class="draggableCarpoolRequest drag-drop carpool-request-card">
-										<img src="${resource(dir:'images/user',file:r.enquirer.avatarName)}" alt="Player avatar" />
+										<img src="${resource(dir:'img/user',file:r.enquirer.avatarName)}" alt="Player avatar" />
 										<g:set var="username" value="${r.enquirer.username}" />
 										<g:if test="${username.length() > 8}">
 											<g:set var="username" value="${username.substring(0, 7)}.." />

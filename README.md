@@ -31,22 +31,28 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 
 - **One layout:** every page uses the responsive `modern` layout, on phones too.  
   There is no separate mobile site.
-- **Stylesheets:** `src/main/webapp/css/flexygames-components.css` holds the feature rules and loads first.  
-  `flexygames-modern.css` holds the design tokens and the page styles, and loads second, so its rules win.
-  `flexygames-v2.css` loads last: places gauge, status chips, session cards, phone bottom navigation and session page.
-- **Shared blocks:** `FxTagLib` (`fx:gauge`, `fx:statusChip`, `fx:statusActions`) draws the places gauge and the
+- **Stylesheets:** `src/main/webapp/css/flexygames.css` holds every rule of the site:
+  tokens and page frame, then the responsive layout, then the OpenLayers popups, then the former feature rules.
+- **Images:** `src/main/webapp/img` holds the site pictures: `logo` for the FlexyGames logos and icons,
+  `user` for avatars, `team` for team logos, and `misc` for the footer badges.
+- **Scripts:** `common.js` runs on every page (theme sheets, status dialogs, player search, playground maps).
+  `session.js` runs on a session page (weather, compositions, scoresheets, participants).
+  OpenLayers, interact.js and CKEditor come from a CDN; the project stores no external library.
+- **Shared blocks:** `FlexyTagLib` (`flexy:gauge`, `flexy:statusChip`, `flexy:statusActions`) draws the places gauge and the
   Disponible / Forfait buttons used by the home page, the session list and the session page.
 - **Rich-text editor:** the blog entries and the session comments use CKEditor 5 from jsDelivr.  
   Its address is `flexygames.ckeditor.*` in `application.groovy`.  
-  `comment-editor.js` loads it only when a player clicks in a comment box, and the plain box stays usable without it.
+  `comment.js` loads it only when a player clicks in a comment box, and the plain box stays usable without it.
 - **Message files:** a running `bootRun` copies an edited `messages*.properties` file into `build/classes/groovy/main`,
   and that copy wins over the source file.  
   After editing a message file while the server is stopped, delete those copies before the next `bootRun`.
 
 ## Tests
 
-- **Unit tests:** `./gradlew test`.
+- **Unit tests:** `./gradlew test`.  
+  They live in `src/test/unit/groovy`.
 - **Integration tests:** `./gradlew integrationTest` starts the whole site on H2.  
+  They live in `src/test/integration/groovy`.  
   `LoginSpec` and `PagesSpec` check the login, the access control and the main pages.
 - **Generated stubs:** most `*ControllerSpec` and `*ServiceSpec` classes are generated stubs that end with
   `assert false, "TODO ..."`, so they fail until someone writes their test data.

@@ -1,5 +1,5 @@
 <%--
-    Weather at the playground for the session's start hour, filled in by flexygames-v2.js from Open-Meteo (free, no key),
+    Weather at the playground for the session's start hour, filled in by session.js from Open-Meteo (free, no key),
     from the playground's coordinates. Only for a session in the next 7 days.
 --%>
 <g:set var="pg" value="${sessionInstance.playground}" />

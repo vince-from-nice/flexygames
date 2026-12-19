@@ -68,8 +68,8 @@ class PushController {
     }
 
     def manifest() {
-        String icon = g.resource(dir: 'images', file: 'flexygames-icon-114x114.png')
-        String icon32 = g.resource(dir: 'images', file: 'flexygames-icon-32x32.png')
+        String icon = g.resource(dir: 'img/logo', file: 'flexygames-icon-114x114.png')
+        String icon32 = g.resource(dir: 'img/logo', file: 'flexygames-icon-32x32.png')
         def document = [
                 id              : '/',
                 name            : 'FlexyGames',

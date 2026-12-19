@@ -17,8 +17,10 @@ class UrlMappings {
 		//"/"(controller:"site", action:"home")
         
 		"/"(controller:"site", action:"home")
-		
-        "/home"(controller:"site", action:"home")
+
+		"/favicon.ico"(uri: "/static/favicon.ico")
+        
+		"/home"(controller:"site", action:"home")
         
         "/about"(controller:"site", action:"about")
 

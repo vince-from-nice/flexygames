@@ -7,7 +7,7 @@ import flexygames.User
 class OnlineUserInterceptor {
 
     OnlineUserInterceptor() {
-        matchAll().excludes(controller:"assets")
+        matchAll()
     }
 
 	boolean before() {

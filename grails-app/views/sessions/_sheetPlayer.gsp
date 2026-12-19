@@ -1,6 +1,6 @@
 <%-- One player of a scoresheet row: score is the number of goals or points already saved. --%>
 <li class="fx-sheet-player" data-player="${player.id}" data-score="${score}">
-	<img src="${resource(dir: 'images/user', file: player.avatarName)}" alt="" loading="lazy" draggable="false" />
+	<img src="${resource(dir: 'img/user', file: player.avatarName)}" alt="" loading="lazy" draggable="false" />
 	<span class="fx-sheet-player-name">${(label ?: player.username).encodeAsHTML()}</span>
 	<span class="fx-sheet-points" ${score ? '' : 'hidden'}>
 		<g:render template="actionIcon" model="[goal: goal]" />

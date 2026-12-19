@@ -7,7 +7,6 @@ buildscript {
         classpath platform("org.apache.grails:grails-bom:$grailsVersion")
         classpath 'org.apache.grails:grails-gradle-plugins'
         classpath 'org.apache.grails:grails-data-hibernate5'
-        classpath 'cloud.wondrify:asset-pipeline-gradle'
     }
 }
 
@@ -20,7 +19,6 @@ apply plugin: 'eclipse'
 apply plugin: 'war'
 apply plugin: 'org.apache.grails.gradle.grails-web'
 apply plugin: 'org.apache.grails.gradle.grails-gsp'
-apply plugin: 'cloud.wondrify.asset-pipeline'
 
 repositories {
     mavenCentral()
@@ -72,7 +70,6 @@ dependencies {
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
-    runtimeOnly 'cloud.wondrify:asset-pipeline-grails'
     runtimeOnly 'com.zaxxer:HikariCP'
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'
@@ -91,13 +88,30 @@ tasks.named('bootRun', JavaExec) {
     systemProperty 'spring.profiles.active', System.getProperty('spring.profiles.active')
 }
 
-tasks.withType(Test).configureEach {
-    useJUnitPlatform()
+sourceSets {
+    test {
+        groovy.srcDirs = ['src/test/unit/groovy']
+        resources.srcDirs = ['src/test/unit/resources']
+    }
 }
 
-assets {
-    minifyJs = true
-    minifyCss = true
+testPhases {
+    integrationTest {
+        sourceFolderName = 'src/test/integration'
+    }
+}
+
+// The integrationTest phase is registered when the Grails plugin is applied,
+// before sourceFolderName can be changed above. Point the source set at the new folder.
+sourceSets {
+    named('integrationTest') {
+        groovy.srcDirs = ['src/test/integration/groovy']
+        resources.srcDirs = ['src/test/integration/resources', 'grails-app/conf']
+    }
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 bootRun {

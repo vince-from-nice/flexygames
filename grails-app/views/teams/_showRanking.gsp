@@ -48,7 +48,7 @@
 					<g:if test="${newRank}"><g:set var="rank" value="${i + 1}" /></g:if>
 					<li class="fx-rank fx-linkcard ${rank <= 3 && item.value > 0 ? 'is-podium is-rank' + rank : ''} ${item.key.id == request.currentUser?.id ? 'is-me' : ''}">
 						<span class="fx-rank-num ${newRank ? '' : 'is-tie'}">${rank}</span>
-						<img class="fx-rank-avatar" src="${resource(dir: 'images/user', file: item.key.avatarName)}" alt="" loading="lazy" />
+						<img class="fx-rank-avatar" src="${resource(dir: 'img/user', file: item.key.avatarName)}" alt="" loading="lazy" />
 						<g:link controller="player" action="show" id="${item.key.id}" class="fx-stretch fx-rank-name">${fieldValue(bean: item.key, field: "username")}</g:link>
 						<g:if test="${item.key.id == request.currentUser?.id}"><span class="fx-me-badge"><g:message code="fx.participants.me" /></span></g:if>
 						<strong class="fx-rank-value"><g:formatNumber number="${item.value}" maxFractionDigits="2" minFractionDigits="${item.value == Math.floor(item.value as double) ? 0 : 2}" /></strong>

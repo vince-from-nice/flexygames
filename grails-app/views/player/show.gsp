@@ -12,7 +12,7 @@
 
 	<section class="fx-card fx-profile-hero">
 		<div class="fx-profile-id">
-			<img class="fx-profile-avatar" src="${resource(dir: 'images/user', file: playerInstance.avatarName)}" alt="" />
+			<img class="fx-profile-avatar" src="${resource(dir: 'img/user', file: playerInstance.avatarName)}" alt="" />
 			<div class="fx-team-id-text">
 				<h1>${fieldValue(bean: playerInstance, field: "username")}</h1>
 				<p class="fx-hint">

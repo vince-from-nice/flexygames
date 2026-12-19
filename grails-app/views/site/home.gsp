@@ -48,7 +48,7 @@
                     <h2><g:message code="fx.home.public" /></h2>
                     <p class="fx-hint"><g:message code="home.session.closedXDays" args="[1, 5]" /></p>
                 </div>
-                <g:link controller="sessions" action="list" class="btn btn-primary fx-all-sessions"><g:message code="home.sessions.all" /><fx:icon name="arrow" /></g:link>
+                <g:link controller="sessions" action="list" class="btn btn-primary fx-all-sessions"><g:message code="home.sessions.all" /><flexy:icon name="arrow" /></g:link>
             </div>
             <g:if test="${sessions}">
                 <g:render template="/common/sessionCards" model="[sessionInstanceList: sessions, collapsePast: true, showActions: true, filters: true]" />

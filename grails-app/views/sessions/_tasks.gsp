@@ -24,7 +24,7 @@
 					<span class="fx-task-people">
 						<g:each in="${entry.value}" var="task">
 							<span class="fx-task-person">
-								<img src="${resource(dir: 'images/user', file: task.user.avatarName)}" alt="" loading="lazy" />
+								<img src="${resource(dir: 'img/user', file: task.user.avatarName)}" alt="" loading="lazy" />
 								<g:link controller="player" action="show" id="${task.user.id}">${task.user.username.encodeAsHTML()}</g:link>
 								<g:if test="${task.user == request.currentUser}"><span class="fx-me-badge"><g:message code="fx.participants.me" /></span></g:if>
 								<g:if test="${task.user == request.currentUser || sessionIsManagedByCurrentUser}">

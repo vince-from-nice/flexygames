@@ -52,11 +52,13 @@
 	</div>
 
 	<script>
-		flexyPlaygroundMap('map_canvas', [
-			<g:each in="${playgroundInstanceList.findAll { it.latitude != null && it.longitude != null }}" var="p">
-			{name: '${p.name?.encodeAsJavaScript()}', address: '${p.postalAddress?.encodeAsJavaScript()}', url: '${createLink(controller: 'playgrounds', action: 'show', id: p.id).encodeAsJavaScript()}', lon: ${p.longitude}, lat: ${p.latitude}},
-			</g:each>
-		]);
+		document.addEventListener('DOMContentLoaded', function () {
+			flexyPlaygroundMap('map_canvas', [
+				<g:each in="${playgroundInstanceList.findAll { it.latitude != null && it.longitude != null }}" var="p">
+				{name: '${p.name?.encodeAsJavaScript()}', address: '${p.postalAddress?.encodeAsJavaScript()}', url: '${createLink(controller: 'playgrounds', action: 'show', id: p.id).encodeAsJavaScript()}', lon: ${p.longitude}, lat: ${p.latitude}},
+				</g:each>
+			]);
+		});
 	</script>
 </body>
 </html>

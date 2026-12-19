@@ -68,7 +68,7 @@
 			</g:if>
 			<details class="fx-player ${p.player == request.currentUser ? 'is-me' : ''}" data-status="${p.statusCode}">
 				<summary>
-					<span class="fx-player-avatar"><img src="${resource(dir: 'images/user', file: player.avatarName)}" alt="" loading="lazy" /></span>
+					<span class="fx-player-avatar"><img src="${resource(dir: 'img/user', file: player.avatarName)}" alt="" loading="lazy" /></span>
 					<span class="fx-player-who">
 						<span class="fx-player-name">
 							<%-- A guest has no profile: his name is not a link, followed by an "Invité" badge (the shared account behind it is never shown) --%>
@@ -100,7 +100,7 @@
 						<g:if test="${!isGuest}"><span class="fx-player-points fx-desk"><g:message code="fx.participants.points" args="[player.votingScoreCounter ?: 0]" /></span></g:if>
 					</span>
 					<%-- Phones: the status in the top right corner of the row (wider screens show it in its own column) --%>
-					<span class="fx-player-topstatus"><fx:statusChip code="${p.statusCode}" /></span>
+					<span class="fx-player-topstatus"><flexy:statusChip code="${p.statusCode}" /></span>
 					<%-- Tablets and up: the history, the status and the last update, nothing to unfold (phones show them in the fold below) --%>
 					<span class="fx-player-stats fx-desk">
 						<%-- A guest has no history (his account is shared by several friends): only who brought him --%>
@@ -139,7 +139,7 @@
 								</g:each>
 							</select>
 						</g:if>
-						<g:else><fx:statusChip code="${p.statusCode}" /></g:else>
+						<g:else><flexy:statusChip code="${p.statusCode}" /></g:else>
 					</span>
 					<span class="fx-player-meta">
 						<g:if test="${p.lastUpdate}">

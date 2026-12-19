@@ -1,6 +1,6 @@
 <header class="fx-post-head">
     <g:link controller="player" action="show" id="${blogEntry.user.id}" class="fx-post-avatar" tabindex="-1" aria-hidden="true">
-        <img src="${resource(dir: 'images/user', file: blogEntry.user.avatarName)}" alt="" loading="lazy" />
+        <img src="${resource(dir: 'img/user', file: blogEntry.user.avatarName)}" alt="" loading="lazy" />
     </g:link>
     <p class="fx-post-by">
         <g:message code="team.show.blog.postedBy" />

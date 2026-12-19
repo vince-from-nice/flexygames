@@ -11,7 +11,7 @@
         <g:if test="${blogEntry.name}">
             <p class="fx-upcoming-name">${blogEntry.name.encodeAsHTML()}</p>
         </g:if>
-        <fx:gauge session="${blogEntry}" compact="${true}" />
+        <flexy:gauge session="${blogEntry}" compact="${true}" />
         <ul class="fx-upcoming-meta">
             <g:if test="${blogEntry.playground || blogEntry.customLocation}">
                 <li>

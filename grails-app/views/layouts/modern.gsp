@@ -12,21 +12,17 @@
         <g:layoutTitle default="FlexyGames" />
     </title>
 
-    <link rel="icon" href="${resource(dir: 'images', file: 'flexygames-icon-32x32.png')}" type="image/png" />
+    <link rel="icon" href="${resource(dir: 'img/logo', file: 'flexygames-icon-32x32.png')}" type="image/png" />
     <link rel="apple-touch-icon" sizes="114x114"
-        href="${resource(dir: 'images', file: 'flexygames-icon-114x114.png')}" />
+        href="${resource(dir: 'img/logo', file: 'flexygames-icon-114x114.png')}" />
     <link rel="manifest" href="${createLink(controller: 'push', action: 'manifest')}" />
 
     <script src="${resource(dir: 'js', file: 'theme.js')}"></script>
     <script src="${resource(dir: 'js', file: 'forms.js')}" defer></script>
-    <link rel="stylesheet" href="${resource(dir: 'css', file: 'flexygames-components.css')}" />
-    <link rel="stylesheet" href="${resource(dir: 'css', file: 'flexygames-modern.css')}" />
     <link rel="stylesheet"
-        href="${resource(dir: 'css', file: 'flexygames-v2.css')}?v=${fx.fileVersion(path: '/css/flexygames-v2.css')}" />
-    <script src="${resource(dir: 'js', file: 'flexygames-v2.js')}?v=${fx.fileVersion(path: '/js/flexygames-v2.js')}"
+        href="${resource(dir: 'css', file: 'flexygames.css')}?v=${flexy.fileVersion(path: '/css/flexygames.css')}" />
+    <script src="${resource(dir: 'js', file: 'common.js')}?v=${flexy.fileVersion(path: '/js/common.js')}"
         defer></script>
-
-    <script src="${resource(dir: 'js', file: 'flexygames-20160508.js')}"></script>
 
     <g:set var="now" value="${System.currentTimeMillis()}" />
     <g:layoutHead />
@@ -36,7 +32,7 @@
     <header class="site-header">
         <div class="container header-bar">
             <a class="brand" href="${createLink(controller: 'site', action: 'home')}">
-                <img src="${resource(dir: 'images', file: 'flexygames-logo-274x80.png')}" alt="FlexyGames" width="137"
+                <img src="${resource(dir: 'img/logo', file: 'flexygames-logo-274x80.png')}" alt="FlexyGames" width="137"
                     height="40" />
             </a>
 
@@ -252,8 +248,8 @@
                         <ul class="inline-list">
                             <g:each var="c" in="${grailsApplication.controllerClasses.sort { it.logicalPropertyName }}">
                                 <g:if
-                                    test="${!(['assets', 'auth', 'dbdoc', 'site', 'sessions', 'stats', 'player', 'teams', 'playgrounds', 'manager', 'myself',
-                                         'fileUploader', 'fileUpload', 'download', 'openFileManagerConnector', 'push'].contains(c.logicalPropertyName))}">
+                                    test="${!(['auth', 'site', 'sessions', 'player', 'teams', 'playgrounds', 'manager', 'myself',
+                                         'fileUpload', 'push'].contains(c.logicalPropertyName))}">
                                     <li>
                                         <g:link controller="${c.logicalPropertyName}">${c.name}</g:link>
                                     </li>
@@ -272,16 +268,16 @@
                             <g:message code="fx.footer.poweredBy" />
                         </span>
                         <a href="https://grails.apache.org"><img
-                                src="${resource(dir: 'images', file: 'powered/powered-by-grails.gif')}"
+                                src="${resource(dir: 'img', file: 'misc/powered-by-grails.gif')}"
                                 alt="Grails" /></a>
                         <%-- <a href="https://groovy-lang.org"><img
-                                src="${resource(dir: 'images', file: 'powered/powered-by-groovy.jpg')}"
+                                src="${resource(dir: 'img', file: 'misc/powered-by-groovy.jpg')}"
                                 alt="Groovy" /></a> --%>
                             <a href="https://tomcat.apache.org"><img
-                                    src="${resource(dir: 'images', file: 'powered/powered-by-tomcat.jpg')}"
+                                    src="${resource(dir: 'img', file: 'misc/powered-by-tomcat.jpg')}"
                                     alt="Tomcat" /></a>
                             <a href="https://www.debian.org"><img
-                                    src="${resource(dir: 'images', file: 'powered/powered-by-debian.jpg')}"
+                                    src="${resource(dir: 'img', file: 'misc/powered-by-debian.jpg')}"
                                     alt="Debian" /></a>
                     </span>
             </div>
@@ -491,7 +487,7 @@
                                 data-unsubscribe-url="${createLink(controller: 'push', action: 'unsubscribe')}"
                                 data-sw-url="${createLink(controller: 'push', action: 'serviceWorker')}"></div>
                             <script
-                                src="${resource(dir: 'js', file: 'push.js')}?v=${fx.fileVersion(path: '/js/push.js')}"></script>
+                                src="${resource(dir: 'js', file: 'push.js')}?v=${flexy.fileVersion(path: '/js/push.js')}"></script>
                         </shiro:user>
 
 </body>

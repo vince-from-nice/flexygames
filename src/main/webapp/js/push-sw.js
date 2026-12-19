@@ -12,7 +12,7 @@ self.addEventListener('push', function (event) {
 	// Desktop browsers often hide it after a few seconds without this flag. On Android it already stays in the shade.
 	event.waitUntil(self.registration.showNotification(data.title || 'FlexyGames', {
 		body: data.body || '',
-		icon: data.icon || '/static/images/flexygames-icon-114x114.png',
+		icon: data.icon || '/static/img/logo/flexygames-icon-114x114.png',
 		requireInteraction: true,
 		data: { url: data.url || '/' }
 	}).then(function () {

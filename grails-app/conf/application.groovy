@@ -91,12 +91,12 @@ flexygames.fileUpload.teamLogo.maxSize = 1024 * 64
 flexygames.fileUpload.teamLogo.allowedExtensions = ["jpg","jpeg","gif","png"]
 environments {
     development {
-        flexygames.fileUpload.userAvatar.path = "/home/turman/Repositories/flexygames/src/main/webapp/images/user/"
-        flexygames.fileUpload.teamLogo.path = "/home/turman/Repositories/flexygames/src/main/webapp/images/team/"
+        flexygames.fileUpload.userAvatar.path = "/home/turman/Repositories/flexygames/src/main/webapp/img/user/"
+        flexygames.fileUpload.teamLogo.path = "/home/turman/Repositories/flexygames/src/main/webapp/img/team/"
     }
     production {
-        flexygames.fileUpload.userAvatar.path = "/root/webapps/flexygames/deployed/images/user/"
-        flexygames.fileUpload.teamLogo.path = "/root/webapps/flexygames/deployed/images/team/"
+        flexygames.fileUpload.userAvatar.path = "/root/webapps/flexygames/deployed/img/user/"
+        flexygames.fileUpload.teamLogo.path = "/root/webapps/flexygames/deployed/img/team/"
     }
 }
 

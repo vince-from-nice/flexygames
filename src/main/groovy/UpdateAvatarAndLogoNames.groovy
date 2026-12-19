@@ -14,10 +14,10 @@ import org.slf4j.LoggerFactory
 
 def log = LoggerFactory.getLogger('UpdateAvatarAndLogoNames')
 
-def newBasePathForUserAvatars = "/home/asas/webapps/flexygames/images/user/"
-def newBasePathForTeamLogos = "/home/asas/webapps/flexygames/images/team/"
-//    def newBasePathForUserAvatars = "E:\\Repositories\\flexygames\\web-app\\images\\user\\"
-//    def newBasePathForTeamLogos = "E:\\Repositories\\flexygames\\\\web-app\\images\\team\\"
+def newBasePathForUserAvatars = "/home/asas/webapps/flexygames/img/user/"
+def newBasePathForTeamLogos = "/home/asas/webapps/flexygames/img/team/"
+//    def newBasePathForUserAvatars = "E:\\Repositories\\flexygames\\web-app\\img\\user\\"
+//    def newBasePathForTeamLogos = "E:\\Repositories\\flexygames\\\\web-app\\img\\team\\"
 
 sql = Sql.newInstance('jdbc:postgresql://localhost/asas_flexygames', 'postgres', '', 'org.postgresql.Driver')
 

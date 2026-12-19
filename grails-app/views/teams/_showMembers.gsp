@@ -3,7 +3,7 @@
 	<g:each in="${teamInstance.memberships}" var="ms">
 		<g:set var="u" value="${ms.user}" />
 		<li class="fx-member fx-linkcard ${u.id == request.currentUser?.id ? 'is-me' : ''}">
-			<img class="fx-member-avatar" src="${resource(dir: 'images/user', file: u.avatarName)}" alt="" loading="lazy" />
+			<img class="fx-member-avatar" src="${resource(dir: 'img/user', file: u.avatarName)}" alt="" loading="lazy" />
 			<div class="fx-member-main">
 				<div class="fx-member-top">
 					<g:link controller="player" action="show" id="${u.id}" class="fx-stretch fx-member-name">${fieldValue(bean: u, field: "username")}</g:link>

@@ -9,7 +9,7 @@ class  LoggingInterceptor {
     int order = HIGHEST_PRECEDENCE+99
 
     LoggingInterceptor() {
-        matchAll().excludes(controller:"assets")
+        matchAll()
     }
 
 	boolean before() {
