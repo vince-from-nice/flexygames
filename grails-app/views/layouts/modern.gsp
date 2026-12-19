@@ -50,11 +50,11 @@
                     class="${controllerName == 'site' && actionName in ['home', null] ? 'active' : ''}">
                     <g:message code="mainMenu.home" />
                 </g:link>
-                <g:link controller="teams" action="list" class="${controllerName == 'teams' ? 'active' : ''}">
-                    <g:message code="mainMenu.teams" />
-                </g:link>
                 <g:link controller="sessions" action="list" class="${controllerName == 'sessions' ? 'active' : ''}">
                     <g:message code="mainMenu.sessions" />
+                </g:link>
+                <g:link controller="teams" action="list" class="${controllerName == 'teams' ? 'active' : ''}">
+                    <g:message code="mainMenu.teams" />
                 </g:link>
                 <g:link controller="player" action="list" class="${controllerName == 'player' ? 'active' : ''}">
                     <g:message code="mainMenu.players" />
@@ -320,10 +320,21 @@
                     </svg>
                     <g:message code="mainMenu.sessions" />
                 </g:link>
-                <%-- Teams, players and the other pages are in the "Plus" sheet, which lights up while one of them is
+                <g:link controller="teams" action="list" class="${controllerName == 'teams' ? 'active' : ''}"
+                    aria-current="${controllerName == 'teams' ? 'page' : 'false'}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <g:message code="mainMenu.teams" />
+                </g:link>
+                <%-- Players and the other pages are in the "Plus" sheet, which lights up while one of them is
                     shown --%>
                     <g:set var="inMoreSheet"
-                        value="${controllerName in ['teams', 'player', 'playgrounds'] || (controllerName == 'site' && actionName in ['stats', 'about', 'contact'])}" />
+                        value="${controllerName in ['player', 'playgrounds'] || (controllerName == 'site' && actionName in ['stats', 'about', 'contact'])}" />
                     <button type="button" id="fxMoreButton" class="${inMoreSheet ? 'active' : ''}"
                         aria-haspopup="dialog" aria-expanded="false" aria-controls="fxMoreSheet">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -398,11 +409,6 @@
                         <g:message code="fx.nav.site" />
                     </h2>
                     <ul>
-                        <li>
-                            <g:link controller="teams" action="list">
-                                <g:message code="mainMenu.teams" />
-                            </g:link>
-                        </li>
                         <li>
                             <g:link controller="player" action="list">
                                 <g:message code="mainMenu.players" />
