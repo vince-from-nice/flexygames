@@ -7,7 +7,7 @@
                 value="${[day.value.every { it.date < dayNow } ? 'only-past' : '', day.value.every { it.canceled } ? 'only-canceled' : '', day.value.every { it.canceled || it.date < dayNow } ? 'only-done' : ''].join(' ').trim()}" />
             <h3 class="fx-day ${dayKinds}">
                 <fx:icon name="calendar" /><span class="capitalize">
-                    <g:formatDate date="${day.value.first().date}" format="EEEE dd MMMM" />
+                    <g:formatDate date="${day.value.first().date}" format="EEEE dd MMMM yyyy" />
                 </span>
             </h3>
             <ul class="fx-sessions ${dayKinds}">

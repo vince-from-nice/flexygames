@@ -25,17 +25,19 @@ class SessionsController {
 	def home = { redirect(action:"list") }
 
 	/**
-	 * Sessions to come or past ones, of the user's teams, of all teams or of one team, and optionally of one session
-	 * group. The choices are kept in the HTTP session, so that coming back to the list keeps them.
+	 * Sessions to come or past ones, of all teams or of one team, and optionally of one session group of that team.
+	 * The choices are kept in the HTTP session, so that coming back to the list keeps them.
 	 */
 	def list() {
 		params.max = Math.min(params.max ? params.int('max') : 20, 100)
 		int offset = params.int('offset') ?: 0
-		User user = request.currentUser
 
 		// Links of the statistics and player pages still name a group or a team the former way
 		if (params.filteredSessionGroup) {
-			params.team = 'all'
+			SessionGroup incomingGroup = params.filteredSessionGroup.toString().isLong()
+					? SessionGroup.get(params.long('filteredSessionGroup')) : null
+			Team incomingTeam = incomingGroup?.defaultTeams?.find { it }
+			params.team = incomingTeam ? incomingTeam.id.toString() : 'all'
 			params.group = params.filteredSessionGroup
 		} else if (params.filteredTeam) {
 			params.team = params.filteredTeam
@@ -48,36 +50,39 @@ class SessionsController {
 		if (params.containsKey('group')) session.fxGroup = params.long('group') ?: null
 
 		String period = session.fxPeriod ?: 'up'
-		String team = session.fxTeam ?: (user ? 'mine' : 'all')
-		List<Team> myTeams = user ? user.allSubscribedTeams.findAll { it }.sort { it.name.toLowerCase() } : []
+		String team = session.fxTeam ?: 'all'
+		if (team == 'mine') team = 'all'
+		List<Team> teams = Team.list().sort { it.name?.toLowerCase() }
 		Team selectedTeam = null
-		if (team == 'mine' && !user) team = 'all'
-		if (!(team in ['mine', 'all'])) {
+		if (team != 'all') {
 			selectedTeam = team.isLong() ? Team.get(team as Long) : null
 			if (!selectedTeam) team = 'all'
 		}
 
-		Collection<SessionGroup> groups
-		if (team == 'mine') groups = myTeams.collectMany { it.sessionGroups ?: [] }.unique()
-		else if (selectedTeam) groups = selectedTeam.sessionGroups ?: []
-		else groups = SessionGroup.list()
+		Collection<SessionGroup> groups = selectedTeam ? (selectedTeam.sessionGroups ?: []) : []
 		groups = groups.sort { it.name?.toLowerCase() }
+		// The group list is only offered for one team: a group kept from another filter would hide sessions with no way to clear it
+		if (!selectedTeam) session.fxGroup = null
 		SessionGroup group = session.fxGroup ? groups.find { it.id == session.fxGroup } : null
 
 		Collection<SessionGroup> scope = group ? [group] : groups
 		boolean filterByGroups = group || team != 'all'
+		// A chosen group is usually a past season: show all of its sessions, without the coming/past split
+		boolean filterByPeriod = !group
 		Date now = new Date()
 		def sessionList = []
 		long total = 0
 		if (!filterByGroups || scope) {
 			sessionList = Session.createCriteria().list(max: params.max, offset: offset) {
 				if (filterByGroups) 'in'('group', scope)
-				if (period == 'past') lt('date', now) else ge('date', now)
-				order('date', period == 'past' ? 'desc' : 'asc')
+				if (filterByPeriod) {
+					if (period == 'past') lt('date', now) else ge('date', now)
+				}
+				order('date', (!filterByPeriod || period == 'past') ? 'desc' : 'asc')
 			}
 			total = sessionList.totalCount
 		}
-		[sessionInstanceList: sessionList, sessionListSize: total, period: period, team: team, myTeams: myTeams,
+		[sessionInstanceList: sessionList, sessionListSize: total, period: period, team: team, teams: teams,
 		 selectedTeam: selectedTeam, groups: groups, currentSessionGroup: group]
 	}
 

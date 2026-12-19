@@ -3109,7 +3109,7 @@ select option:disabled {
 	justify-content: center;
 }
 
-/* ---------- Session list: period switch, team chips and group filter ---------- */
+/* ---------- Session list: period switch, team select and group filter ---------- */
 
 .fx-list-filters {
 	display: flex;
@@ -3216,6 +3216,84 @@ select option:disabled {
 .fx-group-filter select {
 	width: 100%;
 }
+
+/* Phone: the native list keeps the browser's large type, so a custom list shows the choices smaller */
+.fx-group-filter.is-custom {
+	position: relative;
+}
+
+.fx-group-filter.is-custom select {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.fx-group-picker-btn {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	min-height: 40px;
+	padding: 6px 34px 6px 12px;
+	border: 1px solid var(--gray-300);
+	border-radius: 10px;
+	background-color: var(--surface);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235d6778' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	background-size: 14px 14px;
+	color: var(--text-strong);
+	font: inherit;
+	font-size: 0.95rem;
+	text-align: left;
+	cursor: pointer;
+}
+
+.fx-group-picker-btn span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fx-group-picker-list {
+	position: absolute;
+	z-index: 40;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	max-height: min(50vh, 320px);
+	margin: 0;
+	padding: 4px;
+	overflow: auto;
+	list-style: none;
+	background: var(--surface);
+	border: 1px solid var(--gray-300);
+	border-radius: 10px;
+	box-shadow: 0 8px 24px rgba(16, 40, 92, 0.12);
+}
+
+.fx-group-picker-list [role="option"] {
+	padding: 7px 10px;
+	border-radius: 8px;
+	color: var(--text-strong);
+	font-size: 0.72rem;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.fx-group-picker-list [role="option"][aria-selected="true"],
+.fx-group-picker-list [role="option"].is-active {
+	background: var(--gray-100);
+}
+
+@media screen {
+	:root[data-theme="dark"] .fx-group-picker-btn {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b7c0ce' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+}
+
 
 .fx-empty {
 	padding: 24px;

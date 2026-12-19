@@ -18,42 +18,41 @@
 		<div class="errors">${flash.error}</div>
 	</g:if>
 
-	<%-- To come / past, then the teams, then the session group --%>
+	<%-- To come / past, then a team, then that team's session group. A chosen group shows every date. --%>
 		<div class="fx-list-filters">
-			<nav class="fx-segmented" aria-label="${message(code: 'fx.sessions.period')}">
-				<g:link action="list" params="[period: 'up']" aria-current="${period == 'up' ? 'page' : 'false'}">
-					<g:message code="fx.sessions.upcoming" />
-				</g:link>
-				<g:link action="list" params="[period: 'past']" aria-current="${period == 'past' ? 'page' : 'false'}">
-					<g:message code="fx.sessions.past" />
-				</g:link>
-			</nav>
-
-			<nav class="fx-chips" aria-label="${message(code: 'fx.sessions.teams')}">
-				<shiro:user>
-					<g:link action="list" params="[team: 'mine']" class="fx-chip-link"
-						aria-current="${team == 'mine' ? 'true' : 'false'}">
-						<g:message code="fx.sessions.mine" />
+			<g:if test="${!currentSessionGroup}">
+				<nav class="fx-segmented" aria-label="${message(code: 'fx.sessions.period')}">
+					<g:link action="list" params="[period: 'up']" aria-current="${period == 'up' ? 'page' : 'false'}">
+						<g:message code="fx.sessions.upcoming" />
 					</g:link>
-				</shiro:user>
-				<g:link action="list" params="[team: 'all']" class="fx-chip-link"
-					aria-current="${team == 'all' ? 'true' : 'false'}">
-					<g:message code="fx.sessions.all" />
-				</g:link>
-				<g:each in="${myTeams}" var="t">
-					<g:link action="list" params="[team: t.id]" class="fx-chip-link"
-						aria-current="${selectedTeam?.id == t.id ? 'true' : 'false'}">${t.name.encodeAsHTML()}</g:link>
-				</g:each>
-				<g:if test="${selectedTeam && !(selectedTeam in myTeams)}">
-					<g:link action="list" params="[team: selectedTeam.id]" class="fx-chip-link" aria-current="true">
-						${selectedTeam.name.encodeAsHTML()}</g:link>
-				</g:if>
-			</nav>
+					<g:link action="list" params="[period: 'past']" aria-current="${period == 'past' ? 'page' : 'false'}">
+						<g:message code="fx.sessions.past" />
+					</g:link>
+				</nav>
+			</g:if>
 
-			<g:if test="${groups}">
+			<g:form action="list" method="get" class="fx-group-filter">
+				<label for="fxTeam">
+					<g:message code="fx.sessions.filterByTeam" />
+				</label>
+				<select id="fxTeam" name="team" onchange="this.form.submit()">
+					<option value="all" ${selectedTeam ? '' : 'selected'}>
+						<g:message code="fx.sessions.all" />
+					</option>
+					<g:each in="${teams}" var="t">
+						<option value="${t.id}" ${selectedTeam?.id == t.id ? 'selected' : ''}>
+							${t.name.encodeAsHTML()}</option>
+					</g:each>
+				</select>
+				<noscript><button type="submit" class="btn">
+						<g:message code="fx.sessions.apply" />
+					</button></noscript>
+			</g:form>
+
+			<g:if test="${selectedTeam && groups}">
 				<g:form action="list" method="get" class="fx-group-filter">
 					<label for="fxGroup">
-						<g:message code="fx.sessions.group" />
+						<g:message code="fx.sessions.filterByGroup" />
 					</label>
 					<select id="fxGroup" name="group" onchange="this.form.submit()">
 						<option value="">

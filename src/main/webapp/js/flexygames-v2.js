@@ -675,7 +675,155 @@
 		input.addEventListener('blur', function () { window.setTimeout(closeList, 150); });
 	}
 
+	// Phone: the browser draws the open <select> with its own large type. A list we control can use a smaller one.
+	function initGroupPicker(form) {
+		var select = form.querySelector('select');
+		var label = form.querySelector('label');
+		if (!select || form.classList.contains('is-custom')) return;
+
+		var button = document.createElement('button');
+		var list = document.createElement('ul');
+		var active = -1;
+		button.type = 'button';
+		button.className = 'fx-group-picker-btn';
+		button.id = (select.id || 'fxSelect') + 'Picker';
+		button.setAttribute('aria-haspopup', 'listbox');
+		button.setAttribute('aria-expanded', 'false');
+		button.innerHTML = '<span></span>';
+		list.className = 'fx-group-picker-list';
+		list.id = button.id + 'List';
+		list.setAttribute('role', 'listbox');
+		list.hidden = true;
+		button.setAttribute('aria-controls', list.id);
+		if (label) {
+			if (!select.id) select.id = button.id + 'Select';
+			label.setAttribute('for', button.id);
+		}
+
+		function selectedOption() {
+			return select.options[select.selectedIndex] || select.options[0];
+		}
+
+		function syncButton() {
+			var option = selectedOption();
+			button.querySelector('span').textContent = option ? option.text.trim() : '';
+		}
+
+		function options() {
+			return list.querySelectorAll('[role="option"]');
+		}
+
+		function setActive(index, scroll) {
+			var items = options();
+			if (!items.length) return;
+			if (index < 0) index = items.length - 1;
+			if (index >= items.length) index = 0;
+			active = index;
+			items.forEach(function (item, i) {
+				item.classList.toggle('is-active', i === active);
+			});
+			button.setAttribute('aria-activedescendant', items[active].id);
+			if (scroll) items[active].scrollIntoView({ block: 'nearest' });
+		}
+
+		function closeList() {
+			list.hidden = true;
+			button.setAttribute('aria-expanded', 'false');
+			button.removeAttribute('aria-activedescendant');
+			active = -1;
+		}
+
+		function fillList() {
+			if (list.childElementCount) return;
+			Array.prototype.forEach.call(select.options, function (option, i) {
+				var item = document.createElement('li');
+				item.id = list.id + 'Opt' + i;
+				item.setAttribute('role', 'option');
+				item.setAttribute('aria-selected', option.selected ? 'true' : 'false');
+				item.textContent = option.text.trim();
+				item.addEventListener('click', function () { choose(i); });
+				list.appendChild(item);
+			});
+		}
+
+		function openList() {
+			fillList();
+			list.hidden = false;
+			button.setAttribute('aria-expanded', 'true');
+			var items = options();
+			var current = 0;
+			items.forEach(function (item, i) {
+				if (item.getAttribute('aria-selected') === 'true') current = i;
+			});
+			setActive(current, true);
+		}
+
+		function choose(index) {
+			var option = select.options[index];
+			if (!option) return;
+			closeList();
+			if (select.selectedIndex === index) return;
+			select.selectedIndex = index;
+			syncButton();
+			if (select.form) select.form.submit();
+		}
+
+		button.addEventListener('click', function () {
+			if (list.hidden) openList();
+			else closeList();
+		});
+		button.addEventListener('keydown', function (event) {
+			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+				event.preventDefault();
+				if (list.hidden) openList();
+				else setActive(active + (event.key === 'ArrowDown' ? 1 : -1), true);
+			} else if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				if (list.hidden) openList();
+				else if (active >= 0) choose(active);
+			} else if (event.key === 'Escape') {
+				closeList();
+			}
+		});
+		document.addEventListener('click', function (event) {
+			if (!form.contains(event.target)) closeList();
+		});
+
+		form.classList.add('is-custom');
+		select.setAttribute('tabindex', '-1');
+		select.setAttribute('aria-hidden', 'true');
+		form.appendChild(button);
+		form.appendChild(list);
+		syncButton();
+	}
+
+	function restoreGroupPicker(form) {
+		var select = form.querySelector('select');
+		var label = form.querySelector('label');
+		var button = form.querySelector('.fx-group-picker-btn');
+		var list = form.querySelector('.fx-group-picker-list');
+		if (button) button.remove();
+		if (list) list.remove();
+		form.classList.remove('is-custom');
+		if (select) {
+			select.removeAttribute('tabindex');
+			select.removeAttribute('aria-hidden');
+			if (label && select.id) label.setAttribute('for', select.id);
+		}
+	}
+
+	function syncGroupPickers() {
+		var phone = window.matchMedia('(max-width: 759px)').matches;
+		document.querySelectorAll('.fx-group-filter').forEach(function (form) {
+			if (phone) initGroupPicker(form);
+			else if (form.classList.contains('is-custom')) restoreGroupPicker(form);
+		});
+	}
+
 	document.addEventListener('DOMContentLoaded', function () {
+		syncGroupPickers();
+		var groupPhone = window.matchMedia('(max-width: 759px)');
+		if (groupPhone.addEventListener) groupPhone.addEventListener('change', syncGroupPickers);
 		document.querySelectorAll('.fx-player-search').forEach(initPlayerSearch);
 		document.querySelectorAll('.fx-weather[data-lat]').forEach(initWeather);
 		// Confirmation fields (password, email): the browser shows the message under the field when they differ
