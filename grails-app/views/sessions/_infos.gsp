@@ -23,7 +23,7 @@
 							<strong class="capitalize"><g:formatDate date="${sessionInstance?.date}" format="EEEE dd MMMM yyyy" /></strong>
 							<ol class="timeline">
 								<%-- Each time with its icon: locking (with its explanation), meeting of the players, kick-off whistle, end --%>
-								<li class="is-lock">
+								<li>
 									<svg class="timeline-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
 									<span><g:message code="session.show.date.locking" />
 									<span class="tooltip" tabindex="0" role="button" aria-label="${message(code: 'session.show.date.locking.whatisit')}">

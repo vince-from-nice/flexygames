@@ -4616,10 +4616,6 @@ html {
 	color: var(--text-strong);
 }
 
-.fx-times li.is-lock {
-	background: var(--amber-100);
-}
-
 .fx-facts {
 	display: grid;
 	gap: 10px 24px;
@@ -9583,7 +9579,7 @@ input[type="submit"].fx-link-danger:hover {
 	border-bottom-color: #2a3550;
 }
 
-/* Session times: an icon over each label and its hour; the locking time tinted, its "i" opens the explanation */
+/* Session times: an icon over each label and its hour; the "i" of the locking time opens the explanation */
 .timeline {
 	gap: 10px;
 }
@@ -9614,10 +9610,6 @@ input[type="submit"].fx-link-danger:hover {
 	font-variant-numeric: tabular-nums;
 }
 
-.timeline li.is-lock {
-	background: var(--surface-alt);
-}
-
 .timeline .tooltip {
 	margin-left: 2px;
 	vertical-align: 1px;
@@ -9642,10 +9634,6 @@ input[type="submit"].fx-link-danger:hover {
 	outline: 2px solid var(--navy-500);
 	outline-offset: 2px;
 	border-radius: 4px;
-}
-
-:root[data-theme="dark"] .timeline li.is-lock {
-	background: rgba(255, 255, 255, 0.04);
 }
 
 /* Weather: the sky, the temperature at the start hour, the day's range, then the wind with a compass */
@@ -11059,9 +11047,16 @@ body {
 }
 
 .fx-players .fx-player-sub .fx-fees.fx-fees.fx-fees {
-	padding: 1px 8px 1px 6px;
+	padding: 0 6px 0 5px;
 	border-radius: 999px;
+	font-size: 0.7rem;
 	font-weight: 500;
+	line-height: 1.45;
+}
+
+.fx-players .fx-player-sub .fx-fees svg {
+	width: 11px;
+	height: 11px;
 }
 
 .fx-players .fx-player-sub .fx-fees.is-ok {
@@ -11267,7 +11262,7 @@ body {
 }
 
 .fx-players .fx-player-sub .fx-fees.fx-fees.fx-fees.is-ko {
-	padding-left: 8px;
+	padding-left: 6px;
 }
 
 /* Phones: the status as a small light pill at the top right of the row, instead of a line under the name */
