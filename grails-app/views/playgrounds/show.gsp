@@ -2,7 +2,6 @@
 <%@ page import="flexygames.Team"%>
 <html>
 <head>
-	<g:render template="/common/layout"/>
 	<g:render template="mapAssets" />
 </head>
 <body>

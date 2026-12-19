@@ -1,7 +1,6 @@
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<g:render template="/common/layout" />
 </head>
 <body>
 	<div class="card form-card">

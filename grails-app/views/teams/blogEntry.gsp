@@ -3,7 +3,6 @@
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<g:render template="/common/layout" />
 </head>
 <body>
 	<p class="breadcrumb"><g:message code="team.show.blog.blogEntryOf" /> <g:link controller="teams" action="show" id="${blogEntry.team.id}">${blogEntry.team}</g:link></p>

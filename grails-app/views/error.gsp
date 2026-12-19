@@ -2,7 +2,6 @@
 <html>
 <head>
 	<title><g:message code="fx.error.title" /></title>
-	<g:render template="/common/layout" />
 </head>
 <body>
 	<div class="card form-card status-card">

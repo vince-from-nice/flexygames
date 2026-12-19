@@ -66,6 +66,8 @@ grails:
     views:
         default:
             codec: html
+        layout:
+            default: main
         gsp:
             encoding: UTF-8
             htmlcodec: xml

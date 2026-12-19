@@ -1,7 +1,6 @@
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<g:render template="/common/layout" />
 	<link rel="stylesheet" href="${grailsApplication.config.flexygames.ckeditor.stylesheet}" />
 	<script src="${grailsApplication.config.flexygames.ckeditor.script}"></script>
 </head>

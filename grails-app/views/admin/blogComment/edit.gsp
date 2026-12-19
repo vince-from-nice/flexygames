@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <g:render template="/common/layout" />
         <g:set var="entityName" value="${message(code: 'blogComment.label', default: 'BlogComment')}" />
         <title><g:message code="default.edit.label" args="[entityName]" /></title>
     </head>

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <g:render template="/common/layout" />
         <g:set var="entityName" value="${message(code: 'subscription.label', default: 'Subscription')}" />
         <title><g:message code="default.show.label" args="[entityName]" /></title>
     </head>

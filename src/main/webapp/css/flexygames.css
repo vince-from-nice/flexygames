@@ -4,7 +4,7 @@
    Tokens, page frame and shared classes
    ========================================================================== */
 
-/* FlexyGames look for the modern layout: tokens, page frame, then the classes that the views share. */
+/* FlexyGames look for the main layout: tokens, page frame, then the classes that the views share. */
 
 :root {
 	--navy-900: #10285c;

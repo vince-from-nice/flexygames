@@ -1,6 +1,5 @@
 <html>
 <head>
-	<g:render template="/common/layout" />
 </head>
 <body>
 	<div class="page-header">

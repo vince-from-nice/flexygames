@@ -1,7 +1,6 @@
 <%@ page import="flexygames.Session" %>
 <html>
 <head>
-	<meta name="layout" content="modern" />
 	<g:set var="entityName" value="${message(code: 'session.label', default: 'Session')}" />
 	<g:set var="currentTeam" value="${socialTeam ?: sessionInstance?.group?.defaultTeams?.first()}" />
 	<g:set var="isSocial" value="${socialTeam != null || sessionInstance?.group?.social == true}" />

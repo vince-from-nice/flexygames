@@ -2,7 +2,6 @@
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<meta name="layout" content="modern" />
 	<script src="${resource(dir: 'js', file: 'session.js')}?v=${flexy.fileVersion(path: '/js/session.js')}" defer></script>
 	<g:if test="${!sessionInstance.group.social}">
 		<%-- interact.js 1.2.4, pinned: the carpool drag and drop still uses that API. --%>

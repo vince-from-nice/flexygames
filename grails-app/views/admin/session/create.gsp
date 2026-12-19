@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <g:render template="/common/layout" />
         <g:set var="entityName" value="${message(code: 'session.label', default: 'Session')}" />
         <title><g:message code="default.create.label" args="[entityName]" /></title>
     </head>

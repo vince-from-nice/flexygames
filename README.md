@@ -31,7 +31,7 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 
 ## Front end
 
-- **One layout:** every page uses the responsive `modern` layout, on phones too.  
+- **One layout:** every page uses the responsive `main` layout, on phones too.  
   There is no separate mobile site.
 - **Stylesheets:** `src/main/webapp/css/flexygames.css` holds every rule of the site:
   tokens and page frame, then the responsive layout, then the OpenLayers popups, then the former feature rules.

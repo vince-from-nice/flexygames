@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <g:render template="/common/layout" />
         <g:set var="entityName" value="${message(code: 'vote.label', default: 'Vote')}" />
         <title><g:message code="default.create.label" args="[entityName]" /></title>
     </head>

@@ -1,6 +1,5 @@
 <html>
 <head>
-    <meta name="layout" content="modern" />
 </head>
 <body onload="if (detectBadBrowser()) alert('${message(code: "home.badBrowser")}');">
     <g:if test="${flash.message}">
