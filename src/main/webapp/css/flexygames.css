@@ -2231,7 +2231,13 @@ input.remove:hover {
 	align-items: start;
 }
 
-.chart-grid > .card {
+.chart-col {
+	display: grid;
+	gap: 20px;
+	align-content: start;
+}
+
+.chart-grid .card {
 	margin: 0;
 }
 
@@ -2249,10 +2255,17 @@ input.remove:hover {
 
 .bar-chart li {
 	display: grid;
-	grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 3rem;
+	grid-template-columns: 1.6rem minmax(0, 11rem) minmax(0, 1fr) 3.5rem;
 	align-items: center;
 	gap: 12px;
 	font-size: 0.9rem;
+}
+
+.bar-rank {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--gray-500);
+	text-align: right;
 }
 
 .bar-label {
@@ -2289,7 +2302,7 @@ input.remove:hover {
 	}
 
 	.bar-chart li {
-		grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) 2.5rem;
+		grid-template-columns: 1.4rem minmax(0, 8rem) minmax(0, 1fr) 3rem;
 	}
 }
 
@@ -12011,7 +12024,7 @@ body {
 
 /* The list hangs out of its block and must stay above whatever follows */
 .fx-player-search:focus-within,
-.chart-grid>.card:focus-within {
+.chart-grid .card:focus-within {
 	position: relative;
 	z-index: 2;
 }
