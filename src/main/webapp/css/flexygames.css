@@ -7267,10 +7267,6 @@ select option:disabled {
 	box-shadow: inset 0 3px 0 var(--navy-700);
 }
 
-.fx-tabs--page .fx-tab[aria-current="page"] .fx-tab-count {
-	color: var(--navy-700);
-}
-
 .fx-tab[aria-current="page"] {
 	color: var(--text-strong);
 	font-weight: 600;
