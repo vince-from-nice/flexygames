@@ -32,7 +32,7 @@
 			return CK.ClassicEditor.create(textarea, {
 				licenseKey: 'GPL',
 				plugins: [CK.Essentials, CK.Paragraph, CK.Bold, CK.Italic, CK.Underline, CK.Link, CK.AutoLink, CK.List,
-				CK.BlockQuote],
+					CK.BlockQuote],
 				toolbar: ['bold', 'italic', 'underline', '|', 'link', '|',
 					'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo'],
 				link: { defaultProtocol: 'https://' }
