@@ -16,8 +16,22 @@ class TeamsController {
 		if(!params.offset) params.offset = 0
 		if(!params.sort) params.sort = "name"
 		if(!params.order) params.order = "asc"
-		def teams = Team.list(params)
-		def teamsNbr = Team.count()
+		def first = params.first?.toString()?.toUpperCase()
+		if (first ==~ /[A-Z]/) {
+			params.first = first
+		} else {
+			params.first = ''
+			first = ''
+		}
+		def teams
+		def teamsNbr
+		if (first) {
+			teams = Team.findAllByNameIlike(first + '%', params)
+			teamsNbr = Team.countByNameIlike(first + '%')
+		} else {
+			teams = Team.list(params)
+			teamsNbr = Team.count()
+		}
 		[teamInstanceList: teams, teamInstanceTotal: teamsNbr]
 	}
 

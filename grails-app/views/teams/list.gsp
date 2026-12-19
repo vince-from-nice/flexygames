@@ -24,7 +24,22 @@
 			</div>
 		</g:if>
 
-		<%-- Sorting, formerly the sortable column headers of the table --%>
+		<div class="fx-list-filters">
+			<%-- First letter of the team name, then the sort --%>
+			<nav class="fx-sort" aria-label="${message(code: 'fx.teams.find')}">
+				<div class="fx-chips fx-letters">
+					<g:link action="list" params="[first: '']" class="fx-chip-link"
+						aria-current="${params.first ? 'false' : 'true'}">
+						<g:message code="All" />
+					</g:link>
+					<g:each in="${('A'..'Z')}" var="first">
+						<g:link action="list" params="[first: first]" class="fx-chip-link"
+							aria-current="${params.first == first ? 'true' : 'false'}">${first}</g:link>
+					</g:each>
+				</div>
+			</nav>
+
+			<%-- Sorting, formerly the sortable column headers of the table --%>
 			<g:set var="currentSort" value="${params.sort ?: 'name'}" />
 			<nav class="fx-sort" aria-label="${message(code: 'fx.sort.by')}">
 				<span class="fx-sort-label">
@@ -34,7 +49,7 @@
 					<g:each in="${['name', 'city']}" var="property">
 						<g:set var="isCurrent" value="${currentSort == property}" />
 						<g:link action="list"
-							params="[sort: property, order: (isCurrent && params.order != 'desc') ? 'desc' : 'asc']"
+							params="${[sort: property, order: (isCurrent && params.order != 'desc') ? 'desc' : 'asc'] + (params.first ? [first: params.first] : [:])}"
 							class="fx-chip-link" aria-current="${isCurrent}">
 							<g:message code="${property}" />
 							<g:if test="${isCurrent}"><span aria-hidden="true">${params.order == 'desc' ? '↓' :
@@ -43,7 +58,9 @@
 					</g:each>
 				</div>
 			</nav>
+		</div>
 
+			<g:if test="${teamInstanceList}">
 			<ul class="fx-teams">
 				<g:each in="${teamInstanceList}" var="teamInstance">
 					<li class="fx-team-card fx-linkcard">
@@ -78,10 +95,14 @@
 					</li>
 				</g:each>
 			</ul>
+			</g:if>
+			<g:else>
+				<p class="fx-empty"><g:message code="fx.teams.none" /></p>
+			</g:else>
 
 			<g:if test="${teamInstanceTotal > (params.int('max') ?: 20)}">
 				<div class="pagination">
-					<g:paginate total="${teamInstanceTotal}" />
+					<g:paginate total="${teamInstanceTotal}" params="${[first: params.first, sort: params.sort, order: params.order]}" />
 				</div>
 			</g:if>
 	</body>
