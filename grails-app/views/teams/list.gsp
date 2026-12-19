@@ -77,7 +77,7 @@
 								<dt>
 									<g:message code="members" />
 								</dt>
-								<dd><strong>${teamInstance.members.size()}</strong> <span>
+								<dd><strong><flexy:number value="${teamInstance.members.size()}" /></strong> <span>
 										<g:message code="team.list.withXmanagers"
 											args="[teamInstance.managers.size()]" />
 									</span></dd>
@@ -86,7 +86,7 @@
 								<dt>
 									<g:message code="sessions" />
 								</dt>
-								<dd><strong>${teamInstance.countSessions()}</strong> <span>
+								<dd><strong><flexy:number value="${teamInstance.countSessions()}" /></strong> <span>
 										<g:message code="team.list.withXgroups"
 											args="[teamInstance.sessionGroups.size()]" />
 									</span></dd>

@@ -89,7 +89,7 @@
 							</g:if>
 							<g:else>
 								<span class="fx-fees ${feesOk ? 'is-ok' : 'is-ko'}"><g:if test="${feesOk}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></g:if><g:message code="${feesOk ? 'team.show.membership.feesUpToDate' : 'team.show.membership.feesNotUpToDate'}" /></span>
-								<span class="fx-player-count"><span class="fx-player-sep"> · </span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><g:message code="fx.participants.count" args="[player.participationCounter ?: 0]" /></span>
+								<span class="fx-player-count"><span class="fx-player-sep"> · </span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><g:message code="fx.participants.count" args="[flexy.number(value: player.participationCounter ?: 0), player.participationCounter ?: 0]" /></span>
 							</g:else>
 							<g:if test="${p.userLog}">
 								<%-- A comment left by a manager says who wrote it --%>
@@ -97,7 +97,7 @@
 								<span class="fx-player-msg" title="${(byOther + p.userLog).encodeAsHTML()}">${byOther.encodeAsHTML()}« ${p.userLog.encodeAsHTML()} »</span>
 							</g:if>
 						</span>
-						<g:if test="${!isGuest}"><span class="fx-player-points fx-desk"><g:message code="fx.participants.points" args="[player.votingScoreCounter ?: 0]" /></span></g:if>
+						<g:if test="${!isGuest}"><span class="fx-player-points fx-desk"><g:message code="fx.participants.points" args="[flexy.number(value: player.votingScoreCounter ?: 0)]" /></span></g:if>
 					</span>
 					<%-- Phones: the status in the top right corner of the row (wider screens show it in its own column) --%>
 					<span class="fx-player-topstatus"><flexy:statusChip code="${p.statusCode}" /></span>
@@ -110,13 +110,13 @@
 						<g:else>
 							<span class="fx-player-part">
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-								<g:message code="fx.participants.count" args="[player.participationCounter ?: 0]" />
+								<g:message code="fx.participants.count" args="[flexy.number(value: player.participationCounter ?: 0), player.participationCounter ?: 0]" />
 							</span>
 							<g:if test="${incidents}">
 								<span class="fx-history">
 									<g:each in="${incidents}" var="incident">
 										<g:set var="recent" value="${incident.lastDate && incident.lastDate.time > amnestyTime}" />
-										<span class="${incident.css} ${recent ? 'is-recent' : ''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${incident.icon}</svg><span><g:message code="${incident.label}" args="${[incident.nbr]}" /></span></span>
+										<span class="${incident.css} ${recent ? 'is-recent' : ''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${incident.icon}</svg><span><g:message code="${incident.label}" args="${[incident.nbr, flexy.number(value: incident.nbr)]}" /></span></span>
 									</g:each>
 								</span>
 							</g:if>
@@ -164,12 +164,12 @@
 				</summary>
 				<div class="fx-player-details">
 					<g:if test="${!isGuest}">
-					<span><g:message code="fx.participants.stats" args="[player.participationCounter ?: 0, player.votingScoreCounter ?: 0]" /></span>
+					<span><g:message code="fx.participants.stats" args="[flexy.number(value: player.participationCounter ?: 0), flexy.number(value: player.votingScoreCounter ?: 0)]" /></span>
 					<g:if test="${incidents}">
 						<span class="fx-history">
 							<g:each in="${incidents}" var="incident">
 								<g:set var="recent" value="${incident.lastDate && incident.lastDate.time > amnestyTime}" />
-								<span class="${incident.css} ${recent ? 'is-recent' : ''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${incident.icon}</svg><span><g:message code="${incident.label}" args="${[incident.nbr]}" /></span></span>
+								<span class="${incident.css} ${recent ? 'is-recent' : ''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${incident.icon}</svg><span><g:message code="${incident.label}" args="${[incident.nbr, flexy.number(value: incident.nbr)]}" /></span></span>
 							</g:each>
 						</span>
 					</g:if>

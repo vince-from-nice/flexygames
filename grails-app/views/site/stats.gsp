@@ -23,7 +23,7 @@
 				['statistics.global.carpoolRequestNbr', flexygames.CarpoolRequest.count()],
 				['statistics.global.carpoolProposalNbr', flexygames.CarpoolProposal.count()]]}" var="counter">
 			<div class="stat-tile">
-				<strong>${counter[1]}</strong>
+				<strong><flexy:number value="${counter[1]}" /></strong>
 				<span><g:message code="${counter[0]}" /></span>
 			</div>
 		</g:each>

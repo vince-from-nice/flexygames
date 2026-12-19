@@ -26,24 +26,24 @@
 	<div class="stat-tiles">
 		<g:each in="${statusTiles}" var="tile">
 			<div class="stat-tile">
-				<strong>${userStats.participationCountByStatus[tile[1].code]}</strong>
+				<strong><flexy:number value="${userStats.participationCountByStatus[tile[1].code] ?: 0}" /></strong>
 				<span><span class="fx-dot" data-status="${tile[1].code}"></span> <g:message code="${tile[0]}" /></span>
 			</div>
 		</g:each>
 		<div class="stat-tile">
-			<strong>${userStats.player.votingScoreCounter ?: 0}</strong>
+			<strong><flexy:number value="${userStats.player.votingScoreCounter ?: 0}" /></strong>
 			<span><g:message code="player.stats.votingScoreCounter" /></span>
 		</div>
 		<div class="stat-tile">
-			<strong>${userStats.player.voteCounter ?: 0}</strong>
+			<strong><flexy:number value="${userStats.player.voteCounter ?: 0}" /></strong>
 			<span><g:message code="player.stats.sentVotes" /></span>
 		</div>
 		<div class="stat-tile">
-			<strong>${userStats.requestedCarpools}</strong>
+			<strong><flexy:number value="${userStats.requestedCarpools ?: 0}" /></strong>
 			<span><g:message code="player.stats.requestedCarpools" /></span>
 		</div>
 		<div class="stat-tile">
-			<strong>${userStats.approvedCarpools}</strong>
+			<strong><flexy:number value="${userStats.approvedCarpools ?: 0}" /></strong>
 			<span><g:message code="player.stats.approvedCarpools" /></span>
 		</div>
 	</div>
@@ -86,15 +86,15 @@
 						</span>
 					</div>
 					<dl class="fx-stat-grid">
-						<div><dt><g:message code="sessions" /></dt><dd>${parts}</dd></div>
-						<div><dt><g:message code="rounds" /></dt><dd>${played}</dd></div>
-						<div class="${(wins) ? 'is-win' : ''}"><dt><g:message code="wins" /></dt><dd>${wins}<g:if test="${played > 0}"> <small>${Math.round(100 * wins / played)}%</small></g:if></dd></div>
-						<div class="${(draws) ? 'is-draw' : ''}"><dt><g:message code="draws" /></dt><dd>${draws}<g:if test="${played > 0}"> <small>${Math.round(100 * draws / played)}%</small></g:if></dd></div>
-						<div class="${(defeats) ? 'is-loss' : ''}"><dt><g:message code="defeats" /></dt><dd>${defeats}<g:if test="${played > 0}"> <small>${Math.round(100 * defeats / played)}%</small></g:if></dd></div>
-						<div><dt><g:message code="actions" /></dt><dd>${actions}</dd></div>
+						<div><dt><g:message code="sessions" /></dt><dd><flexy:number value="${parts}" /></dd></div>
+						<div><dt><g:message code="rounds" /></dt><dd><flexy:number value="${played}" /></dd></div>
+						<div class="${(wins) ? 'is-win' : ''}"><dt><g:message code="wins" /></dt><dd><flexy:number value="${wins}" /><g:if test="${played > 0}"> <small>${Math.round(100 * wins / played)}%</small></g:if></dd></div>
+						<div class="${(draws) ? 'is-draw' : ''}"><dt><g:message code="draws" /></dt><dd><flexy:number value="${draws}" /><g:if test="${played > 0}"> <small>${Math.round(100 * draws / played)}%</small></g:if></dd></div>
+						<div class="${(defeats) ? 'is-loss' : ''}"><dt><g:message code="defeats" /></dt><dd><flexy:number value="${defeats}" /><g:if test="${played > 0}"> <small>${Math.round(100 * defeats / played)}%</small></g:if></dd></div>
+						<div><dt><g:message code="actions" /></dt><dd><flexy:number value="${actions}" /></dd></div>
 						<div><dt><g:message code="fx.stats.actionsBySession" /></dt><dd><g:formatNumber number="${actions / parts}" type="number" maxFractionDigits="2" /></dd></div>
 						<div><dt><g:message code="fx.stats.actionsByRound" /></dt><dd><g:if test="${rounds > 0}"><g:formatNumber number="${actions / rounds}" type="number" maxFractionDigits="2" /></g:if><g:else>0</g:else></dd></div>
-						<div><dt><g:message code="votes" /></dt><dd>${votingScore}</dd></div>
+						<div><dt><g:message code="votes" /></dt><dd><flexy:number value="${votingScore}" /></dd></div>
 					</dl>
 				</li>
 			</g:if>
@@ -107,15 +107,15 @@
 			<div class="fx-group-stat is-total">
 				<div class="fx-group-stat-head"><strong class="fx-group-stat-name"><g:message code="total" /></strong></div>
 				<dl class="fx-stat-grid">
-					<div><dt><g:message code="sessions" /></dt><dd>${totalParts}</dd></div>
-					<div><dt><g:message code="rounds" /></dt><dd>${totalRounds}</dd></div>
-					<div class="${(totalWins) ? 'is-win' : ''}"><dt><g:message code="wins" /></dt><dd>${totalWins}</dd></div>
-					<div class="${(totalDraws) ? 'is-draw' : ''}"><dt><g:message code="draws" /></dt><dd>${totalDraws}</dd></div>
-					<div class="${(totalDefeats) ? 'is-loss' : ''}"><dt><g:message code="defeats" /></dt><dd>${totalDefeats}</dd></div>
-					<div><dt><g:message code="actions" /></dt><dd>${userStats.player.actions.size()}</dd></div>
+					<div><dt><g:message code="sessions" /></dt><dd><flexy:number value="${totalParts}" /></dd></div>
+					<div><dt><g:message code="rounds" /></dt><dd><flexy:number value="${totalRounds}" /></dd></div>
+					<div class="${(totalWins) ? 'is-win' : ''}"><dt><g:message code="wins" /></dt><dd><flexy:number value="${totalWins}" /></dd></div>
+					<div class="${(totalDraws) ? 'is-draw' : ''}"><dt><g:message code="draws" /></dt><dd><flexy:number value="${totalDraws}" /></dd></div>
+					<div class="${(totalDefeats) ? 'is-loss' : ''}"><dt><g:message code="defeats" /></dt><dd><flexy:number value="${totalDefeats}" /></dd></div>
+					<div><dt><g:message code="actions" /></dt><dd><flexy:number value="${userStats.player.actions.size()}" /></dd></div>
 					<div><dt><g:message code="fx.stats.actionsBySession" /></dt><dd><g:formatNumber number="${totalActions / totalParts}" type="number" maxFractionDigits="2" /></dd></div>
 					<div><dt><g:message code="fx.stats.actionsByRound" /></dt><dd><g:if test="${totalRounds > 0}"><g:formatNumber number="${totalActions / totalRounds}" type="number" maxFractionDigits="2" /></g:if><g:else>0</g:else></dd></div>
-					<div><dt><g:message code="votes" /></dt><dd>${totalVotes}</dd></div>
+					<div><dt><g:message code="votes" /></dt><dd><flexy:number value="${totalVotes}" /></dd></div>
 				</dl>
 			</div>
 		</g:else>

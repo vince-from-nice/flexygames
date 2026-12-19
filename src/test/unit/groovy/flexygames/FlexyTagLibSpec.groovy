@@ -1,6 +1,7 @@
 package flexygames
 
 import grails.testing.web.taglib.TagLibUnitTest
+import org.springframework.context.i18n.LocaleContextHolder
 import spock.lang.Specification
 
 class FlexyTagLibSpec extends Specification implements TagLibUnitTest<FlexyTagLib> {
@@ -35,5 +36,28 @@ class FlexyTagLibSpec extends Specification implements TagLibUnitTest<FlexyTagLi
         expect:
         applyTemplate('<flexy:teamLogo team="${team}" size="large" />', [team: new Team(name: 'Paris', logoName: null)])
                 .contains('class="team-monogram team-logo-large"')
+    }
+
+    void "a French number groups the thousands with a space"() {
+        given:
+        LocaleContextHolder.locale = Locale.FRENCH
+
+        expect:
+        applyTemplate('<flexy:number value="${value}" />', [value: 1240]).replace('\u00a0', ' ').replace('\u202f', ' ') == '1 240'
+        applyTemplate('<flexy:number value="${value}" />', [value: 532403]).replace('\u00a0', ' ').replace('\u202f', ' ') == '532 403'
+
+        cleanup:
+        LocaleContextHolder.resetLocaleContext()
+    }
+
+    void "an English number groups the thousands with a comma"() {
+        given:
+        LocaleContextHolder.locale = Locale.ENGLISH
+
+        expect:
+        applyTemplate('<flexy:number value="${value}" />', [value: 1240]) == '1,240'
+
+        cleanup:
+        LocaleContextHolder.resetLocaleContext()
     }
 }

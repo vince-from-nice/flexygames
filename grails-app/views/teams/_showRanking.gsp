@@ -51,7 +51,7 @@
 						<img class="fx-rank-avatar" src="${resource(dir: 'img/user', file: item.key.avatarName)}" alt="" loading="lazy" />
 						<g:link controller="player" action="show" id="${item.key.id}" class="fx-stretch fx-rank-name">${fieldValue(bean: item.key, field: "username")}</g:link>
 						<g:if test="${item.key.id == request.currentUser?.id}"><span class="fx-me-badge"><g:message code="fx.participants.me" /></span></g:if>
-						<strong class="fx-rank-value"><g:formatNumber number="${item.value}" maxFractionDigits="2" minFractionDigits="${item.value == Math.floor(item.value as double) ? 0 : 2}" /></strong>
+						<strong class="fx-rank-value"><flexy:number value="${item.value}" decimals="2" /></strong>
 					</li>
 					<g:set var="lastValue" value="${item.value}" />
 				</g:each>

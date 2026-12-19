@@ -7,7 +7,7 @@
 				<li>
 					<span class="bar-label"><g:link controller="${item.link.controller}" action="${item.link.action}" id="${item.link.id}" params="${item.link.params}" title="${item.label}">${item.label}</g:link></span>
 					<span class="bar-track"><span class="bar-fill" style="width: ${Math.round(item.value * 100 / maxValue)}%"></span></span>
-					<span class="bar-value">${item.value}</span>
+					<span class="bar-value"><flexy:number value="${item.value}" /></span>
 				</li>
 			</g:each>
 		</ol>

@@ -24,9 +24,9 @@
 			</div>
 		</div>
 		<dl class="fx-stats">
-			<div><dt><g:message code="player.stats.partCounter" /></dt><dd>${playerInstance.participationCounter ?: 0}</dd></div>
-			<div><dt><g:message code="player.stats.votingScoreCounter" /></dt><dd>${playerInstance.votingScoreCounter ?: 0}</dd></div>
-			<div><dt><g:message code="player.stats.commentCounter" /></dt><dd>${playerInstance.commentCounter ?: 0}</dd></div>
+			<div><dt><g:message code="player.stats.partCounter" /></dt><dd><flexy:number value="${playerInstance.participationCounter ?: 0}" /></dd></div>
+			<div><dt><g:message code="player.stats.votingScoreCounter" /></dt><dd><flexy:number value="${playerInstance.votingScoreCounter ?: 0}" /></dd></div>
+			<div><dt><g:message code="player.stats.commentCounter" /></dt><dd><flexy:number value="${playerInstance.commentCounter ?: 0}" /></dd></div>
 		</dl>
 		<div class="fx-profile-actions">
 			<g:link action="stats" id="${playerInstance.id}" class="btn">

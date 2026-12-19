@@ -17,20 +17,20 @@
 					<span class="fx-tag ${ms.regularForCompetition ? 'is-regular' : ''}"><g:message code="competition" /> · <g:message code="${ms.regularForCompetition ? 'regular' : 'tourist'}" /></span>
 				</div>
 				<p class="fx-member-counters">
-					<span><b>${u.participationCounter}</b> <g:message code="${u.participationCounter > 1 ? 'participations' : 'participation'}" /></span>
+					<span><b><flexy:number value="${u.participationCounter ?: 0}" /></b> <g:message code="${u.participationCounter > 1 ? 'participations' : 'participation'}" /></span>
 					<g:if test="${u.absenceCounter > 0}">
-						<span class="fx-counter" style="--c: var(--s-UNDONE)"><b>${u.absenceCounter}</b> <g:message code="${u.absenceCounter > 1 ? 'absences' : 'absence'}" /></span>
+						<span class="fx-counter" style="--c: var(--s-UNDONE)"><b><flexy:number value="${u.absenceCounter}" /></b> <g:message code="${u.absenceCounter > 1 ? 'absences' : 'absence'}" /></span>
 					</g:if>
 					<g:if test="${u.gateCrashCounter > 0}">
-						<span class="fx-counter" style="--c: var(--s-DONE_BAD)"><b>${u.gateCrashCounter}</b> <g:message code="${u.gateCrashCounter > 1 ? 'gatecrashes' : 'gatecrash'}" /></span>
+						<span class="fx-counter" style="--c: var(--s-DONE_BAD)"><b><flexy:number value="${u.gateCrashCounter}" /></b> <g:message code="${u.gateCrashCounter > 1 ? 'gatecrashes' : 'gatecrash'}" /></span>
 					</g:if>
 					<g:if test="${u.delayCounter > 0}">
-						<span class="fx-counter" style="--c: var(--s-DONE_LATE)"><b>${u.delayCounter}</b> <g:message code="${u.delayCounter > 1 ? 'delays' : 'delay'}" /></span>
+						<span class="fx-counter" style="--c: var(--s-DONE_LATE)"><b><flexy:number value="${u.delayCounter}" /></b> <g:message code="${u.delayCounter > 1 ? 'delays' : 'delay'}" /></span>
 					</g:if>
 					<g:if test="${u.waitingListCounter > 0}">
-						<span class="fx-counter" style="--c: var(--s-WAITING_LIST)"><b>${u.waitingListCounter}</b> <g:message code="waitinglists" /></span>
+						<span class="fx-counter" style="--c: var(--s-WAITING_LIST)"><b><flexy:number value="${u.waitingListCounter}" /></b> <g:message code="waitinglists" /></span>
 					</g:if>
-					<span><g:message code="player.show.scores.votes"/> <b>${u.voteCounter}</b></span>
+					<span><g:message code="player.show.scores.votes"/> <b><flexy:number value="${u.voteCounter ?: 0}" /></b></span>
 				</p>
 			</div>
 			<g:if test="${u.lastLogin}">

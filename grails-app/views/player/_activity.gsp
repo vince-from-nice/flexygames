@@ -19,10 +19,10 @@
 				<g:link controller="sessions" action="show" id="${part.session.id}" class="fx-stretch fx-activity-group">${part.session.group.encodeAsHTML()}</g:link>
 				<g:if test="${wins || draws || defeats || votingScore}">
 					<p class="fx-activity-scores">
-						<g:if test="${wins}"><span class="is-win"><b>${wins}</b> <g:message code="wins" /></span></g:if>
-						<g:if test="${draws}"><span><b>${draws}</b> <g:message code="draws" /></span></g:if>
-						<g:if test="${defeats}"><span class="is-loss"><b>${defeats}</b> <g:message code="defeats" /></span></g:if>
-						<g:if test="${votingScore}"><span class="${votingScore > 0 ? 'is-win' : 'is-loss'}"><g:message code="votes" /> <b>${votingScore > 0 ? '+' : ''}${votingScore}</b></span></g:if>
+						<g:if test="${wins}"><span class="is-win"><b><flexy:number value="${wins}" /></b> <g:message code="wins" /></span></g:if>
+						<g:if test="${draws}"><span><b><flexy:number value="${draws}" /></b> <g:message code="draws" /></span></g:if>
+						<g:if test="${defeats}"><span class="is-loss"><b><flexy:number value="${defeats}" /></b> <g:message code="defeats" /></span></g:if>
+						<g:if test="${votingScore}"><span class="${votingScore > 0 ? 'is-win' : 'is-loss'}"><g:message code="votes" /> <b>${votingScore > 0 ? '+' : ''}<flexy:number value="${votingScore}" /></b></span></g:if>
 					</p>
 				</g:if>
 			</div>

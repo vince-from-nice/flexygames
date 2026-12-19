@@ -74,9 +74,9 @@
 						</span>
 					</div>
 					<dl class="fx-person-stats">
-						<div><dt><g:message code="sessions" default="Sessions" /></dt><dd>${playerInstance.participationCounter}</dd></div>
-						<div><dt><g:message code="votes" default="Votes" /></dt><dd>${playerInstance.votingScoreCounter}</dd></div>
-						<div><dt><g:message code="posts" default="Posts" /></dt><dd>${playerInstance.commentCounter}</dd></div>
+						<div><dt><g:message code="sessions" default="Sessions" /></dt><dd><flexy:number value="${playerInstance.participationCounter ?: 0}" /></dd></div>
+						<div><dt><g:message code="votes" default="Votes" /></dt><dd><flexy:number value="${playerInstance.votingScoreCounter ?: 0}" /></dd></div>
+						<div><dt><g:message code="posts" default="Posts" /></dt><dd><flexy:number value="${playerInstance.commentCounter ?: 0}" /></dd></div>
 					</dl>
 				</li>
 			</g:each>

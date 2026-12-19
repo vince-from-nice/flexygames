@@ -9,7 +9,7 @@ class FlexyTagLib {
 	
 	static namespace = "flexy"
 	
-	static returnObjectForTags = ['humanDate', 'humanTimeDiff']
+	static returnObjectForTags = ['humanDate', 'humanTimeDiff', 'number']
 	
 	/**
 	* Print a date in a human way.
@@ -28,6 +28,27 @@ class FlexyTagLib {
 	}
 
 	private static final String NO_LOGO = 'no-logo.png'
+
+	/**
+	 * A displayed number, with the thousands grouped for the current language: 1 240 in French, 1,240 in English.
+	 *
+	 * @attr value REQUIRED the number
+	 * @attr decimals maximum fraction digits; whole numbers stay without a decimal part
+	 */
+	def number = { attrs ->
+		def value = attrs.value
+		if (value == null) value = 0
+		Locale locale = org.springframework.context.i18n.LocaleContextHolder.locale ?: Locale.FRENCH
+		int decimals = attrs.decimals != null ? attrs.decimals as int : 0
+		if (decimals > 0) {
+			def fmt = java.text.NumberFormat.getNumberInstance(locale)
+			fmt.maximumFractionDigits = decimals
+			boolean whole = (value as double) == Math.floor(value as double)
+			fmt.minimumFractionDigits = whole ? 0 : decimals
+			return fmt.format(value as double)
+		}
+		return java.text.NumberFormat.getIntegerInstance(locale).format((value as Number).longValue())
+	}
 
 	/**
 	 * Logo of a team, or a badge with the initials of its name when the team has no logo.

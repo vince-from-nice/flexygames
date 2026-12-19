@@ -49,7 +49,7 @@
 			</section>
 
 			<div class="stat-tile">
-				<strong>${playground.sessions.size()}</strong>
+				<strong><flexy:number value="${playground.sessions.size()}" /></strong>
 				<span><g:message code="playground.show.sessionNbr" /></span>
 			</div>
 

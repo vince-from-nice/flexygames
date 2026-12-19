@@ -32,10 +32,10 @@
 		</div>
 
 		<dl class="fx-stats">
-			<div><dt><g:message code="team.stats.totalOfMembers" /></dt><dd>${teamInstance.members.size()}</dd></div>
-			<div><dt><g:message code="team.stats.totalOfSessions" /></dt><dd>${teamInstance.countSessions()}</dd></div>
-			<div><dt><g:message code="team.stats.totalOfEffectiveSessions" /></dt><dd>${teamInstance.countAllEffectiveSessions()}</dd></div>
-			<div><dt><g:message code="team.stats.totalOfEffectiveParticipations" /></dt><dd>${teamInstance.countAllEffectiveParticipations()}</dd></div>
+			<div><dt><g:message code="team.stats.totalOfMembers" /></dt><dd><flexy:number value="${teamInstance.members.size()}" /></dd></div>
+			<div><dt><g:message code="team.stats.totalOfSessions" /></dt><dd><flexy:number value="${teamInstance.countSessions()}" /></dd></div>
+			<div><dt><g:message code="team.stats.totalOfEffectiveSessions" /></dt><dd><flexy:number value="${teamInstance.countAllEffectiveSessions()}" /></dd></div>
+			<div><dt><g:message code="team.stats.totalOfEffectiveParticipations" /></dt><dd><flexy:number value="${teamInstance.countAllEffectiveParticipations()}" /></dd></div>
 		</dl>
 
 		<g:if test="${teamIsManagedByCurrentUser}">
@@ -62,7 +62,7 @@
 		<g:each in="${[['blog', 'blog'], ['training', 'trainings'], ['competition', 'competitions'], ['social', 'socialEvents'], ['members', 'members'], ['ranking', 'rankings']]}" var="tab">
 			<g:link action="show" id="${teamInstance.id}" params="[mode: tab[0]]" class="fx-tab" aria-current="${params.mode == tab[0] ? 'page' : 'false'}">
 				<g:message code="${tab[1]}" />
-				<g:if test="${tab[0] == 'members'}"><span class="fx-tab-count">(${teamInstance.members.size()})</span></g:if>
+				<g:if test="${tab[0] == 'members'}"><span class="fx-tab-count">(<flexy:number value="${teamInstance.members.size()}" />)</span></g:if>
 			</g:link>
 		</g:each>
 	</nav>
