@@ -4,7 +4,7 @@ import grails.gorm.transactions.Transactional
 import grails.web.context.ServletContextHolder
 
 @Transactional
-class AuthService {
+class AuthentificationService {
 
     def logonUser(User user) {
         log.info "User $user.username is logged in"

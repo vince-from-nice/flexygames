@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpSessionBindingListener
 
 class User implements Comparable<User>, HttpSessionBindingListener {
 
-	//def authService
+	//def authentificationService
 
     String username
     String passwordHash
@@ -88,7 +88,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		receivedVotes lazy: true, batchSize: 50
 	}
 
-	static transients = [ 'authService', 'name',
+	static transients = [ 'authentificationService', 'name',
 						  'scoreInCurrentSession', 'membershipInCurrentSession', 'teamsInCurrentSession',
 						  'allSubscribedTeams', 'allSubscribedSessionGroups', 'allSessions',
 						  'rounds', 'actionScore', 'effectiveParticipations' ]
@@ -301,11 +301,11 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     }
 
 	void valueBound(HttpSessionBindingEvent event) {
-		Holders.grailsApplication.mainContext.authService.logonUser(this)
+		Holders.grailsApplication.mainContext.authentificationService.logonUser(this)
 	}
 	
 	void valueUnbound(HttpSessionBindingEvent event) {
-		Holders.grailsApplication.mainContext.authService.logoutUser(this)
+		Holders.grailsApplication.mainContext.authentificationService.logoutUser(this)
 	}
 
 }

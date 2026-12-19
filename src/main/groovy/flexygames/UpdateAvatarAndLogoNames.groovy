@@ -1,3 +1,5 @@
+package flexygames
+
 /* Remove UFile dependencies from User and Team domain class.
  In fact the Grails File Uploader is not designed at all for the needs of FlexyGames:
  - no need to keep updated counter
