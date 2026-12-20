@@ -15,6 +15,9 @@ class ShiroSecurityInterceptor {
 
     ShiroSecurityInterceptor() {
         matchAll()
+                .excludes(uri: '/static/**')
+                .excludes(uri: '/favicon.ico')
+                .excludes(uri: '/robots.txt')
     }
 
 	boolean before() {
@@ -25,13 +28,6 @@ class ShiroSecurityInterceptor {
 
         // Ignore direct views (e.g. the default main index page).
         if (!controllerName) {
-            return true
-        }
-
-        // turman: no access control for static resources
-        if (controllerName == 'images' || controllerName == 'css'
-                || controllerName == 'js' || controllerName == 'favicon.ico'
-                || controllerName == 'robots.txt') {
             return true
         }
 

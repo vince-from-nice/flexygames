@@ -2,7 +2,7 @@ package flexygames
 
 class UrlMappings {
 
-	// Static files (resource() links) bypass the controller mappings and the security interceptor.
+	// Files under /static are served without going through controllers.
 	static excludes = ['/static/**']
 
 	static mappings = {

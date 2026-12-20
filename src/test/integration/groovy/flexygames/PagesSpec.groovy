@@ -39,6 +39,23 @@ class PagesSpec extends Specification {
         response.body().contains('Disallow: /')
     }
 
+    void "a visitor can load a static stylesheet without signing in"() {
+        when:
+        def response = get(newClient(), '/static/css/flexygames.css')
+
+        then:
+        response.statusCode() == 200
+        response.body().contains('site-header')
+    }
+
+    void "favicon.ico is served at the site root"() {
+        when:
+        def response = get(newClient(), '/favicon.ico')
+
+        then:
+        response.statusCode() == 200
+    }
+
     void "a phone gets the responsive page #path, not a separate mobile page"() {
         given:
         def client = newClient()

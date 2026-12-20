@@ -8,6 +8,9 @@ class LoggingInterceptor {
 
     LoggingInterceptor() {
         matchAll()
+                .excludes(uri: '/static/**')
+                .excludes(uri: '/favicon.ico')
+                .excludes(uri: '/robots.txt')
     }
 
 	boolean before() {
@@ -16,8 +19,7 @@ class LoggingInterceptor {
             return true
         }
 
-        if (controllerName && controllerName != 'images' && controllerName != 'css'
-                && controllerName != 'js' && controllerName != 'favicon.ico') {
+        if (controllerName) {
             // keep init time for stats
             request.setProperty("timeBeforeController", System.currentTimeMillis())
 
