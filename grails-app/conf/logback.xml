@@ -12,6 +12,8 @@
     </appender>
 
     <logger name="flexygames" level="INFO"/>
+    <!-- GORM Hibernate 5 still calls the deprecated org.hibernate.Criteria API (HHH90000022). -->
+    <logger name="org.hibernate.orm.deprecation" level="ERROR"/>
 
     <root level="WARN">
         <appender-ref ref="STDOUT"/>
