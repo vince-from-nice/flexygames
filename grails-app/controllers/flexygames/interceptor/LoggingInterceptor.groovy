@@ -2,9 +2,7 @@ package flexygames.interceptor
 
 import org.apache.shiro.SecurityUtils
 
-import flexygames.User
-
-class  LoggingInterceptor {
+class LoggingInterceptor {
 
     int order = HIGHEST_PRECEDENCE+99
 
@@ -13,6 +11,11 @@ class  LoggingInterceptor {
     }
 
 	boolean before() {
+        // ErrorPageFilter forwards 404/500 after Shiro has left the request thread.
+        if (request.getAttribute('jakarta.servlet.error.status_code') != null) {
+            return true
+        }
+
         if (controllerName && controllerName != 'images' && controllerName != 'css'
                 && controllerName != 'js' && controllerName != 'favicon.ico') {
             // keep init time for stats

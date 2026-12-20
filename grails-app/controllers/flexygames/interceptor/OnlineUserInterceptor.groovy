@@ -11,6 +11,11 @@ class OnlineUserInterceptor {
     }
 
 	boolean before() {
+        // ErrorPageFilter forwards 404/500 after Shiro has left the request thread.
+        if (request.getAttribute('jakarta.servlet.error.status_code') != null) {
+            return true
+        }
+
         if (controllerName && controllerName != 'images' && controllerName != 'css'
                 && controllerName != 'js' && controllerName != 'favicon.ico') {
             // If there is a user currently logged in

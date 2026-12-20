@@ -142,6 +142,18 @@ class PagesSpec extends Specification {
         }
     }
 
+    void "a missing public page returns 404"() {
+        when:
+        def response = get(newClient(), '/site/does-not-exist-xyz')
+
+        then:
+        response.statusCode() == 404
+        response.body().contains('Page not found')
+        response.body().contains('flexygames.css')
+        response.body().contains('status-card')
+        !response.body().contains('id="mainNav"')
+    }
+
     void "the login and access denied pages show request values as text"() {
         when:
         def login = get(newClient(), '/auth/login?targetUri=%22%3E%3Cb%3Ex%3C%2Fb%3E&username=%3Cb%3Ey%3C%2Fb%3E')

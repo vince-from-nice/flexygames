@@ -18,6 +18,11 @@ class ShiroSecurityInterceptor {
     }
 
 	boolean before() {
+        // ErrorPageFilter forwards 404/500 after Shiro has left the request thread.
+        if (request.getAttribute('jakarta.servlet.error.status_code') != null) {
+            return true
+        }
+
         // Ignore direct views (e.g. the default main index page).
         if (!controllerName) {
             return true
