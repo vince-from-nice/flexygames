@@ -1,6 +1,32 @@
-# Community site: keep search engines and AI crawlers out.
-# Preview bots may fetch a shared URL so chats can show a title.
+# Search engines may index the public pages.
+User-agent: Applebot
+Allow: /
 
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Qwantbot
+Allow: /
+
+User-agent: Qwantify
+Allow: /
+
+User-agent: Bleriot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+# Preview bots may fetch a shared URL so chats can show a title.
 User-agent: facebookexternalhit
 Allow: /
 
@@ -25,5 +51,6 @@ Allow: /
 User-agent: TelegramBot
 Allow: /
 
+# Everyone else, including AI crawlers such as GPTBot.
 User-agent: *
 Disallow: /
