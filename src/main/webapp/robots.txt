@@ -1,31 +1,28 @@
-User-agent: Applebot
-Allow: /
+# Community site: keep search engines and AI crawlers out.
+# Preview bots may fetch a shared URL so chats can show a title.
 
-User-agent: Bingbot
-Allow: /
-
-User-agent: Bleriot
-Allow: /
-
-User-agent: DuckDuckBot
+User-agent: facebookexternalhit
 Allow: /
 
 User-agent: Facebot
 Allow: /
 
-User-agent: Googlebot
-Allow: /
-
-User-agent: Qwantify
-Allow: /
-
 User-agent: Twitterbot
 Allow: /
 
-User-agent: YandexBot
+User-agent: LinkedInBot
 Allow: /
 
-User-agent: Yeti
+User-agent: WhatsApp
+Allow: /
+
+User-agent: Slackbot
+Allow: /
+
+User-agent: Discordbot
+Allow: /
+
+User-agent: TelegramBot
 Allow: /
 
 User-agent: *

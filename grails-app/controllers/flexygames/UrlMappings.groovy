@@ -19,6 +19,8 @@ class UrlMappings {
 		"/"(controller:"site", action:"home")
 
 		"/favicon.ico"(uri: "/static/favicon.ico")
+
+		"/robots.txt"(uri: "/static/robots.txt")
         
 		"/home"(controller:"site", action:"home")
         

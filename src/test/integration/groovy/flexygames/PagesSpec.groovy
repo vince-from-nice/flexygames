@@ -27,6 +27,17 @@ class PagesSpec extends Specification {
                  '/auth/login']
     }
 
+    void "robots.txt is served at the site root and keeps crawlers out"() {
+        when:
+        def response = get(newClient(), '/robots.txt')
+
+        then:
+        response.statusCode() == 200
+        response.body().contains('User-agent: *')
+        response.body().contains('Disallow: /')
+        !response.body().contains('Googlebot')
+    }
+
     void "a phone gets the responsive page #path, not a separate mobile page"() {
         given:
         def client = newClient()
