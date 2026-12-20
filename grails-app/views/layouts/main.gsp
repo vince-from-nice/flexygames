@@ -8,23 +8,20 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="FlexyGames" />
-    <title>
-        <g:layoutTitle default="FlexyGames" />
-    </title>
 
-    <link rel="icon" href="${resource(dir: 'img/logo', file: 'flexygames-icon-32x32.png')}" type="image/png" />
-    <link rel="apple-touch-icon" sizes="114x114"
-        href="${resource(dir: 'img/logo', file: 'flexygames-icon-114x114.png')}" />
-    <link rel="manifest" href="${createLink(controller: 'push', action: 'manifest')}" />
+    <title><g:layoutTitle default="FlexyGames" /></title>
 
+    <script src="${resource(dir: 'js', file: 'common.js')}?v=${flexy.fileVersion(path: '/js/common.js')}" defer></script>
     <script src="${resource(dir: 'js', file: 'theme.js')}"></script>
     <script src="${resource(dir: 'js', file: 'forms.js')}" defer></script>
-    <link rel="stylesheet"
-        href="${resource(dir: 'css', file: 'flexygames.css')}?v=${flexy.fileVersion(path: '/css/flexygames.css')}" />
-    <script src="${resource(dir: 'js', file: 'common.js')}?v=${flexy.fileVersion(path: '/js/common.js')}"
-        defer></script>
+
+    <link rel="icon" href="${resource(dir: 'img/logo', file: 'flexygames-icon-32x32.png')}" type="image/png" />
+    <link rel="apple-touch-icon" sizes="114x114" href="${resource(dir: 'img/logo', file: 'flexygames-icon-114x114.png')}" />
+    <link rel="manifest" href="${createLink(controller: 'push', action: 'manifest')}" />
+    <link rel="stylesheet" href="${resource(dir: 'css', file: 'flexygames.css')}?v=${flexy.fileVersion(path: '/css/flexygames.css')}" />
 
     <g:set var="now" value="${System.currentTimeMillis()}" />
+    
     <g:layoutHead />
 </head>
 
@@ -479,16 +476,6 @@
                                 </div>
                             </form>
                         </dialog>
-
-                        <shiro:user>
-                            <div id="fxPushConfig" hidden
-                                data-key-url="${createLink(controller: 'push', action: 'publicKey')}"
-                                data-subscribe-url="${createLink(controller: 'push', action: 'subscribe')}"
-                                data-unsubscribe-url="${createLink(controller: 'push', action: 'unsubscribe')}"
-                                data-sw-url="${createLink(controller: 'push', action: 'serviceWorker')}"></div>
-                            <script
-                                src="${resource(dir: 'js', file: 'push.js')}?v=${flexy.fileVersion(path: '/js/push.js')}"></script>
-                        </shiro:user>
 
 </body>
 

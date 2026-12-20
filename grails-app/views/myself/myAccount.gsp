@@ -145,6 +145,12 @@
 				</section>
 			</aside>
 		</div>
+		<div id="fxPushConfig" hidden
+			data-key-url="${createLink(controller: 'push', action: 'publicKey')}"
+			data-subscribe-url="${createLink(controller: 'push', action: 'subscribe')}"
+			data-unsubscribe-url="${createLink(controller: 'push', action: 'unsubscribe')}"
+			data-sw-url="${createLink(controller: 'push', action: 'serviceWorker')}"></div>
+		<script src="${resource(dir: 'js', file: 'push.js')}?v=${flexy.fileVersion(path: '/js/push.js')}"></script>
 	</body>
 
 	</html>

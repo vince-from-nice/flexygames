@@ -58,7 +58,8 @@ class PushController {
     /** Script served with Service-Worker-Allowed so it can control the whole site from /push/serviceWorker. */
     def serviceWorker() {
         response.setHeader('Service-Worker-Allowed', '/')
-        response.setHeader('Cache-Control', 'no-cache')
+        // The registration asks the browser to consult this cache. A day matches the browser's own stale delay.
+        response.setHeader('Cache-Control', 'max-age=86400')
         String script = workerScript()
         if (!script) {
             render(status: 404, text: '')

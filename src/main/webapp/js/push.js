@@ -5,15 +5,15 @@
 
 	var config = document.getElementById('fxPushConfig');
 	var card = document.getElementById('fxPushCard');
-	if (!config) return;
+	if (!config || !card) return;
 
 	var keyUrl = config.getAttribute('data-key-url');
 	var subscribeUrl = config.getAttribute('data-subscribe-url');
 	var unsubscribeUrl = config.getAttribute('data-unsubscribe-url');
 	var workerUrl = config.getAttribute('data-sw-url');
-	var button = card ? document.getElementById('fxPushToggle') : null;
-	var status = card ? document.getElementById('fxPushStatus') : null;
-	var help = card ? document.getElementById('fxPushHelp') : null;
+	var button = document.getElementById('fxPushToggle');
+	var status = document.getElementById('fxPushStatus');
+	var help = document.getElementById('fxPushHelp');
 	var registrationPromise = null;
 
 	function log(message, detail) {
@@ -34,11 +34,10 @@
 	}
 
 	function label(name) {
-		return card ? card.getAttribute('data-label-' + name) || '' : '';
+		return card.getAttribute('data-label-' + name) || '';
 	}
 
 	function show(state) {
-		if (!card) return;
 		var denied = state === 'denied';
 		var enabled = state === 'enabled';
 		var busy = state === 'working';
@@ -76,7 +75,9 @@
 	function worker() {
 		if (!registrationPromise) {
 			log('register ' + workerUrl);
-			registrationPromise = navigator.serviceWorker.register(workerUrl, { scope: '/' }).then(function (registration) {
+			// updateViaCache "all" lets the browser reuse the cached script. The default ignores the cache
+			// and asks the server again on every navigation.
+			registrationPromise = navigator.serviceWorker.register(workerUrl, { scope: '/', updateViaCache: 'all' }).then(function (registration) {
 				log('registered scope ' + registration.scope + ', active ' + !!(registration.active));
 				return registration;
 			});
@@ -95,14 +96,6 @@
 			log('POST ' + url + ' -> ' + response.status);
 			if (!response.ok) throw new Error('push ' + response.status);
 			return response;
-		});
-	}
-
-	function sync(registration) {
-		return registration.pushManager.getSubscription().then(function (subscription) {
-			log(subscription ? 'existing subscription' : 'no subscription', subscription ? subscription.endpoint : null);
-			if (!subscription) return null;
-			return post(subscribeUrl, subscription.toJSON()).then(function () { return subscription; });
 		});
 	}
 
@@ -151,9 +144,6 @@
 			console.warn('[push] getSubscription failed', error);
 			show('disabled');
 		});
-		if (Notification.permission === 'granted') {
-			sync(registration).catch(function (error) { console.warn('[push] sync failed', error); });
-		}
 	}
 
 	log('page ' + location.href + ', secure ' + window.isSecureContext
@@ -162,7 +152,7 @@
 		+ ', Notification ' + ('Notification' in window)
 		+ (window.Notification ? ', permission ' + Notification.permission : ''));
 
-	if (card && ios() && !standalone()) {
+	if (ios() && !standalone()) {
 		showHelp('ios');
 		return;
 	}
@@ -175,14 +165,23 @@
 		return;
 	}
 
-	worker().then(function (registration) {
+	// Reading the existing registration does not fetch the script. The Enable click creates it
+	// when this browser has none. An older registration still asks the server on every navigation,
+	// so opening this page registers it once more to switch it to the cached update mode.
+	navigator.serviceWorker.getRegistration().then(function (existing) {
+		if (existing && existing.updateViaCache && existing.updateViaCache !== 'all') return worker();
+		return existing || null;
+	}).then(function (registration) {
+		if (!registration) {
+			show(Notification.permission === 'denied' ? 'denied' : 'disabled');
+			return;
+		}
 		if (!registration.pushManager) {
 			log('registration has no pushManager');
 			showHelp('unsupported');
 			return;
 		}
-		if (card) refresh(registration);
-		else if (Notification.permission === 'granted') sync(registration).catch(function (error) { console.warn('[push] sync failed', error); });
+		refresh(registration);
 	}).catch(function (error) {
 		console.warn('[push] service worker registration failed', error);
 		show('error');
