@@ -69,6 +69,11 @@ class FlexyTagLib {
 		}
 	}
 
+	/**
+	 * Rough relative time for {@code humanDate}: "il y a 3 jours", "dans 2 heures".
+	 * The delay falls into a bucket (seconds, minutes, about an hour, hours, about a day, days,
+	 * about a month, months, about a year, then a number of years). Past or future only swaps the prefix and the suffix.
+	 */
 	public String formatDate(Long date, Boolean includeSeconds) {
 
 		def now = System.currentTimeMillis()
@@ -126,7 +131,8 @@ class FlexyTagLib {
 			Status.DONE_GOOD.code, Status.DONE_LATE.code, Status.DONE_BAD.code]
 
 	/**
-	 * Short "time ago", for the small message bubbles: "il y a 10 min", "il y a 2 h", "il y a 3 j", then the day.
+	 * Short "time ago", for the small message bubbles: "il y a 10 min", "il y a 2 h", "il y a 3 j",
+	 * then the day ("le 14/12"), and the year as well once the date is more than a year old ("le 14/12/2024").
 	 *
 	 * @attr date REQUIRED the date
 	 */
@@ -139,7 +145,12 @@ class FlexyTagLib {
 		else if (minutes < 60) text = message(code: 'fx.ago.minutes', args: [minutes.toString()])
 		else if (minutes < 60 * 24) text = message(code: 'fx.ago.hours', args: [minutes.intdiv(60).toString()])
 		else if (minutes < 60 * 24 * 7) text = message(code: 'fx.ago.days', args: [minutes.intdiv(60 * 24).toString()])
-		else text = message(code: 'fx.ago.date', args: [date.format('dd/MM')])
+		else {
+			Calendar yearAgo = Calendar.instance
+			yearAgo.add(Calendar.YEAR, -1)
+			String pattern = date.before(yearAgo.time) ? 'dd/MM/yyyy' : 'dd/MM'
+			text = message(code: 'fx.ago.date', args: [date.format(pattern)])
+		}
 		out << "<time datetime=\"${date.format("yyyy-MM-dd'T'HH:mm")}\" title=\"${date.format('dd/MM/yyyy HH:mm')}\">${text.encodeAsHTML()}</time>"
 	}
 

@@ -9562,7 +9562,7 @@ input[type="submit"].fx-link-danger:hover {
 
 	/* Very wide lists: logo | group and my status | hour | places | last message */
 	.fx-session {
-		grid-template-columns: auto minmax(180px, 1fr) auto minmax(320px, 1fr) minmax(240px, 0.8fr);
+		grid-template-columns: auto minmax(180px, 1fr) auto minmax(320px, 1fr) minmax(300px, 0.8fr);
 		grid-template-areas: "logo main hour gauge msg" "logo foot hour gauge msg" "actions actions actions actions actions";
 	}
 
