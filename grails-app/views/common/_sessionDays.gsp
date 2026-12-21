@@ -71,13 +71,7 @@
                                                     <path fill="currentColor"
                                                         d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
                                                 </svg>
-                                                <span class="fx-comment-line"><span
-                                                        class="fx-comment-who">${lastComment.user.encodeAsHTML()}</span><span
-                                                        class="fx-comment-sep"> · </span><span class="fx-comment-verb">
-                                                        <g:message code="fx.comments.commented" />
-                                                    </span>
-                                                    <flexy:shortAgo date="${lastComment.date}" />
-                                                </span>
+                                                <span class="fx-comment-line"><span class="fx-comment-who">${lastComment.user.encodeAsHTML()}</span><span class="fx-comment-sep"> · </span><span class="fx-comment-verb"><g:message code="fx.comments.commented" /></span><flexy:shortAgo date="${lastComment.date}" /></span>
                                             </g:link>
                                     </g:if>
                                     <g:else>

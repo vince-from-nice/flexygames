@@ -9488,7 +9488,12 @@ input[type="submit"].fx-link-danger:hover {
 .fx-comment-pill .fx-comment-line>* {
 	flex: none;
 	overflow: visible;
-	white-space: pre;
+	white-space: nowrap;
+}
+
+/* The spaces around "·" sit at the edges of a flex item, where they would otherwise disappear */
+.fx-comment-pill .fx-comment-sep {
+	margin-inline: 0.25em;
 }
 
 .fx-comment-pill .fx-comment-line>.fx-comment-who {
@@ -9612,7 +9617,7 @@ input[type="submit"].fx-link-danger:hover {
 
 	.fx-session-foot>.fx-comment-pill .fx-comment-line>* {
 		flex: none;
-		white-space: pre;
+		white-space: nowrap;
 	}
 
 	.fx-session-foot>.fx-comment-pill .fx-comment-who {
@@ -9632,6 +9637,7 @@ input[type="submit"].fx-link-danger:hover {
 
 	.fx-session-foot>.fx-comment-pill .fx-comment-verb {
 		display: inline;
+		margin-inline: 0.3em;
 	}
 
 	.fx-session-foot>.fx-comment-pill time {
