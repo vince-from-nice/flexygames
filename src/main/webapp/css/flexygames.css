@@ -2557,6 +2557,12 @@ a.skip:focus {
 	border-bottom: 1px solid var(--gray-200);
 }
 
+.scaffold-list td:first-child,
+.scaffold-list th:first-child {
+	width: 1%;
+	white-space: nowrap;
+}
+
 .scaffold-list tr:last-child td {
 	border-bottom: 0;
 }
