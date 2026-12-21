@@ -47,7 +47,7 @@ class CarpoolProposalControllerSpec extends Specification implements ControllerU
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/carpoolProposal/index'
+        response.redirectedUrl == '/admin/carpoolProposal/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class CarpoolProposalControllerSpec extends Specification implements ControllerU
         controller.save(carpoolProposal)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/carpoolProposal/show/1'
+        response.redirectedUrl == '/admin/carpoolProposal/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class CarpoolProposalControllerSpec extends Specification implements ControllerU
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/carpoolProposal/index'
+        response.redirectedUrl == '/admin/carpoolProposal/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class CarpoolProposalControllerSpec extends Specification implements ControllerU
         controller.update(carpoolProposal)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/carpoolProposal/show/1'
+        response.redirectedUrl == '/admin/carpoolProposal/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class CarpoolProposalControllerSpec extends Specification implements ControllerU
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/carpoolProposal/index'
+        response.redirectedUrl == '/admin/carpoolProposal/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class CarpoolProposalControllerSpec extends Specification implements ControllerU
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/carpoolProposal/index'
+        response.redirectedUrl == '/admin/carpoolProposal/index'
         flash.message != null
     }
 }

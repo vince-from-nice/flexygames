@@ -47,7 +47,7 @@ class TeamControllerSpec extends Specification implements ControllerUnitTest<Tea
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/team/index'
+        response.redirectedUrl == '/admin/team/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class TeamControllerSpec extends Specification implements ControllerUnitTest<Tea
         controller.save(team)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/team/show/1'
+        response.redirectedUrl == '/admin/team/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class TeamControllerSpec extends Specification implements ControllerUnitTest<Tea
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/team/index'
+        response.redirectedUrl == '/admin/team/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class TeamControllerSpec extends Specification implements ControllerUnitTest<Tea
         controller.update(team)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/team/show/1'
+        response.redirectedUrl == '/admin/team/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class TeamControllerSpec extends Specification implements ControllerUnitTest<Tea
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/team/index'
+        response.redirectedUrl == '/admin/team/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class TeamControllerSpec extends Specification implements ControllerUnitTest<Tea
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/team/index'
+        response.redirectedUrl == '/admin/team/index'
         flash.message != null
     }
 }

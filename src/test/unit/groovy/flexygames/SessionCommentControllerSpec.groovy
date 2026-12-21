@@ -47,7 +47,7 @@ class SessionCommentControllerSpec extends Specification implements ControllerUn
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/sessionComment/index'
+        response.redirectedUrl == '/admin/sessionComment/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class SessionCommentControllerSpec extends Specification implements ControllerUn
         controller.save(sessionComment)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/sessionComment/show/1'
+        response.redirectedUrl == '/admin/sessionComment/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class SessionCommentControllerSpec extends Specification implements ControllerUn
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/sessionComment/index'
+        response.redirectedUrl == '/admin/sessionComment/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class SessionCommentControllerSpec extends Specification implements ControllerUn
         controller.update(sessionComment)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/sessionComment/show/1'
+        response.redirectedUrl == '/admin/sessionComment/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class SessionCommentControllerSpec extends Specification implements ControllerUn
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/sessionComment/index'
+        response.redirectedUrl == '/admin/sessionComment/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class SessionCommentControllerSpec extends Specification implements ControllerUn
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/sessionComment/index'
+        response.redirectedUrl == '/admin/sessionComment/index'
         flash.message != null
     }
 }

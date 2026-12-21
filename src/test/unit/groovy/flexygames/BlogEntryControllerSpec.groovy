@@ -47,7 +47,7 @@ class BlogEntryControllerSpec extends Specification implements ControllerUnitTes
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/blogEntry/index'
+        response.redirectedUrl == '/admin/blogEntry/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class BlogEntryControllerSpec extends Specification implements ControllerUnitTes
         controller.save(blogEntry)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/blogEntry/show/1'
+        response.redirectedUrl == '/admin/blogEntry/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class BlogEntryControllerSpec extends Specification implements ControllerUnitTes
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/blogEntry/index'
+        response.redirectedUrl == '/admin/blogEntry/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class BlogEntryControllerSpec extends Specification implements ControllerUnitTes
         controller.update(blogEntry)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/blogEntry/show/1'
+        response.redirectedUrl == '/admin/blogEntry/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class BlogEntryControllerSpec extends Specification implements ControllerUnitTes
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/blogEntry/index'
+        response.redirectedUrl == '/admin/blogEntry/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class BlogEntryControllerSpec extends Specification implements ControllerUnitTes
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/blogEntry/index'
+        response.redirectedUrl == '/admin/blogEntry/index'
         flash.message != null
     }
 }

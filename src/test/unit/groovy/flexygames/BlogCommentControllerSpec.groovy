@@ -47,7 +47,7 @@ class BlogCommentControllerSpec extends Specification implements ControllerUnitT
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/blogComment/index'
+        response.redirectedUrl == '/admin/blogComment/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class BlogCommentControllerSpec extends Specification implements ControllerUnitT
         controller.save(blogComment)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/blogComment/show/1'
+        response.redirectedUrl == '/admin/blogComment/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class BlogCommentControllerSpec extends Specification implements ControllerUnitT
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/blogComment/index'
+        response.redirectedUrl == '/admin/blogComment/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class BlogCommentControllerSpec extends Specification implements ControllerUnitT
         controller.update(blogComment)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/blogComment/show/1'
+        response.redirectedUrl == '/admin/blogComment/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class BlogCommentControllerSpec extends Specification implements ControllerUnitT
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/blogComment/index'
+        response.redirectedUrl == '/admin/blogComment/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class BlogCommentControllerSpec extends Specification implements ControllerUnitT
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/blogComment/index'
+        response.redirectedUrl == '/admin/blogComment/index'
         flash.message != null
     }
 }

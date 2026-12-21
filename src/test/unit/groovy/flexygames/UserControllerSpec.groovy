@@ -47,7 +47,7 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/user/index'
+        response.redirectedUrl == '/admin/user/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         controller.save(user)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/user/show/1'
+        response.redirectedUrl == '/admin/user/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/user/index'
+        response.redirectedUrl == '/admin/user/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         controller.update(user)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/user/show/1'
+        response.redirectedUrl == '/admin/user/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/user/index'
+        response.redirectedUrl == '/admin/user/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class UserControllerSpec extends Specification implements ControllerUnitTest<Use
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/user/index'
+        response.redirectedUrl == '/admin/user/index'
         flash.message != null
     }
 }

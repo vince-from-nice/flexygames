@@ -47,7 +47,7 @@ class RoleControllerSpec extends Specification implements ControllerUnitTest<Rol
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/role/index'
+        response.redirectedUrl == '/admin/role/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class RoleControllerSpec extends Specification implements ControllerUnitTest<Rol
         controller.save(role)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/role/show/1'
+        response.redirectedUrl == '/admin/role/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class RoleControllerSpec extends Specification implements ControllerUnitTest<Rol
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/role/index'
+        response.redirectedUrl == '/admin/role/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class RoleControllerSpec extends Specification implements ControllerUnitTest<Rol
         controller.update(role)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/role/show/1'
+        response.redirectedUrl == '/admin/role/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class RoleControllerSpec extends Specification implements ControllerUnitTest<Rol
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/role/index'
+        response.redirectedUrl == '/admin/role/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class RoleControllerSpec extends Specification implements ControllerUnitTest<Rol
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/role/index'
+        response.redirectedUrl == '/admin/role/index'
         flash.message != null
     }
 }

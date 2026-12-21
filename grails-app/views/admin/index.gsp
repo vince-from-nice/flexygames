@@ -140,7 +140,7 @@
 										</g:if>
 										<span class="fx-admin-result-links">
 											<g:link controller="player" action="show" id="${u.id}"><g:message code="admin.findPlayer.view" /></g:link>
-											<g:link controller="user" action="edit" id="${u.id}"><g:message code="admin.findPlayer.edit" /></g:link>
+											<g:link controller="user" namespace="admin" action="edit" id="${u.id}"><g:message code="admin.findPlayer.edit" /></g:link>
 										</span>
 									</li>
 								</g:each>
@@ -237,7 +237,7 @@
 			</div>
 			<nav class="fx-admin-controllers" aria-label="${message(code: 'admin.controllers.title').encodeAsHTML()}">
 				<g:each in="${adminControllers}" var="controller">
-					<g:link class="fx-admin-controller" controller="${controller.name}">
+					<g:link class="fx-admin-controller" namespace="admin" controller="${controller.name}">
 						<span class="fx-admin-controller-mark" aria-hidden="true">${controller.label.take(1).encodeAsHTML()}</span>
 						<span>${controller.label.encodeAsHTML()}</span>
 					</g:link>

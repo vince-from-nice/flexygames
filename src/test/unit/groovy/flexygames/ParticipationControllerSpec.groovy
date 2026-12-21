@@ -47,7 +47,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/participation/index'
+        response.redirectedUrl == '/admin/participation/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
         controller.save(participation)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/participation/show/1'
+        response.redirectedUrl == '/admin/participation/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/participation/index'
+        response.redirectedUrl == '/admin/participation/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
         controller.update(participation)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/participation/show/1'
+        response.redirectedUrl == '/admin/participation/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/participation/index'
+        response.redirectedUrl == '/admin/participation/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/participation/index'
+        response.redirectedUrl == '/admin/participation/index'
         flash.message != null
     }
 }

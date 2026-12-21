@@ -47,7 +47,7 @@ class VoteControllerSpec extends Specification implements ControllerUnitTest<Vot
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/vote/index'
+        response.redirectedUrl == '/admin/vote/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class VoteControllerSpec extends Specification implements ControllerUnitTest<Vot
         controller.save(vote)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/vote/show/1'
+        response.redirectedUrl == '/admin/vote/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class VoteControllerSpec extends Specification implements ControllerUnitTest<Vot
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/vote/index'
+        response.redirectedUrl == '/admin/vote/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class VoteControllerSpec extends Specification implements ControllerUnitTest<Vot
         controller.update(vote)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/vote/show/1'
+        response.redirectedUrl == '/admin/vote/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class VoteControllerSpec extends Specification implements ControllerUnitTest<Vot
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/vote/index'
+        response.redirectedUrl == '/admin/vote/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class VoteControllerSpec extends Specification implements ControllerUnitTest<Vot
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/vote/index'
+        response.redirectedUrl == '/admin/vote/index'
         flash.message != null
     }
 }

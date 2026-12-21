@@ -93,7 +93,7 @@ class PagesSpec extends Specification {
 
         when:
         String playerRoleId = Role.withNewTransaction { Role.findByName('Player').id as String }
-        def form = Jsoup.parse(get(client, "/user/edit/${userId}").body()).selectFirst('form:has(select[name=roles])')
+        def form = Jsoup.parse(get(client, "/admin/user/edit/${userId}").body()).selectFirst('form:has(select[name=roles])')
         def fields = form.formData().findAll { it.key() != 'roles' }.collect { [it.key(), it.value()] } + [['roles', playerRoleId]]
         def response = post(client, form.attr('action'), fields)
 
@@ -183,6 +183,18 @@ class PagesSpec extends Specification {
         !response.body().contains('id="mainNav"')
     }
 
+    void "an admin controller is not reachable without the admin namespace #path"() {
+        when:
+        def response = get(newClient(), path)
+
+        then:
+        response.statusCode() == 404
+        response.body().contains('Page not found')
+
+        where:
+        path << ['/user/index', '/setting/index', '/pushSubscription/index', '/role/index']
+    }
+
     void "the login and access denied pages show request values as text"() {
         when:
         def login = get(newClient(), '/auth/login?targetUri=%22%3E%3Cb%3Ex%3C%2Fb%3E&username=%3Cb%3Ey%3C%2Fb%3E')
@@ -208,7 +220,7 @@ class PagesSpec extends Specification {
         location(response).contains('/auth/unauthorized')
 
         where:
-        path << ['/admin/index', '/user/index', '/role/edit/1']
+        path << ['/admin/index', '/admin/user/index', '/admin/role/edit/1', '/admin/setting/index', '/admin/pushSubscription/index']
     }
 
     void "a visitor who is not signed in is asked to sign in before posting a blog comment"() {
@@ -273,7 +285,7 @@ class PagesSpec extends Specification {
         get(client, path).statusCode() == 200
 
         where:
-        path << ['/admin/index'] + ADMIN_CONTROLLERS.collect { "/${it}/index" }
+        path << ['/admin/index'] + ADMIN_CONTROLLERS.collect { "/admin/${it}/index" }
     }
 
     void "a player who does not manage the team is sent back from its blog form"() {
@@ -757,9 +769,9 @@ class PagesSpec extends Specification {
     static final String TEAM = 'ASAS UrbanFoot Team'
 
     static final List<String> ADMIN_CONTROLLERS = ['blogComment', 'blogEntry', 'carpoolProposal', 'carpoolRequest',
-            'gameAction', 'gameSkill', 'gameType', 'membership', 'participation', 'playground', 'reminder', 'role',
-            'session', 'sessionComment', 'sessionGroup', 'sessionRound', 'sessionWatcher', 'subscription', 'task',
-            'taskType', 'team', 'user', 'vote']
+            'composition', 'compositionItem', 'gameAction', 'gameSkill', 'gameType', 'membership', 'participation',
+            'playground', 'pushSubscription', 'reminder', 'role', 'session', 'sessionComment', 'sessionGroup',
+            'sessionRound', 'sessionWatcher', 'setting', 'subscription', 'task', 'taskType', 'team', 'user', 'vote']
 
     // Seed users from BootStrap share the same password.
     private HttpResponse<String> signIn(HttpClient client, String username) {

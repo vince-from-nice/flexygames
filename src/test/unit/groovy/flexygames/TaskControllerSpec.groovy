@@ -47,7 +47,7 @@ class TaskControllerSpec extends Specification implements ControllerUnitTest<Tas
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/task/index'
+        response.redirectedUrl == '/admin/task/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class TaskControllerSpec extends Specification implements ControllerUnitTest<Tas
         controller.save(task)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/task/show/1'
+        response.redirectedUrl == '/admin/task/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class TaskControllerSpec extends Specification implements ControllerUnitTest<Tas
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/task/index'
+        response.redirectedUrl == '/admin/task/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class TaskControllerSpec extends Specification implements ControllerUnitTest<Tas
         controller.update(task)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/task/show/1'
+        response.redirectedUrl == '/admin/task/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class TaskControllerSpec extends Specification implements ControllerUnitTest<Tas
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/task/index'
+        response.redirectedUrl == '/admin/task/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class TaskControllerSpec extends Specification implements ControllerUnitTest<Tas
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/task/index'
+        response.redirectedUrl == '/admin/task/index'
         flash.message != null
     }
 }

@@ -47,7 +47,7 @@ class GameActionControllerSpec extends Specification implements ControllerUnitTe
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/gameAction/index'
+        response.redirectedUrl == '/admin/gameAction/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class GameActionControllerSpec extends Specification implements ControllerUnitTe
         controller.save(gameAction)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/gameAction/show/1'
+        response.redirectedUrl == '/admin/gameAction/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class GameActionControllerSpec extends Specification implements ControllerUnitTe
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/gameAction/index'
+        response.redirectedUrl == '/admin/gameAction/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class GameActionControllerSpec extends Specification implements ControllerUnitTe
         controller.update(gameAction)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/gameAction/show/1'
+        response.redirectedUrl == '/admin/gameAction/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class GameActionControllerSpec extends Specification implements ControllerUnitTe
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/gameAction/index'
+        response.redirectedUrl == '/admin/gameAction/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class GameActionControllerSpec extends Specification implements ControllerUnitTe
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/gameAction/index'
+        response.redirectedUrl == '/admin/gameAction/index'
         flash.message != null
     }
 }

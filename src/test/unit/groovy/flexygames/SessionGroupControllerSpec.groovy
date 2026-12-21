@@ -47,7 +47,7 @@ class SessionGroupControllerSpec extends Specification implements ControllerUnit
         controller.save(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/sessionGroup/index'
+        response.redirectedUrl == '/admin/sessionGroup/index'
         flash.message != null
     }
 
@@ -68,7 +68,7 @@ class SessionGroupControllerSpec extends Specification implements ControllerUnit
         controller.save(sessionGroup)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/sessionGroup/show/1'
+        response.redirectedUrl == '/admin/sessionGroup/show/1'
         controller.flash.message != null
     }
 
@@ -151,7 +151,7 @@ class SessionGroupControllerSpec extends Specification implements ControllerUnit
         controller.update(null)
 
         then:"A 404 error is returned"
-        response.redirectedUrl == '/sessionGroup/index'
+        response.redirectedUrl == '/admin/sessionGroup/index'
         flash.message != null
     }
 
@@ -172,7 +172,7 @@ class SessionGroupControllerSpec extends Specification implements ControllerUnit
         controller.update(sessionGroup)
 
         then:"A redirect is issued to the show action"
-        response.redirectedUrl == '/sessionGroup/show/1'
+        response.redirectedUrl == '/admin/sessionGroup/show/1'
         controller.flash.message != null
     }
 
@@ -201,7 +201,7 @@ class SessionGroupControllerSpec extends Specification implements ControllerUnit
         controller.delete(null)
 
         then:"A 404 is returned"
-        response.redirectedUrl == '/sessionGroup/index'
+        response.redirectedUrl == '/admin/sessionGroup/index'
         flash.message != null
     }
 
@@ -217,7 +217,7 @@ class SessionGroupControllerSpec extends Specification implements ControllerUnit
         controller.delete(2)
 
         then:"The user is redirected to index"
-        response.redirectedUrl == '/sessionGroup/index'
+        response.redirectedUrl == '/admin/sessionGroup/index'
         flash.message != null
     }
 }
