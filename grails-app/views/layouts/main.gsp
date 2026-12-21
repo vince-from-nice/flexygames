@@ -236,27 +236,6 @@
                     </section>
             </div>
 
-            <shiro:hasRole name="Administrator">
-                <div class="container fx-footer-admin-wrap">
-                    <details class="fx-footer-admin">
-                        <summary class="footer-title">
-                            <g:message code="layout.adminMenu" />
-                        </summary>
-                        <ul class="inline-list">
-                            <g:each var="c" in="${grailsApplication.controllerClasses.sort { it.logicalPropertyName }}">
-                                <g:if
-                                    test="${!(['auth', 'site', 'sessions', 'player', 'teams', 'playgrounds', 'manager', 'myself',
-                                         'fileUpload', 'push'].contains(c.logicalPropertyName))}">
-                                    <li>
-                                        <g:link controller="${c.logicalPropertyName}">${c.name}</g:link>
-                                    </li>
-                                </g:if>
-                            </g:each>
-                        </ul>
-                    </details>
-                </div>
-            </shiro:hasRole>
-
             <div class="container fx-footer-bottom">
                 <%-- <span>©
                     <g:formatDate date="${new Date()}" format="yyyy" /> FlexyGames</span> --%>

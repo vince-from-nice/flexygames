@@ -6369,28 +6369,211 @@ html:has(.fx-jump) .fx-anchor {
 .fx-admin-page {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
-	max-width: 42rem;
+	gap: 28px;
 }
 
-.fx-admin-page>.fx-card {
+.fx-admin-hero h1 {
+	margin: 0;
+}
+
+.fx-admin-page .message,
+.fx-admin-page .errors {
 	margin-bottom: 0;
 }
 
+.fx-admin-system .fx-section-head,
+.fx-admin-page .fx-section-head {
+	margin-bottom: 14px;
+}
+
+.fx-admin-meters {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.fx-admin-meter {
+	margin-bottom: 0;
+}
+
+.fx-admin-meter-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 10px;
+	color: var(--gray-500);
+	font-size: 0.88rem;
+	font-weight: 600;
+}
+
+.fx-admin-meter-head strong {
+	color: var(--text-strong);
+	font-size: 1.35rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.fx-admin-bar {
+	height: 10px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--gray-200);
+}
+
+.fx-admin-bar-fill {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--green-700);
+}
+
+.fx-admin-bar-fill--mid {
+	background: var(--amber-600);
+}
+
+.fx-admin-bar-fill--high {
+	background: var(--red-700);
+}
+
+.fx-admin-meter .fx-hint {
+	margin-top: 8px;
+}
+
+.fx-admin-tiles {
+	margin-bottom: 16px;
+}
+
+.fx-admin-facts {
+	padding: 4px 22px;
+	background: var(--surface);
+	border: 1px solid var(--gray-200);
+	border-radius: var(--card-radius);
+}
+
+.fx-admin-tools {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+	align-items: stretch;
+}
+
+.fx-admin-tools>.fx-card {
+	margin-bottom: 0;
+	height: 100%;
+}
+
+.fx-admin-tools .fx-hint {
+	margin-bottom: 14px;
+}
+
+.fx-admin-tools .btn,
+.fx-admin-tools input[type="submit"] {
+	align-self: flex-start;
+}
+
+.fx-admin-results-count {
+	margin: 16px 0 0;
+	font-weight: 600;
+	color: var(--text-strong);
+}
+
 .fx-admin-page .fx-admin-results {
-	width: 100%;
-	margin-top: 16px;
-	border-collapse: collapse;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
 }
 
-.fx-admin-page .fx-admin-results td {
-	padding: 6px 10px 6px 0;
-	vertical-align: top;
+.fx-admin-page .fx-admin-results li {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-top: 10px;
+	border-top: 1px solid var(--gray-200);
 }
 
-.fx-admin-duplicate select:disabled {
+.fx-admin-result-links {
+	display: flex;
+	gap: 12px;
+	margin-top: 4px;
+}
+
+.fx-admin-duplicate select:disabled,
+.fx-admin-duplicate input[type="submit"]:disabled {
 	opacity: 0.65;
 	cursor: not-allowed;
+}
+
+.fx-admin-controllers {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 12px;
+}
+
+.fx-admin-controller {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 64px;
+	padding: 12px 14px;
+	background: var(--surface);
+	border: 1px solid var(--gray-200);
+	border-radius: 14px;
+	color: var(--text-strong);
+	font-weight: 600;
+	text-decoration: none;
+	box-shadow: var(--shadow);
+	transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.fx-admin-controller:hover,
+.fx-admin-controller:focus-visible {
+	border-color: var(--navy-500);
+	color: var(--navy-700);
+	text-decoration: none;
+	transform: translateY(-1px);
+}
+
+.fx-admin-controller-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	background: var(--sky-100);
+	color: var(--navy-700);
+	font-size: 0.95rem;
+	font-weight: 700;
+}
+
+@media (max-width: 980px) {
+	.fx-admin-tools {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (max-width: 759px) {
+	.fx-admin-hero {
+		padding: 18px 16px;
+	}
+
+	.fx-admin-hero h1 {
+		display: block;
+		margin: 0;
+		font-size: 1.55rem;
+	}
+}
+
+@media (max-width: 720px) {
+	.fx-admin-meters,
+	.fx-admin-tools {
+		grid-template-columns: 1fr;
+	}
 }
 
 .fx-session-page td.carpool-action {
@@ -8283,35 +8466,6 @@ input[type="submit"].fx-link-danger:hover {
 .stat-tile .fx-dot {
 	flex: none;
 	margin-top: 3px;
-}
-
-/* Footer: the administrators' links folded */
-.fx-footer-admin>summary {
-	cursor: pointer;
-	list-style: none;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.fx-footer-admin>summary::-webkit-details-marker {
-	display: none;
-}
-
-.fx-footer-admin>summary::after {
-	content: "";
-	width: 7px;
-	height: 7px;
-	margin: -3px 0 0 2px;
-	border-right: 2px solid currentColor;
-	border-bottom: 2px solid currentColor;
-	transform: rotate(45deg);
-	transition: transform 0.15s;
-}
-
-.fx-footer-admin[open]>summary::after {
-	margin-top: 3px;
-	transform: rotate(225deg);
 }
 
 /* My sessions: four weeks */
@@ -11666,10 +11820,6 @@ body {
 
 .fx-footer-online .inline-list a {
 	font-weight: 500;
-}
-
-.fx-footer-admin-wrap {
-	padding-bottom: 16px;
 }
 
 .fx-footer-bottom {

@@ -1,119 +1,249 @@
 <html>
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<title><g:message code="admin.title" default="Administration" /></title>
 </head>
 <body>
-	<h1>
-		<g:message code="admin.title" default="Administration" />
-	</h1>
-	<br />
-	<g:if test="${flash.message}">
-		<div class="message">
-			${flash.message}
-		</div>
-	</g:if>
-	<g:if test="${flash.error}">
-		<div class="errors">
-			${flash.error}
-		</div>
-	</g:if>
 	<div class="fx-admin-page">
-	<section class="fx-card">
-		<g:form controller="admin" class="fx-form">
-			<p><g:message code="admin.findPlayer" /></p>
-			<div class="fx-field">
-				<g:textField name="playerToken" />
-			</div>
-			<g:actionSubmit value="Find" action="findPlayer" />
-		</g:form>
-		<g:if test="${users}">
-			<table class="fx-admin-results">
-				<g:each in="${users}" var="u">
-					<tr>
-						<td>${u.username}</td>
-						<td><g:link controller="player" action="show" id="${u.id}">View</g:link></td>
-						<td><g:link controller="user" action="edit" id="${u.id}">Edit</g:link></td>
-						<td>${u.firstName}</td>
-						<td>${u.lastName}</td>
-						<td><a href="mailto:${u.email}">${u.email}</a></td>
-					</tr>
-				</g:each>
-			</table>
+		<section class="fx-welcome fx-admin-hero">
+			<h1><g:message code="admin.title" default="Administration" /></h1>
+		</section>
+
+		<g:if test="${flash.message}">
+			<div class="message">${flash.message}</div>
 		</g:if>
-	</section>
-	<%
-		def sessionGroups = flexygames.SessionGroup.list().unique { it.id }.sort { it.name }
-		def teams = sessionGroups.collect { it.defaultTeams ?: [] }.flatten().unique { it.id }.sort { a, b -> (a.name ?: '') <=> (b.name ?: '') }
-	%>
-	<section class="fx-card">
-	<g:form action="duplicateSessionGroup" class="fx-form fx-admin-duplicate">
-		<p><g:message code="admin.duplicateSessionGroup" /></p>
-		<div class="fx-field">
-			<label for="duplicateTeamId"><g:message code="team" /></label>
-			<g:select name="teamId" id="duplicateTeamId" from="${teams}" optionKey="id"
-				noSelection="${['': message(code: 'admin.duplicateSessionGroup.chooseTeam')]}" />
-		</div>
-		<div class="fx-field">
-			<label for="sessionGroupId"><g:message code="group" /></label>
-			<select name="sessionGroupId" id="sessionGroupId" required disabled>
-				<option value=""><g:message code="admin.duplicateSessionGroup.chooseGroup" /></option>
-			</select>
-		</div>
-		<input type="submit" id="duplicateSessionGroupSubmit" value="${message(code: 'duplicate')}" class="button" disabled />
-	</g:form>
-	<template id="duplicateGroupOptions">
-		<g:each in="${sessionGroups}" var="group">
-			<g:each in="${group.defaultTeams}" var="team">
-				<option value="${group.id}" data-team="${team.id}">${group.name}</option>
-			</g:each>
-		</g:each>
-	</template>
-	<script>
-		(function () {
-			var teamSelect = document.getElementById('duplicateTeamId');
-			var groupSelect = document.getElementById('sessionGroupId');
-			var submit = document.getElementById('duplicateSessionGroupSubmit');
-			var source = document.getElementById('duplicateGroupOptions');
-			if (!teamSelect || !groupSelect || !source || !source.content) {
-				return;
-			}
-			var chooseLabel = groupSelect.options.length ? groupSelect.options[0].text : '';
+		<g:if test="${flash.error}">
+			<div class="errors">${flash.error}</div>
+		</g:if>
 
-			function syncSubmit() {
-				if (submit) submit.disabled = groupSelect.disabled || !groupSelect.value;
-			}
+		<section class="fx-admin-system">
+			<div class="fx-section-head">
+				<div>
+					<h2><g:message code="admin.system.title" /></h2>
+					<p class="fx-hint"><g:message code="admin.system.hint" /></p>
+				</div>
+			</div>
+			<div class="fx-admin-meters">
+				<article class="fx-card fx-admin-meter">
+					<div class="fx-admin-meter-head">
+						<span><g:message code="admin.system.memory" /></span>
+						<strong>${systemInfo.heapPercent}%</strong>
+					</div>
+					<div class="fx-admin-bar" role="meter" aria-valuemin="0" aria-valuemax="100"
+						aria-valuenow="${systemInfo.heapPercent}"
+						aria-label="${message(code: 'admin.system.memory').encodeAsHTML()}">
+						<span class="fx-admin-bar-fill fx-admin-bar-fill--${systemInfo.heapLevel}"
+							style="width: ${systemInfo.heapPercent}%"></span>
+					</div>
+					<p class="fx-hint">${systemInfo.heapUsed} / ${systemInfo.heapMax}</p>
+				</article>
+				<article class="fx-card fx-admin-meter">
+					<div class="fx-admin-meter-head">
+						<span><g:message code="admin.system.disk" /></span>
+						<strong>${systemInfo.diskPercent}%</strong>
+					</div>
+					<div class="fx-admin-bar" role="meter" aria-valuemin="0" aria-valuemax="100"
+						aria-valuenow="${systemInfo.diskPercent}"
+						aria-label="${message(code: 'admin.system.disk').encodeAsHTML()}">
+						<span class="fx-admin-bar-fill fx-admin-bar-fill--${systemInfo.diskLevel}"
+							style="width: ${systemInfo.diskPercent}%"></span>
+					</div>
+					<p class="fx-hint"><g:message code="admin.system.diskFree" args="[systemInfo.diskFree, systemInfo.diskTotal]" /></p>
+				</article>
+			</div>
+			<div class="stat-tiles fx-admin-tiles">
+				<div class="stat-tile">
+					<strong>${systemInfo.uptime}</strong>
+					<span><g:message code="admin.system.uptime" /></span>
+				</div>
+				<div class="stat-tile">
+					<strong>${systemInfo.onlineCount}</strong>
+					<span><g:message code="admin.system.online" /></span>
+				</div>
+				<div class="stat-tile">
+					<strong>${systemInfo.processors}</strong>
+					<span><g:message code="admin.system.processors" /></span>
+				</div>
+				<g:if test="${systemInfo.loadAverage}">
+					<div class="stat-tile">
+						<strong>${systemInfo.loadAverage}</strong>
+						<span><g:message code="admin.system.load" /></span>
+					</div>
+				</g:if>
+			</div>
+			<dl class="fx-info fx-admin-facts">
+				<div>
+					<dt><g:message code="admin.system.java" /></dt>
+					<dd>${systemInfo.javaVersion?.encodeAsHTML()} <span class="fx-hint">${systemInfo.javaVendor?.encodeAsHTML()}</span></dd>
+				</div>
+				<div>
+					<dt><g:message code="admin.system.os" /></dt>
+					<dd>${systemInfo.osName?.encodeAsHTML()}</dd>
+				</div>
+				<div>
+					<dt><g:message code="admin.system.grails" /></dt>
+					<dd>${systemInfo.grailsVersion?.encodeAsHTML()} · Groovy ${systemInfo.groovyVersion?.encodeAsHTML()}</dd>
+				</div>
+				<div>
+					<dt><g:message code="admin.system.environment" /></dt>
+					<dd>${systemInfo.environment?.encodeAsHTML()}</dd>
+				</div>
+				<g:if test="${systemInfo.database}">
+					<div>
+						<dt><g:message code="admin.system.database" /></dt>
+						<dd>${systemInfo.database.encodeAsHTML()}</dd>
+					</div>
+				</g:if>
+				<div>
+					<dt><g:message code="admin.system.started" /></dt>
+					<dd><g:formatDate date="${systemInfo.startedAt}" format="dd/MM/yyyy HH:mm" /></dd>
+				</div>
+				<div>
+					<dt><g:message code="admin.system.now" /></dt>
+					<dd><g:formatDate date="${systemInfo.serverTime}" format="dd/MM/yyyy HH:mm:ss" /></dd>
+				</div>
+			</dl>
+		</section>
 
-			function fillGroups() {
-				var teamId = teamSelect.value;
-				var placeholder = document.createElement('option');
-				placeholder.value = '';
-				placeholder.textContent = chooseLabel;
-				groupSelect.innerHTML = '';
-				groupSelect.appendChild(placeholder);
-				if (!/^\d+$/.test(teamId)) {
-					groupSelect.disabled = true;
-					syncSubmit();
-					return;
-				}
-				var options = source.content.querySelectorAll('option[data-team="' + teamId + '"]');
-				Array.prototype.forEach.call(options, function (option) {
-					groupSelect.appendChild(option.cloneNode(true));
-				});
-				groupSelect.disabled = options.length === 0;
-				syncSubmit();
-			}
+		<section>
+			<div class="fx-section-head">
+				<div>
+					<h2><g:message code="admin.tools.title" /></h2>
+					<p class="fx-hint"><g:message code="admin.tools.hint" /></p>
+				</div>
+			</div>
+			<div class="fx-admin-tools">
+				<section class="fx-card">
+					<h3 class="fx-card-title"><g:message code="admin.findPlayer.title" /></h3>
+					<p class="fx-hint"><g:message code="admin.findPlayer" /></p>
+					<g:form controller="admin" class="fx-form">
+						<div class="fx-field">
+							<label for="playerToken"><g:message code="admin.findPlayer.field" /></label>
+							<g:textField name="playerToken" id="playerToken" value="${params.playerToken}"
+								placeholder="${message(code: 'admin.findPlayer.placeholder')}" />
+						</div>
+						<g:actionSubmit class="btn btn-primary" value="${message(code: 'admin.findPlayer.submit')}" action="findPlayer" />
+					</g:form>
+					<g:if test="${users != null}">
+						<p class="fx-admin-results-count">
+							<g:message code="admin.findPlayer.results" args="[users.size()]" />
+						</p>
+						<g:if test="${users}">
+							<ul class="fx-admin-results">
+								<g:each in="${users}" var="u">
+									<li>
+										<strong>${u.username?.encodeAsHTML()}</strong>
+										<g:if test="${u.firstName || u.lastName}">
+											<span class="fx-hint">${u.firstName?.encodeAsHTML()} ${u.lastName?.encodeAsHTML()}</span>
+										</g:if>
+										<g:if test="${u.email}">
+											<a href="mailto:${u.email?.encodeAsHTML()}">${u.email?.encodeAsHTML()}</a>
+										</g:if>
+										<span class="fx-admin-result-links">
+											<g:link controller="player" action="show" id="${u.id}"><g:message code="admin.findPlayer.view" /></g:link>
+											<g:link controller="user" action="edit" id="${u.id}"><g:message code="admin.findPlayer.edit" /></g:link>
+										</span>
+									</li>
+								</g:each>
+							</ul>
+						</g:if>
+					</g:if>
+				</section>
 
-			teamSelect.addEventListener('change', fillGroups);
-			groupSelect.addEventListener('change', syncSubmit);
-		})();
-	</script>
-	</section>
-	<section class="fx-card">
-		<p><g:message code="admin.refreshAllPlayersCounters" /></p>
-		<g:link action="refreshPlayerCounters">
-			<input type="button" value="Refresh" class="button" />
-		</g:link>
-	</section>
+				<%
+					def sessionGroups = flexygames.SessionGroup.list().unique { it.id }.sort { it.name }
+					def teams = sessionGroups.collect { it.defaultTeams ?: [] }.flatten().unique { it.id }.sort { a, b -> (a.name ?: '') <=> (b.name ?: '') }
+				%>
+				<section class="fx-card">
+					<h3 class="fx-card-title"><g:message code="admin.duplicateSessionGroup.title" /></h3>
+					<p class="fx-hint"><g:message code="admin.duplicateSessionGroup" /></p>
+					<g:form action="duplicateSessionGroup" class="fx-form fx-admin-duplicate">
+						<div class="fx-field">
+							<label for="duplicateTeamId"><g:message code="team" /></label>
+							<g:select name="teamId" id="duplicateTeamId" from="${teams}" optionKey="id"
+								noSelection="${['': message(code: 'admin.duplicateSessionGroup.chooseTeam')]}" />
+						</div>
+						<div class="fx-field">
+							<label for="sessionGroupId"><g:message code="group" /></label>
+							<select name="sessionGroupId" id="sessionGroupId" required disabled>
+								<option value=""><g:message code="admin.duplicateSessionGroup.chooseGroup" /></option>
+							</select>
+						</div>
+						<input type="submit" id="duplicateSessionGroupSubmit" value="${message(code: 'duplicate')}" class="btn btn-primary" disabled />
+					</g:form>
+					<template id="duplicateGroupOptions">
+						<g:each in="${sessionGroups}" var="group">
+							<g:each in="${group.defaultTeams}" var="team">
+								<option value="${group.id}" data-team="${team.id}">${group.name?.encodeAsHTML()}</option>
+							</g:each>
+						</g:each>
+					</template>
+					<script>
+						(function () {
+							var teamSelect = document.getElementById('duplicateTeamId');
+							var groupSelect = document.getElementById('sessionGroupId');
+							var submit = document.getElementById('duplicateSessionGroupSubmit');
+							var source = document.getElementById('duplicateGroupOptions');
+							if (!teamSelect || !groupSelect || !source || !source.content) {
+								return;
+							}
+							var chooseLabel = groupSelect.options.length ? groupSelect.options[0].text : '';
+
+							function syncSubmit() {
+								if (submit) submit.disabled = groupSelect.disabled || !groupSelect.value;
+							}
+
+							function fillGroups() {
+								var teamId = teamSelect.value;
+								var placeholder = document.createElement('option');
+								placeholder.value = '';
+								placeholder.textContent = chooseLabel;
+								groupSelect.innerHTML = '';
+								groupSelect.appendChild(placeholder);
+								if (!/^\d+$/.test(teamId)) {
+									groupSelect.disabled = true;
+									syncSubmit();
+									return;
+								}
+								var options = source.content.querySelectorAll('option[data-team="' + teamId + '"]');
+								Array.prototype.forEach.call(options, function (option) {
+									groupSelect.appendChild(option.cloneNode(true));
+								});
+								groupSelect.disabled = options.length === 0;
+								syncSubmit();
+							}
+
+							teamSelect.addEventListener('change', fillGroups);
+							groupSelect.addEventListener('change', syncSubmit);
+						})();
+					</script>
+				</section>
+
+				<section class="fx-card">
+					<h3 class="fx-card-title"><g:message code="admin.refreshAllPlayersCounters.title" /></h3>
+					<p class="fx-hint"><g:message code="admin.refreshAllPlayersCounters" /></p>
+					<g:link action="refreshPlayerCounters" class="btn btn-primary">
+						<g:message code="admin.refreshAllPlayersCounters.submit" />
+					</g:link>
+				</section>
+			</div>
+		</section>
+
+		<section>
+			<div class="fx-section-head">
+				<div>
+					<h2><g:message code="admin.controllers.title" /></h2>
+					<p class="fx-hint"><g:message code="admin.controllers.hint" /></p>
+				</div>
+			</div>
+			<nav class="fx-admin-controllers" aria-label="${message(code: 'admin.controllers.title').encodeAsHTML()}">
+				<g:each in="${adminControllers}" var="controller">
+					<g:link class="fx-admin-controller" controller="${controller.name}">
+						<span class="fx-admin-controller-mark" aria-hidden="true">${controller.label.take(1).encodeAsHTML()}</span>
+						<span>${controller.label.encodeAsHTML()}</span>
+					</g:link>
+				</g:each>
+			</nav>
+		</section>
 	</div>
 </body>
 </html>

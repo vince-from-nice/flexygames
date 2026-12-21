@@ -1,38 +1,45 @@
 package flexygames.admin
 
-import flexygames.BlogComment
-import flexygames.Participation
-import flexygames.SessionComment
 import flexygames.SessionGroup
+import flexygames.User
 import flexygames.UserStatsService
 import grails.gorm.transactions.Transactional
-import org.apache.shiro.SecurityUtils
+import grails.util.Environment
+import grails.util.Metadata
+import org.springframework.context.i18n.LocaleContextHolder
 
-import flexygames.User
-
-import java.util.regex.Pattern;
+import javax.sql.DataSource
+import java.lang.management.ManagementFactory
+import java.util.regex.Pattern
 
 @Transactional
 class AdminController {
 
-	def userStatsService;
+	private static final List<String> PUBLIC_CONTROLLERS = [
+			'auth', 'site', 'sessions', 'player', 'teams', 'playgrounds',
+			'manager', 'myself', 'fileUpload', 'push', 'admin'
+	]
 
-    def index = {        
-    }
+	def userStatsService
+	DataSource dataSource
 
-	def  refreshPlayerCounters = {
+	def index() {
+		dashboardModel()
+	}
+
+	def refreshPlayerCounters() {
 		userStatsService.refreshCountersForAllUsers()
 		flash.message = message(code: 'fx.flash.countersRefreshed')
 		return redirect(controller: 'admin', action: 'index')
 	}
-	
-	def findPlayer = {
+
+	def findPlayer() {
 		def t = '%' + params.playerToken + '%'
 		def users = User.findAllByUsernameIlikeOrFirstNameIlikeOrLastNameIlikeOrEmailIlike(t, t, t, t)
-		render (view: "index", model: [users: users, message: "" + users.size() + " user(s) has been found."])
+		render view: 'index', model: dashboardModel() + [users: users]
 	}
 
-	def duplicateSessionGroup = {
+	def duplicateSessionGroup() {
 		def group = SessionGroup.get(params.sessionGroupId)
 		if (!group) {
 			flash.error = message(code: 'fx.flash.groupNotFoundId') + params.sessionGroupId
@@ -60,6 +67,124 @@ class AdminController {
 			flash.message = message(code: 'fx.flash.groupSaved', args: [newGroup.name])
 		}
 		return redirect(controller: 'admin', action: 'index')
+	}
+
+	private Map dashboardModel() {
+		[
+				systemInfo      : systemInfo(),
+				adminControllers: adminControllers()
+		]
+	}
+
+	private List<Map> adminControllers() {
+		grailsApplication.controllerClasses
+				.findAll { !(it.logicalPropertyName in PUBLIC_CONTROLLERS) }
+				.sort { it.logicalPropertyName }
+				.collect { controller ->
+					[
+							name : controller.logicalPropertyName,
+							label: humanizeControllerName(controller.name)
+					]
+				}
+	}
+
+	private Map systemInfo() {
+		def heap = ManagementFactory.memoryMXBean.heapMemoryUsage
+		def runtime = ManagementFactory.runtimeMXBean
+		def os = ManagementFactory.operatingSystemMXBean
+		long heapUsed = heap.used
+		long heapMax = heap.max > 0 ? heap.max : heap.committed
+		int heapPercent = heapMax > 0 ? Math.min(100, Math.round(heapUsed * 100f / heapMax) as int) : 0
+		def disk = new File('.').canonicalFile
+		long diskTotal = disk.totalSpace
+		long diskFree = disk.usableSpace
+		int diskPercent = diskTotal > 0 ? Math.min(100, Math.round((diskTotal - diskFree) * 100f / diskTotal) as int) : 0
+		def onlineUsers = request.servletContext.onlineUsers
+		double load = os.systemLoadAverage
+
+		[
+				heapUsed       : formatBytes(heapUsed),
+				heapMax        : formatBytes(heapMax),
+				heapCommitted  : formatBytes(heap.committed),
+				heapPercent    : heapPercent,
+				heapLevel      : levelFor(heapPercent),
+				uptime         : formatDuration(runtime.uptime),
+				startedAt      : new Date(runtime.startTime),
+				processors     : os.availableProcessors,
+				loadAverage    : load >= 0 ? String.format(Locale.ROOT, '%.2f', load) : null,
+				javaVersion    : System.getProperty('java.version'),
+				javaVendor     : System.getProperty('java.vendor'),
+				osName         : "${os.name} ${os.version} (${os.arch})",
+				grailsVersion  : Metadata.current.getGrailsVersion(),
+				groovyVersion  : GroovySystem.version,
+				environment    : Environment.current.name,
+				onlineCount    : onlineUsers ? onlineUsers.size() : 0,
+				diskFree       : formatBytes(diskFree),
+				diskTotal      : formatBytes(diskTotal),
+				diskPercent    : diskPercent,
+				diskLevel      : levelFor(diskPercent),
+				database       : databaseInfo(),
+				serverTime     : new Date()
+		]
+	}
+
+	private String databaseInfo() {
+		try {
+			dataSource.connection.withCloseable { connection ->
+				def meta = connection.metaData
+				"${meta.databaseProductName} ${meta.databaseProductVersion}"
+			}
+		} catch (Exception ignored) {
+			null
+		}
+	}
+
+	private static String humanizeControllerName(String name) {
+		if (!name) {
+			return ''
+		}
+		name.replaceAll(/([a-z])([A-Z])/, '$1 $2')
+	}
+
+	private static String formatBytes(long bytes) {
+		boolean french = LocaleContextHolder.locale?.language == 'fr'
+		if (bytes < 1024) {
+			return french ? "${bytes} o" : "${bytes} B"
+		}
+		double value = bytes
+		def units = french ? ['Ko', 'Mo', 'Go', 'To'] : ['KB', 'MB', 'GB', 'TB']
+		int unit = -1
+		while (value >= 1024 && unit < units.size() - 1) {
+			value /= 1024
+			unit++
+		}
+		String.format(Locale.ROOT, value >= 10 ? '%.0f %s' : '%.1f %s', value, units[unit])
+	}
+
+	private static String formatDuration(long millis) {
+		boolean french = LocaleContextHolder.locale?.language == 'fr'
+		long seconds = Math.max(0, millis / 1000 as long)
+		long days = seconds / 86400
+		long hours = (seconds % 86400) / 3600
+		long minutes = (seconds % 3600) / 60
+		String dayUnit = french ? 'j' : 'd'
+		if (days > 0) {
+			return "${days} ${dayUnit} ${hours} h ${minutes} min"
+		}
+		if (hours > 0) {
+			return "${hours} h ${minutes} min"
+		}
+		"${minutes} min"
+	}
+
+	private static String levelFor(int percent) {
+		if (percent >= 90) {
+			return 'high'
+		}
+		if (percent >= 75) {
+			return 'mid'
+		}
+		'ok'
 	}
 
 	private String duplicateNameToNextYear(String name) {
