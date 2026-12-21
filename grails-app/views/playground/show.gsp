@@ -6,7 +6,7 @@
 </head>
 <body>
 	<g:set var="hasPosition" value="${playground.latitude != null && playground.longitude != null}" />
-	<p class="breadcrumb"><g:link controller="playgrounds" action="list"><g:message code="playground.list.title" /></g:link></p>
+	<p class="breadcrumb"><g:link controller="playground" action="list"><g:message code="playground.list.title" /></g:link></p>
 	<div class="page-header">
 		<h1>${playground}</h1>
 	</div>
@@ -59,8 +59,8 @@
 					<ul class="team-list pg-team-grid">
 						<g:each var="team" in="${playground.sessionGroups*.defaultTeams.flatten().toSet()}">
 							<li>
-								<g:link controller="teams" action="show" id="${team.id}" title="${team}"><flexy:teamLogo team="${team}" /></g:link>
-								<g:link controller="teams" action="show" id="${team.id}">${team}</g:link>
+								<g:link controller="team" action="show" id="${team.id}" title="${team}"><flexy:teamLogo team="${team}" /></g:link>
+								<g:link controller="team" action="show" id="${team.id}">${team}</g:link>
 							</li>
 						</g:each>
 					</ul>

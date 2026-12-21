@@ -82,7 +82,7 @@
 								<%-- Phones: who brought him (wide rows show it in the middle column, and the remove button here) --%>
 								<span class="fx-guest-by"><g:message code="fx.guest.invitedBy" args="[p.invitedBy?.username ?: '?']" /></span>
 								<g:if test="${canRemoveGuest}">
-									<g:form controller="sessions" action="removeGuest" id="${p.id}" method="post" class="fx-guest-remove fx-desk">
+									<g:form controller="session" action="removeGuest" id="${p.id}" method="post" class="fx-guest-remove fx-desk">
 										<button type="submit" class="fx-link-danger" data-fx-confirm="${message(code: 'fx.guest.remove.confirm', args: [guestLabel]).encodeAsHTML()}"><g:message code="fx.guest.remove" /></button>
 									</g:form>
 								</g:if>
@@ -187,7 +187,7 @@
 						${lastTimeTag}
 					</g:if>
 					<g:if test="${sessionIsManagedByCurrentUser}">
-						<g:form name="participationStatusForm${p.id}" method="get" controller="sessions" action="update" class="fx-player-manage">
+						<g:form name="participationStatusForm${p.id}" method="get" controller="session" action="update" class="fx-player-manage">
 							<g:hiddenField name="id" value="${p.id}" />
 							<g:hiddenField name="userLog" value="" />
 							<label><g:message code="fx.participants.changeStatus" />
@@ -205,7 +205,7 @@
 					<g:if test="${isGuest}">
 						<%-- The player who brought the guest, or a manager, can take him out before the session --%>
 						<g:if test="${canRemoveGuest}">
-							<g:form controller="sessions" action="removeGuest" id="${p.id}" method="post" class="fx-guest-remove">
+							<g:form controller="session" action="removeGuest" id="${p.id}" method="post" class="fx-guest-remove">
 								<button type="submit" class="fx-link-danger" data-fx-confirm="${message(code: 'fx.guest.remove.confirm', args: [guestLabel]).encodeAsHTML()}"><g:message code="fx.guest.remove" /></button>
 							</g:form>
 						</g:if>
@@ -237,7 +237,7 @@
 			<g:set var="sessionPlayerIds" value="${sessionInstance.participations*.player*.id}" />
 			<g:set var="freeGuests" value="${flexygames.User.listGuests().findAll { !(it.id in sessionPlayerIds) }}" />
 			<g:if test="${freeGuests}">
-				<g:form controller="sessions" action="addGuest" id="${sessionInstance.id}" method="post" class="fx-guest-form">
+				<g:form controller="session" action="addGuest" id="${sessionInstance.id}" method="post" class="fx-guest-form">
 					<p class="fx-hint"><g:message code="fx.guest.add.hint" /></p>
 					<div class="fx-guest-row">
 						<label class="fx-field">

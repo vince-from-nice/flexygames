@@ -84,7 +84,7 @@ class WebPushService implements DisposableBean {
     }
 
     /**
-     * @param url a site path such as /sessions/show/4, or an absolute URL
+     * @param url a site path such as /session/show/4, or an absolute URL
      * @param urgent asks the phone to show the notification sooner (a reminder, a cancellation)
      */
     void notifyUsers(Collection users, String title, String body, String url, boolean urgent = false) {

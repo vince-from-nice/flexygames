@@ -32,7 +32,7 @@ class SampleData {
         adminRole.save()
         
         def playerRole = new Role(name: "Player")
-        playerRole.addToPermissions("sessions:*")
+        playerRole.addToPermissions("session:*")
         playerRole.addToPermissions("myself:*")
 		playerRole.addToPermissions("manager:*")
 		playerRole.addToPermissions("fileUploader:*")

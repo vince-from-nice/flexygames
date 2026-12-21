@@ -1,6 +1,6 @@
 package flexygames
 
-class TeamsController {
+class TeamController {
 
 	def teamStatsService
 

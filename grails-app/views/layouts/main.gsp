@@ -43,17 +43,17 @@
                     class="${controllerName == 'site' && actionName in ['home', null] ? 'active' : ''}">
                     <g:message code="mainMenu.home" />
                 </g:link>
-                <g:link controller="sessions" action="list" class="${controllerName == 'sessions' ? 'active' : ''}">
+                <g:link controller="session" action="list" class="${controllerName == 'session' ? 'active' : ''}">
                     <g:message code="mainMenu.sessions" />
                 </g:link>
-                <g:link controller="teams" action="list" class="${controllerName == 'teams' ? 'active' : ''}">
+                <g:link controller="team" action="list" class="${controllerName == 'team' ? 'active' : ''}">
                     <g:message code="mainMenu.teams" />
                 </g:link>
                 <g:link controller="player" action="list" class="${controllerName == 'player' ? 'active' : ''}">
                     <g:message code="mainMenu.players" />
                 </g:link>
-                <g:link controller="playgrounds" action="list"
-                    class="${controllerName == 'playgrounds' ? 'active' : ''}">
+                <g:link controller="playground" action="list"
+                    class="${controllerName == 'playground' ? 'active' : ''}">
                     <g:message code="mainMenu.playgrounds" />
                 </g:link>
                 <g:link controller="site" action="stats"
@@ -172,7 +172,7 @@
                                     </li>
                                 </shiro:hasRole>
                                 <li>
-                                    <g:link controller="auth" action="signOut">
+                                    <g:link controller="authentification" action="signOut">
                                         <g:message code="logbox.logout" />
                                     </g:link>
                                 </li>
@@ -180,7 +180,7 @@
                         </details>
                 </shiro:user>
                 <shiro:notUser>
-                    <g:link controller="auth" action="login" class="btn btn-ghost">
+                    <g:link controller="authentification" action="login" class="btn btn-ghost">
                         <g:message code="logbox.login" />
                     </g:link>
                     <g:link controller="player" action="register" class="btn btn-primary account-register">
@@ -283,8 +283,8 @@
                     </svg>
                     <g:message code="mainMenu.home" />
                 </g:link>
-                <g:link controller="sessions" action="list" class="${controllerName == 'sessions' ? 'active' : ''}"
-                    aria-current="${controllerName == 'sessions' ? 'page' : 'false'}">
+                <g:link controller="session" action="list" class="${controllerName == 'session' ? 'active' : ''}"
+                    aria-current="${controllerName == 'session' ? 'page' : 'false'}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="4" width="18" height="17" rx="2" />
@@ -292,8 +292,8 @@
                     </svg>
                     <g:message code="mainMenu.sessions" />
                 </g:link>
-                <g:link controller="teams" action="list" class="${controllerName == 'teams' ? 'active' : ''}"
-                    aria-current="${controllerName == 'teams' ? 'page' : 'false'}">
+                <g:link controller="team" action="list" class="${controllerName == 'team' ? 'active' : ''}"
+                    aria-current="${controllerName == 'team' ? 'page' : 'false'}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round" aria-hidden="true">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -306,7 +306,7 @@
                 <%-- Players and the other pages are in the "Plus" sheet, which lights up while one of them is
                     shown --%>
                     <g:set var="inMoreSheet"
-                        value="${controllerName in ['player', 'playgrounds'] || (controllerName == 'site' && actionName in ['stats', 'about', 'contact'])}" />
+                        value="${controllerName in ['player', 'playground'] || (controllerName == 'site' && actionName in ['stats', 'about', 'contact'])}" />
                     <button type="button" id="fxMoreButton" class="${inMoreSheet ? 'active' : ''}"
                         aria-haspopup="dialog" aria-expanded="false" aria-controls="fxMoreSheet">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -349,7 +349,7 @@
                                 </li>
                             </shiro:hasRole>
                             <li>
-                                <g:link controller="auth" action="signOut">
+                                <g:link controller="authentification" action="signOut">
                                     <g:message code="logbox.logout" />
                                 </g:link>
                             </li>
@@ -371,7 +371,7 @@
                                 </g:link>
                             </li>
                             <li>
-                                <g:link controller="auth" action="login">
+                                <g:link controller="authentification" action="login">
                                     <g:message code="logbox.login" />
                                 </g:link>
                             </li>
@@ -387,7 +387,7 @@
                             </g:link>
                         </li>
                         <li>
-                            <g:link controller="playgrounds" action="list">
+                            <g:link controller="playground" action="list">
                                 <g:message code="mainMenu.playgrounds" />
                             </g:link>
                         </li>

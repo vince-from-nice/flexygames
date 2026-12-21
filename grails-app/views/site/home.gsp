@@ -30,7 +30,7 @@
                                 <span class="who">
                                     <g:link controller="player" action="show" id="${playerInstance.id}" class="name">${fieldValue(bean: playerInstance, field: "username")}</g:link>
                                     <span class="teams">
-                                        <g:each in="${playerInstance.allSubscribedTeams}" var="t" status="i">${i > 0 ? ', ' : ''}<g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
+                                        <g:each in="${playerInstance.allSubscribedTeams}" var="t" status="i">${i > 0 ? ', ' : ''}<g:link controller="team" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
                                     </span>
                                 </span>
                                 <span class="when"><flexy:humanDate date="${playerInstance.registrationDate.time}" /></span>
@@ -47,7 +47,7 @@
                     <h2><g:message code="fx.home.public" /></h2>
                     <p class="fx-hint"><g:message code="home.session.closedXDays" args="[1, 5]" /></p>
                 </div>
-                <g:link controller="sessions" action="list" class="btn btn-primary fx-all-sessions"><g:message code="home.sessions.all" /><flexy:icon name="arrow" /></g:link>
+                <g:link controller="session" action="list" class="btn btn-primary fx-all-sessions"><g:message code="home.sessions.all" /><flexy:icon name="arrow" /></g:link>
             </div>
             <g:if test="${sessions}">
                 <g:render template="/common/sessionCards" model="[sessionInstanceList: sessions, collapsePast: true, showActions: true, filters: true]" />

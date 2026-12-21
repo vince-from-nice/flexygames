@@ -33,7 +33,7 @@ class CalendarServiceSpec extends Specification implements ServiceUnitTest<Calen
         ics.contains('SUMMARY:Foot à 5 du mardi')
         ics.contains('UID:session-42@flexygames.net')
         ics.contains('LOCATION:UrbanFoot\\, 1 rue du Stade\\, 94380\\, Bonneuil\\, France')
-        ics.contains('DESCRIPTION:Session link : https://www.flexygames.net/sessions/show/42')
+        ics.contains('DESCRIPTION:Session link : https://www.flexygames.net/session/show/42')
     }
 
     void "a calendar without sessions has no event"() {

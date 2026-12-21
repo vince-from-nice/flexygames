@@ -40,9 +40,9 @@ class ReminderService {
 					// TODO get Locale from user profile
 					def locale = new Locale("fr")
 					def team = session.group.defaultTeams.first()
-					def updateUrl= grailsApplication.config.grails.serverURL + '/sessions/updateFromMail/' + session.id
-					def sessionUrl= grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id
-					def teamUrl = grailsApplication.config.grails.serverURL + '/teams/show/' + team.id
+					def updateUrl= grailsApplication.config.grails.serverURL + '/session/updateFromMail/' + session.id
+					def sessionUrl= grailsApplication.config.grails.serverURL + '/session/show/' + session.id
+					def teamUrl = grailsApplication.config.grails.serverURL + '/team/show/' + team.id
 					// there was an issue with variables replacement, need to retest
 					def title = messageSource.getMessage("mail.requestNotification.title", [] as Object[], locale)
 					def body = messageSource.getMessage("mail.requestNotification.body", [] as Object[], locale)
@@ -60,7 +60,7 @@ class ReminderService {
 					notificationService.notify(pending, title, body,
 							messageSource.getMessage('push.reminder.title', [session.toString()] as Object[], locale),
 							messageSource.getMessage('push.reminder.body', [] as Object[], locale),
-							'/sessions/show/' + session.id,
+							'/session/show/' + session.id,
 							true)
 					reminder.jobExecuted = true
 					reminder.save()

@@ -6,7 +6,7 @@ import org.apache.shiro.authc.UsernamePasswordToken
 import org.apache.shiro.web.util.SavedRequest
 import org.apache.shiro.web.util.WebUtils
 
-class AuthController {
+class AuthentificationController {
     def shiroSecurityManager
 
     def index() {

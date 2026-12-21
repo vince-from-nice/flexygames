@@ -41,14 +41,14 @@ class ForumService {
 				def title = messageSource.getMessage('mails.newComment.title', [user.username].toArray(), locale)
 				def body = messageSource.getMessage('mails.newComment.body', [
 					user.username,
-					'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id,
+					'' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id,
 					session].toArray(), locale)
 				body = body.replace("BODY_STRING", comment.text)
 				def watchers = watches*.user.findAll { it && it.id != user.id }
 				notificationService.notify(watches*.user, title, body,
 						messageSource.getMessage('push.comment.title', [user.username] as Object[], LocaleContextHolder.locale),
 						comment.text,
-						'/sessions/show/' + session.id,
+						'/session/show/' + session.id,
 						false,
 						watchers)
 			}

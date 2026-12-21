@@ -22,7 +22,7 @@
 			<p class="muted"><g:message code="session.show.comments.needLogin" /></p>
 		</shiro:notUser>
 		<shiro:user>
-			<g:form action="sessions" class="comment-form">
+			<g:form action="session" class="comment-form">
 				<g:hiddenField name="id" value="${sessionInstance.id}" />
 				<input type="hidden" name="format" value="" />
 				<g:textArea name="comment" value="" rows="4" aria-label="${message(code: 'session.show.comments')}" data-rich-editor="" />

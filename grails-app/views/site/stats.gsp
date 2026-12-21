@@ -32,7 +32,7 @@
 		<div class="chart-col">
 			<section class="card">
 				<h2><g:message code="statistics.teams.title" /></h2>
-				<g:form name="teamsForm" controller="teams" action="show" method="get" class="stacked-form">
+				<g:form name="teamsForm" controller="team" action="show" method="get" class="stacked-form">
 					<g:hiddenField name="mode" value="ranking"/>
 					<label for="teamId"><g:message code="statistics.teams.select" /></label>
 					<g:select id="teamId" name="id" from="${flexygames.Team.list(sort: 'name')}" optionKey="id" onChange="document.getElementById('teamsForm').submit();" noSelection="['':'']"/>

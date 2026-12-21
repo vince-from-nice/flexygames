@@ -6,7 +6,7 @@
                 <li class="fx-linkcard ${i >= 3 ? 'is-extra' : ''}">
                     <flexy:teamLogo team="${m.team}" />
                     <span class="fx-player-team-text">
-                        <g:link controller="teams" action="show" id="${m.team.id}" class="fx-stretch">${m.team.encodeAsHTML()}</g:link>
+                        <g:link controller="team" action="show" id="${m.team.id}" class="fx-stretch">${m.team.encodeAsHTML()}</g:link>
                         <span class="fx-member-tags">
                             <span class="fx-tag ${m.regularForTraining ? 'is-regular' : ''}"><g:message code="training" /> · <g:message code="${m.regularForTraining ? 'regular' : 'tourist'}" /></span>
                             <span class="fx-tag ${m.regularForCompetition ? 'is-regular' : ''}"><g:message code="competition" /> · <g:message code="${m.regularForCompetition ? 'regular' : 'tourist'}" /></span>

@@ -81,7 +81,7 @@
 						<flexy:teamLogo team="${team}" />
 						<span class="fx-group-stat-text">
 							<g:link action="stats" id="${userStats.player.id}" params="[groupId: group.id]" class="fx-stretch fx-group-stat-name">${group.name}</g:link>
-							<g:link controller="teams" action="show" id="${team.id}" class="fx-hint fx-group-stat-team">${team}</g:link>
+							<g:link controller="team" action="show" id="${team.id}" class="fx-hint fx-group-stat-team">${team}</g:link>
 						</span>
 					</div>
 					<dl class="fx-stat-grid">

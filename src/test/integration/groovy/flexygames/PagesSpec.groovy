@@ -23,8 +23,24 @@ class PagesSpec extends Specification {
         response.body().contains('content="width=device-width, initial-scale=1"')
 
         where:
-        path << ['/', '/teams/list', '/sessions/list', '/player/list', '/playgrounds/list', '/site/stats', '/site/about',
-                 '/auth/login']
+        path << ['/', '/team/list', '/session/list', '/player/list', '/playground/list', '/site/stats', '/site/about',
+                 '/authentification/login']
+    }
+
+    void "a former public URL redirects to the renamed controller #path"() {
+        when:
+        def response = get(newClient(), path)
+
+        then:
+        response.statusCode() == 308
+        location(response).endsWith(target)
+
+        where:
+        path               | target
+        '/sessions/list'   | '/session/list'
+        '/teams/list'      | '/team/list'
+        '/playgrounds/list'| '/playground/list'
+        '/auth/login'      | '/authentification/login'
     }
 
     void "robots.txt is served at the site root and lets search engines in"() {
@@ -73,7 +89,7 @@ class PagesSpec extends Specification {
         !response.body().contains('mobilemenu')
 
         where:
-        path << ['/', '/sessions/show/{session}', '/player/show/{player}', '/myself/myAccount']
+        path << ['/', '/session/show/{session}', '/player/show/{player}', '/myself/myAccount']
     }
 
     void "an administrator removes a role from a user through the admin form"() {
@@ -130,7 +146,7 @@ class PagesSpec extends Specification {
         }
 
         when:
-        def response = post(client, '/sessions/vote', [['id', ids.session as String], ['firstChoiceBestPlayer', 'user1'], ['_action_vote', 'vote']])
+        def response = post(client, '/session/vote', [['id', ids.session as String], ['firstChoiceBestPlayer', 'user1'], ['_action_vote', 'vote']])
 
         then:
         response.statusCode() == 302
@@ -155,11 +171,11 @@ class PagesSpec extends Specification {
         Integer commentsBefore = User.withNewTransaction { User.findByUsername('turman').commentCounter }
 
         when:
-        def response = post(client, '/teams/teams', [['id', entryId as String], ['comment', 'See you there'], ['_action_postBlogComment', 'Post']])
+        def response = post(client, '/team/team', [['id', entryId as String], ['comment', 'See you there'], ['_action_postBlogComment', 'Post']])
 
         then:
         response.statusCode() == 302
-        location(response) ==~ /.*\/teams\/displayBlogEntry\/${entryId}#comment\d+/
+        location(response) ==~ /.*\/team\/displayBlogEntry\/${entryId}#comment\d+/
         BlogComment.withNewTransaction { BlogComment.countByBlogEntry(BlogEntry.get(entryId)) } == 1
 
         cleanup:
@@ -197,8 +213,8 @@ class PagesSpec extends Specification {
 
     void "the login and access denied pages show request values as text"() {
         when:
-        def login = get(newClient(), '/auth/login?targetUri=%22%3E%3Cb%3Ex%3C%2Fb%3E&username=%3Cb%3Ey%3C%2Fb%3E')
-        def denied = get(newClient(), '/auth/unauthorized?targetUri=%3Cb%3Ex%3C%2Fb%3E')
+        def login = get(newClient(), '/authentification/login?targetUri=%22%3E%3Cb%3Ex%3C%2Fb%3E&username=%3Cb%3Ey%3C%2Fb%3E')
+        def denied = get(newClient(), '/authentification/unauthorized?targetUri=%3Cb%3Ex%3C%2Fb%3E')
 
         then:
         !login.body().contains('<b>x</b>')
@@ -217,7 +233,7 @@ class PagesSpec extends Specification {
 
         then:
         response.statusCode() == 302
-        location(response).contains('/auth/unauthorized')
+        location(response).contains('/authentification/unauthorized')
 
         where:
         path << ['/admin/index', '/admin/user/index', '/admin/role/edit/1', '/admin/setting/index', '/admin/pushSubscription/index']
@@ -232,8 +248,8 @@ class PagesSpec extends Specification {
         }
 
         when:
-        post(client, '/teams/teams', [['id', entryId as String], ['comment', 'Hello'], ['_action_postBlogComment', 'Post']])
-        def page = get(client, "/teams/displayBlogEntry/${entryId}")
+        post(client, '/team/team', [['id', entryId as String], ['comment', 'Hello'], ['_action_postBlogComment', 'Post']])
+        def page = get(client, "/team/displayBlogEntry/${entryId}")
 
         then:
         page.body().contains('You need to be authenticated in order to post')
@@ -250,7 +266,7 @@ class PagesSpec extends Specification {
 
         then:
         response.statusCode() == 302
-        location(response).contains('/auth/login')
+        location(response).contains('/authentification/login')
     }
 
     void "a seed user signs in and opens a private page"() {
@@ -269,11 +285,11 @@ class PagesSpec extends Specification {
 
     void "a missing session sends the visitor back to the session list"() {
         when:
-        def response = get(newClient(), '/sessions/show/999999')
+        def response = get(newClient(), '/session/show/999999')
 
         then:
         response.statusCode() == 302
-        location(response).endsWith('/sessions/list')
+        location(response).endsWith('/session/list')
     }
 
     void "the admin list #path opens for an administrator"() {
@@ -299,7 +315,7 @@ class PagesSpec extends Specification {
 
         then:
         response.statusCode() == 302
-        location(response).endsWith("/teams/show/${teamId}")
+        location(response).endsWith("/team/show/${teamId}")
     }
 
     void "a player who does not manage the team cannot remove a member"() {
@@ -316,7 +332,7 @@ class PagesSpec extends Specification {
 
         then:
         response.statusCode() == 302
-        location(response).endsWith("/teams/show/${teamId}")
+        location(response).endsWith("/team/show/${teamId}")
         Membership.withNewSession { Membership.get(membershipId) } != null
     }
 
@@ -324,7 +340,7 @@ class PagesSpec extends Specification {
         given:
         def client = newClient()
         String path = page == 'a session page'
-                ? "/sessions/show/${Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }}"
+                ? "/session/show/${Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }}"
                 : '/'
         List<String> assets = linkedFiles(client, path)
 
@@ -352,8 +368,8 @@ class PagesSpec extends Specification {
         Long id = Playground.withNewTransaction { new Playground(name: 'Field without position').save(flush: true, failOnError: true).id }
 
         when:
-        def list = get(newClient(), '/playgrounds/list')
-        def page = get(newClient(), "/playgrounds/show/${id}")
+        def list = get(newClient(), '/playground/list')
+        def page = get(newClient(), "/playground/show/${id}")
 
         then:
         list.statusCode() == 200
@@ -375,7 +391,7 @@ class PagesSpec extends Specification {
         page.statusCode() == 200
         !page.body().contains('google.com/jsapi')
         page.body().contains('class="bar-chart"')
-        page.body() =~ /class="bar-label"><a href="\/teams\/show\/\d+"/
+        page.body() =~ /class="bar-label"><a href="\/team\/show\/\d+"/
     }
 
     // Local stylesheets and src attributes of the page, resolved against the page path as a browser does.
@@ -397,7 +413,7 @@ class PagesSpec extends Specification {
 
         when:
         def response = client.send(
-                HttpRequest.newBuilder(url('/sessions/post'))
+                HttpRequest.newBuilder(url('/session/post'))
                         .header('Content-Type', 'application/x-www-form-urlencoded')
                         .POST(HttpRequest.BodyPublishers.ofString("id=${sessionId}&comment=See+you+there"))
                         .build(),
@@ -405,7 +421,7 @@ class PagesSpec extends Specification {
 
         then:
         response.statusCode() == 302
-        location(response) ==~ /.*\/sessions\/show\/${sessionId}#comment\d+/
+        location(response) ==~ /.*\/session\/show\/${sessionId}#comment\d+/
 
         cleanup:
         SessionComment.withNewTransaction {
@@ -422,11 +438,11 @@ class PagesSpec extends Specification {
         Map ids = createSessionComment('user1', 'First version')
 
         when:
-        def response = post(client, '/sessions/editComment', [['id', ids.comment as String], ['comment', 'Line one\r\nLine & two']])
+        def response = post(client, '/session/editComment', [['id', ids.comment as String], ['comment', 'Line one\r\nLine & two']])
 
         then:
         response.statusCode() == 302
-        location(response) ==~ /.*\/sessions\/show\/${ids.session}#comment${ids.comment}/
+        location(response) ==~ /.*\/session\/show\/${ids.session}#comment${ids.comment}/
         SessionComment.withNewTransaction {
             SessionComment comment = SessionComment.get(ids.comment)
             assert comment.text.contains('Line one')
@@ -436,7 +452,7 @@ class PagesSpec extends Specification {
         }
 
         and:
-        def page = Jsoup.parse(get(client, "/sessions/show/${ids.session}").body())
+        def page = Jsoup.parse(get(client, "/session/show/${ids.session}").body())
         page.selectFirst("#comment${ids.comment} .comment-edited") != null
         page.selectFirst("#comment${ids.comment} textarea[name=comment]").wholeText() ==
                 SessionComment.withNewTransaction { SessionComment.get(ids.comment).text }
@@ -453,7 +469,7 @@ class PagesSpec extends Specification {
         String fromEditor = '<p>See <strong>you</strong></p>\n<ul><li>balls</li></ul><script>alert(1)</script>'
 
         when:
-        def response = post(client, '/sessions/post', [['id', sessionId as String], ['comment', fromEditor], ['format', 'html']])
+        def response = post(client, '/session/post', [['id', sessionId as String], ['comment', fromEditor], ['format', 'html']])
 
         then:
         response.statusCode() == 302
@@ -476,7 +492,7 @@ class PagesSpec extends Specification {
         Map ids = createSessionComment('user1', '<p>Old</p>')
 
         when:
-        post(client, '/sessions/editComment', [['id', ids.comment as String], ['comment', '<p>New</p>\n<p><em>text</em></p>'], ['format', 'html']])
+        post(client, '/session/editComment', [['id', ids.comment as String], ['comment', '<p>New</p>\n<p><em>text</em></p>'], ['format', 'html']])
 
         then:
         SessionComment.withNewTransaction {
@@ -496,7 +512,7 @@ class PagesSpec extends Specification {
         signIn(client, 'user1')
 
         when:
-        def page = Jsoup.parse(get(client, "/sessions/show/${ids.session}").body())
+        def page = Jsoup.parse(get(client, "/session/show/${ids.session}").body())
 
         then:
         page.select('script[src*=ckeditor]').isEmpty()
@@ -517,7 +533,7 @@ class PagesSpec extends Specification {
         Map ids = createSessionComment('user1', 'Not yours')
 
         when:
-        def response = post(client, '/sessions/editComment', [['id', ids.comment as String], ['comment', 'Changed']])
+        def response = post(client, '/session/editComment', [['id', ids.comment as String], ['comment', 'Changed']])
 
         then:
         response.statusCode() == 302
@@ -540,11 +556,11 @@ class PagesSpec extends Specification {
         signIn(other, 'user2')
 
         expect:
-        Jsoup.parse(get(author, "/sessions/show/${ids.session}").body())
+        Jsoup.parse(get(author, "/session/show/${ids.session}").body())
                 .select("#comment${ids.comment} form[action*=deleteComment], #comment${ids.comment} form[action*=editComment]").size() == 2
-        Jsoup.parse(get(author, "/sessions/show/${ids.session}").body())
+        Jsoup.parse(get(author, "/session/show/${ids.session}").body())
                 .selectFirst("#comment${ids.comment} form[action*=deleteComment]").attr('data-fx-confirm') != ''
-        Jsoup.parse(get(other, "/sessions/show/${ids.session}").body())
+        Jsoup.parse(get(other, "/session/show/${ids.session}").body())
                 .select("#comment${ids.comment} form").isEmpty()
 
         cleanup:
@@ -564,11 +580,11 @@ class PagesSpec extends Specification {
         }
 
         when:
-        def response = post(client, '/sessions/deleteComment', [['id', ids.comment as String]])
+        def response = post(client, '/session/deleteComment', [['id', ids.comment as String]])
 
         then:
         response.statusCode() == 302
-        location(response) ==~ /.*\/sessions\/show\/${ids.session}#comments/
+        location(response) ==~ /.*\/session\/show\/${ids.session}#comments/
         SessionComment.withNewTransaction { SessionComment.get(ids.comment) } == null
         User.withNewTransaction { User.findByUsername('user1').commentCounter } == 4
 
@@ -584,7 +600,7 @@ class PagesSpec extends Specification {
         Map ids = createSessionComment('user1', 'Still here')
 
         when:
-        def response = post(client, '/sessions/deleteComment', [['id', ids.comment as String]])
+        def response = post(client, '/session/deleteComment', [['id', ids.comment as String]])
 
         then:
         response.statusCode() == 302
@@ -601,7 +617,7 @@ class PagesSpec extends Specification {
         Map ids = createSessionComment('user1', 'Safe from links')
 
         when:
-        def response = get(client, "/sessions/deleteComment/${ids.comment}")
+        def response = get(client, "/session/deleteComment/${ids.comment}")
 
         then:
         response.statusCode() == 405
@@ -623,11 +639,11 @@ class PagesSpec extends Specification {
         }
 
         when:
-        def blog = get(client, "/teams/show/${ids.team}?mode=blog")
-        def volleyBlog = get(client, "/teams/show/${ids.volleyTeam}?mode=blog")
-        def socialTab = get(client, "/teams/show/${ids.team}?mode=social")
-        def trainingTab = get(client, "/teams/show/${ids.team}?mode=training")
-        def socialPage = get(client, "/sessions/show/${ids.social}")
+        def blog = get(client, "/team/show/${ids.team}?mode=blog")
+        def volleyBlog = get(client, "/team/show/${ids.volleyTeam}?mode=blog")
+        def socialTab = get(client, "/team/show/${ids.team}?mode=social")
+        def trainingTab = get(client, "/team/show/${ids.team}?mode=training")
+        def socialPage = get(client, "/session/show/${ids.social}")
 
         then:
         blog.statusCode() == 200
@@ -668,7 +684,7 @@ class PagesSpec extends Specification {
         Long teamId = Team.withNewTransaction { Team.findByName('ASAS Volleyball Team').id }
 
         when:
-        def socialTab = get(client, "/teams/show/${teamId}?mode=social")
+        def socialTab = get(client, "/team/show/${teamId}?mode=social")
         def formPage = get(client, "/manager/createSocialSession/${teamId}?create=1")
         def form = Jsoup.parse(formPage.body())
         String typeId = form.selectFirst('input[name="type.id"]').attr('value')
@@ -700,10 +716,10 @@ class PagesSpec extends Specification {
         form.selectFirst('select[name="group.id"]') == null
         socialTeamId == teamId as String
         createResp.statusCode() == 302
-        location(createResp) ==~ /.*\/sessions\/show\/\d+/
+        location(createResp) ==~ /.*\/session\/show\/\d+/
 
         and:
-        Long createdId = (location(createResp) =~ /\/sessions\/show\/(\d+)/)[0][1] as Long
+        Long createdId = (location(createResp) =~ /\/session\/show\/(\d+)/)[0][1] as Long
         Session.withNewTransaction {
             Session s = Session.get(createdId)
             assert s != null
@@ -776,7 +792,7 @@ class PagesSpec extends Specification {
     // Seed users from BootStrap share the same password.
     private HttpResponse<String> signIn(HttpClient client, String username) {
         client.send(
-                HttpRequest.newBuilder(url('/auth/signIn'))
+                HttpRequest.newBuilder(url('/authentification/signIn'))
                         .header('Content-Type', 'application/x-www-form-urlencoded')
                         .POST(HttpRequest.BodyPublishers.ofString("username=${username}&password=gluar"))
                         .build(),

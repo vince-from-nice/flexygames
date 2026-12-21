@@ -8,18 +8,18 @@
         · <flexy:humanDate date="${blogEntry.date.time}" />
     </p>
 </header>
-<h3 class="fx-post-title"><g:link controller="teams" action="displayBlogEntry" id="${blogEntry.id}">${blogEntry.title?.encodeAsHTML()}</g:link></h3>
+<h3 class="fx-post-title"><g:link controller="team" action="displayBlogEntry" id="${blogEntry.id}">${blogEntry.title?.encodeAsHTML()}</g:link></h3>
 <div class="fx-post-body">
     <g:if test="${blogEntry.body.length() > 10000}">
         ${blogEntry.body.substring(0, 10000)}...
-        <p><g:link controller="teams" action="displayBlogEntry" id="${blogEntry.id}"><g:message code="clickForDetails" /></g:link></p>
+        <p><g:link controller="team" action="displayBlogEntry" id="${blogEntry.id}"><g:message code="clickForDetails" /></g:link></p>
     </g:if>
     <g:else>
         ${blogEntry.body}
     </g:else>
 </div>
 <footer class="fx-post-foot">
-    <g:link controller="teams" action="displayBlogEntry" id="${blogEntry.id}" class="fx-post-comments">
+    <g:link controller="team" action="displayBlogEntry" id="${blogEntry.id}" class="fx-post-comments">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         <g:message code="team.show.blog.numberOfComments" args="[blogEntry.comments.size()]" />
     </g:link>

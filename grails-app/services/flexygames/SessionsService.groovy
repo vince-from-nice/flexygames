@@ -208,7 +208,7 @@ class SessionsService {
 				}
 				p.statusCode = Participation.Status.DECLINED
 				p.userLog = "Status has been automatically set to declined because the player has been approved on " +
-						"<a href=\"" + grailsApplication.config.grails.serverURL + '/sessions/show/' +
+						"<a href=\"" + grailsApplication.config.grails.serverURL + '/session/show/' +
 						participation.session.id + "\">another session</a> at the same time"
 			}
 		}
@@ -230,7 +230,7 @@ class SessionsService {
 			].toArray(), locale)
 			def body = messageSource.getMessage('mail.statusUpdateNotification.body', [
 				updater.username,
-				'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + participation.session.id,
+				'' + grailsApplication.config.grails.serverURL + '/session/show/' + participation.session.id,
 				participation.session,
 				messageSource.getMessage("participation.status." + participation.statusCode, [].toArray(), locale),
 				participation.session.group.defaultTeams.first()
@@ -239,7 +239,7 @@ class SessionsService {
 			notificationService.notify([participation.player], title, body,
 					messageSource.getMessage('push.status.title', [statusLabel] as Object[], pushLocale),
 					messageSource.getMessage('push.status.body', [updater.username, participation.session.toString()] as Object[], pushLocale),
-					'/sessions/show/' + participation.session.id)
+					'/session/show/' + participation.session.id)
 		}
 
 		// If a non manager user change its status from APPROVED to DECLINED, notify managers by email
@@ -249,7 +249,7 @@ class SessionsService {
 				[updater.username, participation.session].toArray(), locale)
 			def body = messageSource.getMessage('mail.statusUpdateNotificationForManager.body', [
 				updater.username,
-				'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + participation.session.id,
+				'' + grailsApplication.config.grails.serverURL + '/session/show/' + participation.session.id,
 				participation.session,
 				messageSource.getMessage("participation.status." + participation.statusCode, [].toArray(), locale)
 			].toArray(), locale)
@@ -257,7 +257,7 @@ class SessionsService {
 			notificationService.notify(participation.session.managers, title, body,
 					messageSource.getMessage('push.status.manager.title', [updater.username] as Object[], pushLocale),
 					messageSource.getMessage('push.status.manager.body', [updater.username, statusLabel, participation.session.toString()] as Object[], pushLocale),
-					'/sessions/show/' + participation.session.id)
+					'/session/show/' + participation.session.id)
 		}
 
 		///////////////////////////////////////////////////////////////////////////////////////////

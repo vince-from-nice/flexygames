@@ -1,6 +1,6 @@
 package flexygames
 
-class PlaygroundsController {
+class PlaygroundController {
 
 	def index = { redirect(action:"list") }
 

@@ -52,7 +52,7 @@
 						<dd>
 							<g:if test="${sessionInstance?.playground}">
 								<strong>${sessionInstance.playground.encodeAsHTML()}</strong><br />
-								<g:link controller="playgrounds" action="show" id="${sessionInstance.playground.id}"><g:message code="session.show.viewPlayground" /></g:link>
+								<g:link controller="playground" action="show" id="${sessionInstance.playground.id}"><g:message code="session.show.viewPlayground" /></g:link>
 								<g:if test="${sessionInstance.customLocation}">
 									<br /><span>${sessionInstance.customLocation.encodeAsHTML()}</span>
 								</g:if>
@@ -100,7 +100,7 @@
 				<div class="team-panel">
 					<g:set var="defaultFirstTeam" value="${sessionInstance.group.defaultTeams?.first()}" scope="request" />
 					<h3><g:message code="session.show.relatedTeams" /></h3>
-					<g:link controller="teams" action="show" id="${defaultFirstTeam.id}" class="fx-session-team">
+					<g:link controller="team" action="show" id="${defaultFirstTeam.id}" class="fx-session-team">
 						<flexy:teamLogo team="${defaultFirstTeam}" size="large" />
 						<span class="fx-session-team-name">${defaultFirstTeam.encodeAsHTML()}</span>
 					</g:link>

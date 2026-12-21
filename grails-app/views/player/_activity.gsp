@@ -10,13 +10,13 @@
 			<span class="fx-activity-date"><g:formatDate date="${part.session.date}" format="dd/MM/yyyy" /></span>
 			<span class="fx-activity-logo">
 				<g:if test="${team}">
-					<g:link controller="teams" action="show" id="${team.id}" title="${team.encodeAsHTML()}">
+					<g:link controller="team" action="show" id="${team.id}" title="${team.encodeAsHTML()}">
 						<flexy:teamLogo team="${team}" />
 					</g:link>
 				</g:if>
 			</span>
 			<div class="fx-activity-main">
-				<g:link controller="sessions" action="show" id="${part.session.id}" class="fx-stretch fx-activity-group">${part.session.group.encodeAsHTML()}</g:link>
+				<g:link controller="session" action="show" id="${part.session.id}" class="fx-stretch fx-activity-group">${part.session.group.encodeAsHTML()}</g:link>
 				<g:if test="${wins || draws || defeats || votingScore}">
 					<p class="fx-activity-scores">
 						<g:if test="${wins}"><span class="is-win"><b><flexy:number value="${wins}" /></b> <g:message code="wins" /></span></g:if>

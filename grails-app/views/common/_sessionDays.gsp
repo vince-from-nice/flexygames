@@ -24,7 +24,7 @@
                                         <flexy:teamLogo team="${team}" />
                                     </span></g:if>
                                 <div class="fx-session-main">
-                                    <g:link controller="sessions" action="show" id="${s.id}"
+                                    <g:link controller="session" action="show" id="${s.id}"
                                         class="fx-stretch fx-session-group" title="${s.group?.encodeAsHTML()}">
                                         ${s.group?.encodeAsHTML()}</g:link>
                                     <g:if
@@ -64,7 +64,7 @@
                                         <g:set var="lastComment" value="${s.comments.first()}" />
                                         <%-- Phones: a bubble "toto · il y a 1 h" ; wide
                                             lists: "toto a commenté il y a 1 h" in its own column --%>
-                                            <g:link uri="/sessions/show/${s.id}#comment${lastComment.id}"
+                                            <g:link uri="/session/show/${s.id}#comment${lastComment.id}"
                                                 class="fx-comment-pill"
                                                 title="${message(code: 'fx.comments.count', args: [s.comments.size()])}">
                                                 <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">

@@ -5,7 +5,7 @@
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 </head>
 <body>
-	<p class="breadcrumb"><g:message code="team.show.blog.blogEntryOf" /> <g:link controller="teams" action="show" id="${blogEntry.team.id}">${blogEntry.team}</g:link></p>
+	<p class="breadcrumb"><g:message code="team.show.blog.blogEntryOf" /> <g:link controller="team" action="show" id="${blogEntry.team.id}">${blogEntry.team}</g:link></p>
 	<div class="page-header">
 		<h1>${blogEntry?.title?.encodeAsHTML()}</h1>
 	</div>
@@ -35,7 +35,7 @@
 			<p class="muted"><g:message code="team.show.blog.comments.needLogin" /></p>
 		</shiro:notUser>
 		<shiro:user>
-			<g:form action="teams" class="comment-form">
+			<g:form action="team" class="comment-form">
 				<g:hiddenField name="id" value="${blogEntry.id}" />
 				<g:textArea name="comment" value="" rows="4" aria-label="${message(code: 'team.show.blog.comments')}" />
 				<g:actionSubmit class="save" action="postBlogComment" value="${message(code:'team.show.blog.comments.postComment')}" />

@@ -19,8 +19,15 @@ spring:
 security:
     shiro:
         filter:
-            loginUrl: /auth/login
+            loginUrl: /authentification/login
+            unauthorizedUrl: /authentification/unauthorized
             allowAccessByDefault: true
+        login:
+            controller: authentification
+            action: login
+        unauthorized:
+            controller: authentification
+            action: unauthorized
 
 ---
 grails:

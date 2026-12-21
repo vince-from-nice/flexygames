@@ -28,7 +28,7 @@
 			<g:else>
 				<div class="fx-join">
 					<span class="fx-hint"><g:message code="fx.session.notJoined" /></span>
-					<g:form controller="sessions" action="join" method="post" data-fx-confirm="${message(code: 'session.show.participants.join.alert')}">
+					<g:form controller="session" action="join" method="post" data-fx-confirm="${message(code: 'session.show.participants.join.alert')}">
 						<g:hiddenField name="id" value="${sessionInstance?.id}" />
 						<button type="submit" class="btn btn-primary"><g:message code="session.show.participants.join" /></button>
 					</g:form>
@@ -37,7 +37,7 @@
 		</shiro:user>
 		<shiro:notUser>
 			<p class="fx-hint"><g:message code="fx.session.needLogin" /></p>
-			<g:link controller="auth" action="login" class="btn btn-primary"><g:message code="logbox.login" /></g:link>
+			<g:link controller="authentification" action="login" class="btn btn-primary"><g:message code="logbox.login" /></g:link>
 		</shiro:notUser>
 	</div>
 	<flexy:gauge session="${sessionInstance}" />

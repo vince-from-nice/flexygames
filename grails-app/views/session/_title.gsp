@@ -9,7 +9,7 @@
     <div class="session-title-main">
         <g:set var="sessionType" value="${sessionInstance.group.sessionType()}" />
         <p class="session-group">
-            <g:link controller="teams" action="show" id="${sessionInstance.group.defaultTeams?.first()?.id}" params="${['mode': sessionType, 'group': sessionInstance.group.id]}">${sessionInstance?.group?.encodeAsHTML()}</g:link>
+            <g:link controller="team" action="show" id="${sessionInstance.group.defaultTeams?.first()?.id}" params="${['mode': sessionType, 'group': sessionInstance.group.id]}">${sessionInstance?.group?.encodeAsHTML()}</g:link>
         </p>
         <h1>
             <g:if test="${sessionInstance.name}">

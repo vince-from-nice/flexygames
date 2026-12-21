@@ -4,7 +4,7 @@ import grails.gorm.transactions.Transactional
 
 import java.time.ZoneId
 
-class SessionsController {
+class SessionController {
 
 	def sessionsService
 
@@ -235,7 +235,7 @@ class SessionsController {
 
 		// If user comes from another page (such as the homepage or mySessions) we redirect to it
 		String referer =  request.getHeader('referer')
-		if (referer && !referer.contains("sessions/show")) {
+		if (referer && !referer.contains("/session/show") && !referer.contains("/sessions/show")) {
 			// Maybe adding a salt parameter solve the issue with Chrome under Android
 			return redirect(url:referer + (referer.contains('?') ? '&' : '?') + "salt=" + UUID.randomUUID().toString())
 		}
@@ -445,7 +445,7 @@ class SessionsController {
 			flash.error = message(code: 'fx.flash.carpoolRequestNotSaved') + ride.errors
 		} else {
 			flash.message = message(code: 'fx.flash.carpoolRequestSaved')
-			def link = '' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id + '#fx-carpool'
+			def link = '' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id + '#fx-carpool'
 			def place = ride.pickupLocation?.trim()
 			def mailBody = place
 					? message(code: 'mail.carpoolRequest.bodyWithPlace', args: [enquirer.username, link, session.toString(), place])
@@ -454,7 +454,7 @@ class SessionsController {
 					message(code: 'mail.carpoolRequest.title'), mailBody,
 					message(code: 'push.carpool.title'),
 					message(code: 'push.carpool.body', args: [enquirer.username, session.toString()]),
-					'/sessions/show/' + session.id + '#fx-carpool')
+					'/session/show/' + session.id + '#fx-carpool')
 		}
 		redirect(action: "show", id: session.id)
 	}

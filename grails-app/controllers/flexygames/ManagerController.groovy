@@ -26,12 +26,12 @@ class ManagerController {
 		SessionGroup groupInstance = SessionGroup.get(params.id)
 		if (!groupInstance) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'sessionGroup.label', default: 'SessionGroup'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!groupInstance.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfGroup')
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		Session sessionInstance = new Session()
 		sessionInstance.setGroup(groupInstance)
@@ -48,12 +48,12 @@ class ManagerController {
 		Team team = Team.get(params.id)
 		if (!team) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'team.label', default: 'Team'), params.id])}"
-			return redirect(controller: "teams", action: "list")
+			return redirect(controller: "team", action: "list")
 		}
 		def user = request.currentUser
 		if (!team.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfTeam')
-			return redirect(controller: "teams", action: "show", id: team.id)
+			return redirect(controller: "team", action: "show", id: team.id)
 		}
 		SessionGroup groupInstance = team.socialSessionGroups ? team.socialSessionGroups.first() : null
 		Session sessionInstance = new Session()
@@ -104,18 +104,18 @@ class ManagerController {
 		if (socialTeam) {
 			if (!socialTeam.isManagedBy(user.username)) {
 				flash.error = message(code: 'fx.flash.notManagerOfTeam')
-				return redirect(controller: "teams", action: "show", id: socialTeam.id)
+				return redirect(controller: "team", action: "show", id: socialTeam.id)
 			}
 			groupInstance = findOrCreateSocialGroup(socialTeam)
 		} else {
 			groupInstance = SessionGroup.get(params.group?.id)
 			if (!groupInstance) {
 				flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'sessionGroup.label', default: 'SessionGroup'), params.id])}"
-				return redirect(controller: "sessions", action: "list")
+				return redirect(controller: "session", action: "list")
 			}
 			if (!groupInstance.isManagedBy(user.username)) {
 				flash.error = message(code: 'fx.flash.notManagerOfGroup')
-				return redirect(controller: "sessions", action: "list")
+				return redirect(controller: "session", action: "list")
 			}
 		}
 		def sessionInstance = new Session(params)
@@ -147,7 +147,7 @@ class ManagerController {
 				Task task = new Task(user: taskUser, session: sessionInstance, type: taskType)
 				sessionInstance.addToTasks(task)
 			}
-			redirect(controller:"sessions", action: "show", id: sessionInstance.id)
+			redirect(controller:"session", action: "show", id: sessionInstance.id)
 		}
 		else {
 			render(view: "sessionForm", model: [sessionInstance: sessionInstance, socialTeam: socialTeam])
@@ -158,12 +158,12 @@ class ManagerController {
 		def sessionInstance = Session.get(params.id)
 		if (!sessionInstance) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
+			return redirect(controller: "session", action: "show", params: [id: sessionInstance.id])
 		}
 		render(view: "sessionForm", model: [sessionInstance: sessionInstance])
 	}
@@ -172,12 +172,12 @@ class ManagerController {
 		def sessionInstance = Session.get(params.id)
 		if (!sessionInstance) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
+			return redirect(controller: "session", action: "show", params: [id: sessionInstance.id])
 		}
 		if (params.version) {
 			def version = params.version.toLong()
@@ -213,7 +213,7 @@ class ManagerController {
 		sessionInstance.lastUpdater = user
 		if (!sessionInstance.hasErrors() && sessionInstance.save()) {
 			flash.message = "${message(code: 'default.updated.message', args: [message(code: 'session.label', default: 'Session'), sessionInstance.id])}"
-			redirect(controller:"sessions", action: "show", id: sessionInstance.id)
+			redirect(controller:"session", action: "show", id: sessionInstance.id)
 		}
 		else {
 			render(view: "sessionForm", model: [sessionInstance: sessionInstance])
@@ -224,13 +224,13 @@ class ManagerController {
 		def reminder = Reminder.get(params.id)
 		if (!reminder) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'reminder.label', default: 'Reminder'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def sessionInstance = reminder.session
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
+			return redirect(controller: "session", action: "show", params: [id: sessionInstance.id])
 		}
 		reminder.delete()
 		flash.message = message(code: 'fx.flash.reminderDeleted')
@@ -241,13 +241,13 @@ class ManagerController {
 		def task = Task.get(params.id)
 		if (!task) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'task.label', default: 'Task'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def sessionInstance = task.session
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
+			return redirect(controller: "session", action: "show", params: [id: sessionInstance.id])
 		}
 		task.delete()
 		flash.message = message(code: 'fx.flash.taskDeleted')
@@ -258,17 +258,17 @@ class ManagerController {
 		Session oldSession = Session.get(params.id)
 		if (!oldSession) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!oldSession.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: oldSession.id])
+			return redirect(controller: "session", action: "show", params: [id: oldSession.id])
 		}
 		def duplicationOffset = Integer.parseInt(params.duplicationOffset)
 		if (Session.findByGroupAndDate(oldSession.group, oldSession.date + duplicationOffset)) {
 			flash.error = message(code: 'fx.flash.duplicateExists', args: [duplicationOffset])
-			return redirect(controller:"sessions", action: "show", id: oldSession.id)
+			return redirect(controller:"session", action: "show", id: oldSession.id)
 		}
 		Session newSession = new Session(group: oldSession.group, type: oldSession.type, playground: oldSession.playground,
 				customLocation: oldSession.customLocation,
@@ -284,10 +284,10 @@ class ManagerController {
 					flash.message << "<br/>Sorry, an error has occured on duplicating $currentReminder (details: $newReminder.errors)"
 				}
 			}
-			redirect(controller:"sessions", action: "show", id: newSession.id)
+			redirect(controller:"session", action: "show", id: newSession.id)
 		} else {
 			flash.error = message(code: 'fx.flash.duplicateError', args: [oldSession, newSession.errors])
-			redirect(controller:"sessions", action: "show", id: oldSession.id)
+			redirect(controller:"session", action: "show", id: oldSession.id)
 		}
 	}
 
@@ -298,12 +298,12 @@ class ManagerController {
 					message(code: 'session.label', default: 'Session'),
 					params.id
 			])
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
+			return redirect(controller: "session", action: "show", params: [id: sessionInstance.id])
 		}
 		sessionInstance.canceled = true
 		sessionInstance.cancelationDate = new Date()
@@ -317,15 +317,15 @@ class ManagerController {
 			}
 		}
 		def title = message(code: 'mail.cancelSession.title')
-		def body = message(code: 'mail.cancelSession.body', args: ['' + grailsApplication.config.grails.serverURL + '/sessions/show/' + sessionInstance.id,
+		def body = message(code: 'mail.cancelSession.body', args: ['' + grailsApplication.config.grails.serverURL + '/session/show/' + sessionInstance.id,
 																   sessionInstance, sessionInstance.cancelationUser,
 																   sessionInstance.cancelationDate, sessionInstance.cancelationLog])
 		notificationService.notify(players, title, body,
 				message(code: 'push.cancel.title'),
 				sessionInstance.cancelationLog ?: sessionInstance.toString(),
-				'/sessions/show/' + sessionInstance.id, true)
+				'/session/show/' + sessionInstance.id, true)
 		flash.message = message(code: 'management.session.cancelSuccess')
-		redirect(controller:"sessions", action: "show", id: sessionInstance.id)
+		redirect(controller:"session", action: "show", id: sessionInstance.id)
 	}
 
 	def deleteSession = {
@@ -335,12 +335,12 @@ class ManagerController {
 				message(code: 'session.label', default: 'Session'),
 				params.id
 			])
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!sessionInstance.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: sessionInstance.id])
+			return redirect(controller: "session", action: "show", params: [id: sessionInstance.id])
 		}
 		// Decrement participation and posts counters for participants
 		for (User player : sessionInstance.getEffectiveParticipants()) {
@@ -367,13 +367,13 @@ class ManagerController {
 				message(code: 'session.label', default: 'Session'),
 				params.id
 			])
-			return redirect(controller: "teams", action: "show", id: sessionInstance.group.defaultTeams[0].id)
+			return redirect(controller: "team", action: "show", id: sessionInstance.group.defaultTeams[0].id)
 		} catch (DataIntegrityViolationException e) {
 			flash.error = message(code: 'default.not.deleted.message', args: [
 				message(code: 'session.label', default: 'Session'),
 				params.id
 			])
-			redirect(controller:"sessions", action: "show", id: sessionInstance.id)
+			redirect(controller:"session", action: "show", id: sessionInstance.id)
 		}
 	}
 
@@ -385,22 +385,22 @@ class ManagerController {
 		def s = Session.get(params.id)
 		if (!s) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!s.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		def newPlayer = (params.internalUserId.length() > 0 ? User.get(params.internalUserId) : User.get(params.externalUserId))
 		if (!newPlayer) {
 			flash.error = message(code: 'fx.flash.userNotFound', args: [params.id])
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		def oldParticipation = Participation.findByPlayerAndSession(newPlayer, s)
 		if (oldParticipation) {
 			flash.error = "$newPlayer is already a participant of the session !"
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		def newParticipation = new Participation(player: newPlayer, session:s,
 		statusCode: Participation.Status.REQUESTED.code,
@@ -408,7 +408,7 @@ class ManagerController {
 		lastUpdate: new Date(), lastUpdater: user.username)
 		if (newParticipation.save()) flash.message = message(code: 'fx.flash.participantAdded', args: [newPlayer, s])
 		else flash.error = message(code: 'fx.flash.participationError', args: [newPlayer, newParticipation.errors])
-		redirect(controller: "sessions", action: "show", id: params.id)
+		redirect(controller: "session", action: "show", id: params.id)
 	}
 
 	def requestAllRegulars = { return requestMissingPlayers(true) }
@@ -416,19 +416,19 @@ class ManagerController {
 	def requestAllTourists = {
 		//return requestMissingPlayers(false)
 		flash.error = message(code: 'fx.flash.mailDisabled')
-		redirect(controller: "sessions", action: "show", id: params.id)
+		redirect(controller: "session", action: "show", id: params.id)
 	}
 
 	def requestMissingPlayers = { boolean regular ->
 		def s = Session.get(params.id)
 		if (!s) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!s.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		def teams = s.group.defaultTeams
 		def newPlayers = []
@@ -455,7 +455,7 @@ class ManagerController {
 			}
 		}
 		flash.message = message(code: 'fx.flash.participationsCreated', args: [teams, newPlayers])
-		redirect(controller: "sessions", action: "show", id: params.id)
+		redirect(controller: "session", action: "show", id: params.id)
 	}
 
 	def updateParticipationStatus = {
@@ -463,7 +463,7 @@ class ManagerController {
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		try {
 			boolean atLeastOnePlayerUpdated = false
@@ -484,21 +484,21 @@ class ManagerController {
 		} catch (Exception e) {
 			log.error "Exception on status update: ${e.message}", e
 			flash.error = "${message(code: 'session.show.update.error', args: [e.message])}"
-			return redirect(controller: "sessions", action: "show", id:session.id)
+			return redirect(controller: "session", action: "show", id:session.id)
 		}
-		redirect(controller: "sessions", action: "show", id: params.id)
+		redirect(controller: "session", action: "show", id: params.id)
 	}
 
 	def approveAvailableParticipants = {
 		def session = Session.get(params.id)
 		if (!session) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		try {
 			boolean atLeastOnePlayerUpdated = false
@@ -517,26 +517,26 @@ class ManagerController {
 		} catch (Exception e) {
 			log.error "Exception on status update: ${e.message}", e
 			flash.error = "${message(code: 'session.show.update.error', args: [e.message])}"
-			return redirect(controller: "sessions", action: "show", id:session.id)
+			return redirect(controller: "session", action: "show", id:session.id)
 		}
-		redirect(controller: "sessions", action: "show", id: params.id)
+		redirect(controller: "session", action: "show", id: params.id)
 	}
 
 	def validateApprovedParticipants = {
 		def session = Session.get(params.id)
 		if (!session) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		// Check session is in the past
 		if (session.date > new Date()) {
 			flash.error = message(code: 'fx.flash.sessionNotStarted')
-			return redirect(controller: "sessions", action: "show", id: params.id)
+			return redirect(controller: "session", action: "show", id: params.id)
 		}
 		try {
 			boolean atLeastOnePlayerUpdated = false
@@ -555,25 +555,25 @@ class ManagerController {
 		} catch (Exception e) {
 			log.error "Exception on status update: ${e.message}", e
 			flash.error = "${message(code: 'session.show.update.error', args: [e.message])}"
-			return redirect(controller: "sessions", action: "show", id:session.id)
+			return redirect(controller: "session", action: "show", id:session.id)
 		}
-		redirect(controller: "sessions", action: "show", id: params.id)
+		redirect(controller: "session", action: "show", id: params.id)
 	}
 
 	def sendMessage = {
 		def session = Session.get(params.id)
 		if (!session) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		if (!params.message) {
 			flash.error = message(code: 'fx.flash.emptyMessage')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		def addresses = []
 		def players = []
@@ -594,14 +594,14 @@ class ManagerController {
 			def player = User.get(params.recipientId)
 			if (!player) {
 				flash.message = message(code: 'fx.flash.mailSentToPlayers')
-				return redirect(controller:"sessions", action: "show", id: session.id)
+				return redirect(controller:"session", action: "show", id: session.id)
 			}
 			addresses << player.email
 			players << player
 		}
 		if (addresses.size() == 0) {
 			flash.error = message(code: 'fx.flash.noParticipantsToMail')
-			return redirect(controller:"sessions", action: "show", id: session.id)
+			return redirect(controller:"session", action: "show", id: session.id)
 		}
 		def title = message(code:'mail.customizedMessage.title', args:[user.username])
 		def info = params.message
@@ -609,32 +609,32 @@ class ManagerController {
 		info = Jsoup.clean(info, Safelist.basic())
 		def body = message(code:'mail.customizedMessage.body', args:[
 			user.username,
-			'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id,
+			'' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id,
 			session,
 			session.group.defaultTeams.first()
 		])
 		body = body.replace("BODY_STRING", info)
 		int mailed = notificationService.notify(players, title, body,
 				message(code: 'push.message.title', args: [user.username]), info,
-				'/sessions/show/' + session.id)
+				'/session/show/' + session.id)
 		flash.message = message(code: 'fx.flash.mailSentTo', args: [mailed])
-		redirect(controller:"sessions", action: "show", id: session.id)
+		redirect(controller:"session", action: "show", id: session.id)
 	}
 
 	def sendGoGoGoMessage = {
 		def session = Session.get(params.id)
 		if (!session) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		def title = message(code:'mail.goGoGoMessage.title')
 		def body = message(code:'mail.goGoGoMessage.body', args: [
-			'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id,
+			'' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id,
 			session,
 			new SimpleDateFormat("HH:mm").format(session.date),
 			session.locationLabel() ?: ''
@@ -643,14 +643,14 @@ class ManagerController {
 		session.approvedParticipants.each { player -> addresses << player.email }
 		if (addresses.size() == 0) {
 			flash.error = message(code: 'fx.flash.noApprovedToMail')
-			return redirect(controller:"sessions", action: "show", id: session.id)
+			return redirect(controller:"session", action: "show", id: session.id)
 		}
 		int mailed = notificationService.notify(session.approvedParticipants, title, body,
 				message(code: 'push.gogogo.title'),
 				message(code: 'push.gogogo.body', args: [session.toString(), new SimpleDateFormat("HH:mm").format(session.date)]),
-				'/sessions/show/' + session.id, true)
+				'/session/show/' + session.id, true)
 		flash.message = message(code: 'fx.flash.mailSentTo', args: [mailed])
-		redirect(controller:"sessions", action: "show", id: session.id)
+		redirect(controller:"session", action: "show", id: session.id)
 	}
 	
 	/*********************************************************************************************
@@ -661,15 +661,15 @@ class ManagerController {
 		def session = Session.get(params.id)
 		if (!session) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		if (session.group?.social) {
-			return redirect(controller: "sessions", action: "show", id: session.id)
+			return redirect(controller: "session", action: "show", id: session.id)
 		}
 		// Format (players per team, which places spots on the pitch), one or two sub-teams, and pitch chosen by the manager
 		Integer playersPerTeam = params.int('playersPerTeam')
@@ -693,22 +693,22 @@ class ManagerController {
 		if (session.save(flush: true)) {
 			flash.message = message(code: 'fx.flash.compositionAdded')
 			// The manager lands on the new composition, already open for editing
-			return redirect(uri: "/sessions/show/" + session.id + "#edit-compo-" + composition.id)
+			return redirect(uri: "/session/show/" + session.id + "#edit-compo-" + composition.id)
 		}
 		flash.error = message(code: 'fx.flash.compositionNotAdded')
-		redirect(uri: "/sessions/show/" + session.id + "#fx-compositions")
+		redirect(uri: "/session/show/" + session.id + "#fx-compositions")
 	}
 	
 	def updateComposition = {
 		def composition = Composition.get(params.id)
 		if (!composition) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'composition.label', default: 'Composition'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!composition.session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: composition.session])
+			return redirect(controller: "session", action: "show", params: [id: composition.session])
 		}
 		
 		// Update the composition
@@ -747,35 +747,35 @@ class ManagerController {
 		}		
 		if (composition.save()) {
 			flash.message = message(code: 'fx.flash.compositionUpdated')
-			def link = '' + grailsApplication.config.grails.serverURL + '/sessions/show/' + composition.session.id + '#compo-' + composition.id
+			def link = '' + grailsApplication.config.grails.serverURL + '/session/show/' + composition.session.id + '#compo-' + composition.id
 			notificationService.notify(composition.session.approvedParticipants.findAll { it?.id != user.id },
 					message(code: 'mail.composition.title'),
 					message(code: 'mail.composition.body', args: [user.username, link, composition.session.toString()]),
 					message(code: 'push.composition.title'),
 					message(code: 'push.composition.body', args: [user.username, composition.session.toString()]),
-					'/sessions/show/' + composition.session.id + '#compo-' + composition.id)
+					'/session/show/' + composition.session.id + '#compo-' + composition.id)
 		} else {
 			flash.error = message(code: 'fx.flash.compositionNotUpdated')
 		}
-		redirect(uri: "/sessions/show/" + composition.session.id + "#compo-" + composition.id)
+		redirect(uri: "/session/show/" + composition.session.id + "#compo-" + composition.id)
 	}
 	
 	def deleteComposition = {
 		def composition = Composition.get(params.id)
 		if (!composition) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'composition.label', default: 'Composition'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!composition.session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: composition.session])
+			return redirect(controller: "session", action: "show", params: [id: composition.session])
 		}
 		Session session = composition.session
 		session.removeFromCompositions(composition)
 		composition.delete()
 		flash.message = message(code: 'fx.flash.compositionDeleted')
-		redirect(uri: "/sessions/show/" + session.id + "#fx-compositions")
+		redirect(uri: "/session/show/" + session.id + "#fx-compositions")
 	}
 	
 	/*********************************************************************************************
@@ -786,15 +786,15 @@ class ManagerController {
 		def session = Session.get(params.id)
 		if (!session) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: params.id])
+			return redirect(controller: "session", action: "show", params: [id: params.id])
 		}
 		if (session.group?.social) {
-			return redirect(controller: "sessions", action: "show", id: session.id)
+			return redirect(controller: "session", action: "show", id: session.id)
 		}
 		SessionRound round = new SessionRound(session: session)
 		// Players and team names come from the first line-up. A match keeps the opponent side empty.
@@ -802,22 +802,22 @@ class ManagerController {
 		session.addToRounds(round)
 		if (session.save(flush: true)) {
 			flash.message = message(code: 'fx.flash.roundAdded')
-			return redirect(uri: "/sessions/show/" + session.id + "#edit-sheet-" + round.id)
+			return redirect(uri: "/session/show/" + session.id + "#edit-sheet-" + round.id)
 		}
 		flash.error = message(code: 'fx.flash.roundNotAdded')
-		redirect(uri: "/sessions/show/" + session.id + "#fx-scoresheet")
+		redirect(uri: "/session/show/" + session.id + "#fx-scoresheet")
 	}
 
 	def deleteRound = {
 		def round = SessionRound.get(params.id)
 		if (!round) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'round.label', default: 'Round'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!round.session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: round.session.id])
+			return redirect(controller: "session", action: "show", params: [id: round.session.id])
 		}
 		def actions = GameAction.findAllBySessionRound(round)
 		actions.each{it.delete()}
@@ -825,23 +825,23 @@ class ManagerController {
 		session.removeFromRounds(round)
 		if (!session.save()) {
 			flash.error = message(code: 'fx.flash.roundNotRemoved')
-			return redirect(controller:"sessions", action: "show", id: session.id)
+			return redirect(controller:"session", action: "show", id: session.id)
 		}
 		round.delete()
 		flash.message = message(code: 'fx.flash.roundDeleted')
-		redirect(uri: "/sessions/show/" + session.id + "#fx-scoresheet")
+		redirect(uri: "/session/show/" + session.id + "#fx-scoresheet")
 	}
 
 	def updateRound = {
 		def round = SessionRound.get(params.id)
 		if (!round) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'round.label', default: 'Round'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!round.session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: round.session.id])
+			return redirect(controller: "session", action: "show", params: [id: round.session.id])
 		}
 		def session = round.session
 		def sheet
@@ -849,7 +849,7 @@ class ManagerController {
 			sheet = new JsonSlurper().parseText(params.data ?: '')
 		} catch (ignored) {
 			flash.error = message(code: 'fx.flash.roundNotUpdated', args: [''])
-			return redirect(uri: "/sessions/show/" + session.id + "#fx-sheet-" + round.id)
+			return redirect(uri: "/session/show/" + session.id + "#fx-sheet-" + round.id)
 		}
 		round.teamAName = compositionTeamName(params.teamAName)
 		round.teamBName = compositionTeamName(params.teamBName)
@@ -880,27 +880,27 @@ class ManagerController {
 		}
 		if (round.save()) {
 			flash.message = message(code: 'fx.flash.roundUpdated')
-			def link = '' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id + '#fx-sheet-' + round.id
+			def link = '' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id + '#fx-sheet-' + round.id
 			notificationService.notify(session.approvedParticipants.findAll { it?.id != user.id },
 					message(code: 'mail.round.title'),
 					message(code: 'mail.round.body', args: [user.username, link, session.toString()]),
 					message(code: 'push.round.title'),
 					message(code: 'push.round.body', args: [user.username, session.toString()]),
-					'/sessions/show/' + session.id + '#fx-sheet-' + round.id)
+					'/session/show/' + session.id + '#fx-sheet-' + round.id)
 		} else flash.error = message(code: 'fx.flash.roundNotUpdated', args: [round.errors])
-		redirect(uri: "/sessions/show/" + session.id + "#fx-sheet-" + round.id)
+		redirect(uri: "/session/show/" + session.id + "#fx-sheet-" + round.id)
 	}
 
 	def duplicateRound = {
 		def oldRound = SessionRound.get(params.id)
 		if (!oldRound) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'round.label', default: 'Session'), params.id])}"
-			return redirect(controller: "sessions", action: "list")
+			return redirect(controller: "session", action: "list")
 		}
 		def user = request.currentUser
 		if (!oldRound.session.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
-			return redirect(controller: "sessions", action: "show", params: [id: oldRound.session.id])
+			return redirect(controller: "session", action: "show", params: [id: oldRound.session.id])
 		}
 		def session = oldRound.session
 		SessionRound newRound = new SessionRound(session: session, teamAName: oldRound.teamAName, teamBName: oldRound.teamBName)
@@ -913,10 +913,10 @@ class ManagerController {
 		session.addToRounds(newRound)
 		if (session.save(flush: true)) {
 			flash.message = message(code: 'fx.flash.roundDuplicated')
-			return redirect(uri: "/sessions/show/" + session.id + "#edit-sheet-" + newRound.id)
+			return redirect(uri: "/session/show/" + session.id + "#edit-sheet-" + newRound.id)
 		}
 		flash.error = message(code: 'fx.flash.roundNotDuplicated')
-		redirect(uri: "/sessions/show/" + session.id + "#fx-scoresheet")
+		redirect(uri: "/session/show/" + session.id + "#fx-scoresheet")
 	}
 
 	/*********************************************************************************************
@@ -925,24 +925,24 @@ class ManagerController {
 	
 	def changeTeamLogoSuccess = {
 		flash.message = message(code: 'fx.flash.logoUploaded')
-		redirect(controller:"teams", action: "show", id: params.id)
+		redirect(controller:"team", action: "show", id: params.id)
 	}
 
 	def changeTeamLogoError = {
 		flash.message = message(code: 'fx.flash.logoNotUploaded', args: [flash.message])
-		redirect(controller:"teams", action: "show", id: params.id)
+		redirect(controller:"team", action: "show", id: params.id)
 	}
 
 	def updateMembership = {
 		Membership ms = Membership.get(params.id)
 		if (!ms) {
 			flash.error = message(code: 'fx.flash.membershipNotFound')
-			return redirect(controller: "teams", action: "list")
+			return redirect(controller: "team", action: "list")
 		}
 		def user = request.currentUser
 		if (!ms.team.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfTeam')
-			return redirect(controller:"teams", action: "show", id: ms.team.id)
+			return redirect(controller:"team", action: "show", id: ms.team.id)
 		}
 		ms.feesUpToDate = 'UpToDate' == params.feesUpToDate
 		ms.regularForTraining = 'Regular' == params.regularForTraining
@@ -952,19 +952,19 @@ class ManagerController {
 		} else {
 			flash.message = message(code: 'fx.flash.membershipUpdated')
 		}
-		redirect(controller:"teams", action: "show", id: ms.team.id, params: [mode: 'members'])
+		redirect(controller:"team", action: "show", id: ms.team.id, params: [mode: 'members'])
 	}
 
 	def updateAllMemberships = {
 		Team team = Team.get(params.id)
 		if (!team) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'team.label', default: 'Team')])}"
-			return redirect(controller: "teams", action: "list")
+			return redirect(controller: "team", action: "list")
 		}
 		def user = request.currentUser
 		if (!team.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfTeam')
-			return redirect(controller:"teams", action: "show", id: team.id)
+			return redirect(controller:"team", action: "show", id: team.id)
 		}
 		team.memberships.each { ms ->
 			if (params.with == 'cotizOk') ms.feesUpToDate = true
@@ -975,11 +975,11 @@ class ManagerController {
 			if (params.with == 'touristForTraining') ms.regularForTraining = false
 			if (!ms.save()) {
 				flash.error = message(code: 'fx.flash.membershipNotUpdatedFor', args: [ms.username, ms.errors])
-				return redirect(controller:"teams", action: "show", id: team.id)
+				return redirect(controller:"team", action: "show", id: team.id)
 			}
 		}
 		flash.message = message(code: 'fx.flash.membershipsUpdated')
-		redirect(controller:"teams", action: "show", id: team.id, params: [mode: 'members'])
+		redirect(controller:"team", action: "show", id: team.id, params: [mode: 'members'])
 	}
 
 	def removeMembership = {
@@ -988,12 +988,12 @@ class ManagerController {
 		User player = ms.user
 		if (!ms) {
 			flash.error = message(code: 'fx.flash.membershipNotFound')
-			return redirect(controller: "teams", action: "list")
+			return redirect(controller: "team", action: "list")
 		}
 		def user = request.currentUser
 		if (!ms.team.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfTeam')
-			return redirect(controller:"teams", action: "show", id: ms.team.id)
+			return redirect(controller:"team", action: "show", id: ms.team.id)
 		}
 		def teamId = team.id
 		try {
@@ -1007,7 +1007,7 @@ class ManagerController {
 		} catch (Exception e) {
 			flash.error =message(code: 'fx.flash.membershipNotRemoved') + e.getMessage()
 		}
-		redirect(controller:"teams", action: "show", id: teamId, params: [mode: 'members'])
+		redirect(controller:"team", action: "show", id: teamId, params: [mode: 'members'])
 	}
 
 	def showAttendanceSheet() {
@@ -1016,11 +1016,11 @@ class ManagerController {
 		Team team = Team.get(params.id)
 		if (!team) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'team', default: 'Team'), params.id])}"
-			return redirect(controller:"teams", action: "list")
+			return redirect(controller:"team", action: "list")
 		}
 		if (!team.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfTeam')
-			return redirect(controller:"teams", action: "show", id: team.id)
+			return redirect(controller:"team", action: "show", id: team.id)
 		}
 		if (!params.valueToDispatch) {
 			params.valueToDispatch = STOUFIX_MAGIC_NUMBER
@@ -1070,12 +1070,12 @@ class ManagerController {
 		Team team = Team.get(params.teamId)
 		if (!team) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'team.label', default: 'Team'), params.teamId])}"
-			return redirect(controller: "teams", action: "list")
+			return redirect(controller: "team", action: "list")
 		}
 		def user = request.currentUser
 		if (!team.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfTeam')
-			return redirect(controller:"teams", action: "show", id: team.id)
+			return redirect(controller:"team", action: "show", id: team.id)
 		}
 		render(view: '../manager/blogEntryForm', model: [team: team, blogEntry: params.id ? BlogEntry.get(params.id) : null])
 	}
@@ -1084,12 +1084,12 @@ class ManagerController {
 		Team team = Team.get(params.teamId)
 		if (!team) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'team.label', default: 'Team'), params.teamId])}"
-			return redirect(controller: "teams", action: "list")
+			return redirect(controller: "team", action: "list")
 		}
 		def user = request.currentUser
 		if (!team.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfTeam')
-			return redirect(controller:"teams", action: "show", id: team.id)
+			return redirect(controller:"team", action: "show", id: team.id)
 		}
 		BlogEntry be
 		// Update an existing blog entry
@@ -1109,33 +1109,33 @@ class ManagerController {
 		be.body = params.body
 		if (!be.save()) {
 			flash.error = message(code: 'fx.flash.blogNotSaved', args: [be.errors])
-			redirect(controller:"teams", action: "show", id: team.id)
+			redirect(controller:"team", action: "show", id: team.id)
 		} else {
 			flash.message = message(code: 'fx.flash.blogSaved')
 		}
 		// If the save was a creation and the user wants to mail members...
 		if (!params.id && params.mailAllMembers) {
-			def link = createLink(controller: 'teams', action: 'displayBlogEntry', id: be.id, absolute: true)
+			def link = createLink(controller: 'team', action: 'displayBlogEntry', id: be.id, absolute: true)
 			def body = message(code:'mails.newBlogEntry.body', args:[user.username, team, link])
 			int mailed = notificationService.notify(team.members, be.title, body,
 					message(code: 'push.blog.title', args: [be.title]),
 					message(code: 'push.blog.body', args: [user.username, team.toString()]), link)
 			flash.message = message(code: 'fx.flash.blogSavedAndMailed', args: [mailed])
 		}
-		redirect(controller:"teams", action: "show", id: team.id)
+		redirect(controller:"team", action: "show", id: team.id)
 	}
 
 	def deleteBlogEntry() {
 		BlogEntry be = BlogEntry.get(params.id)
 		if (!be) {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'blogEntry'), params.id])}"
-			return redirect(controller: "teams", action: "list")
+			return redirect(controller: "team", action: "list")
 		}
 		def user = request.currentUser
 		def team = be.getTeam()
 		if (!team.isManagedBy(user.username)) {
 			flash.error = message(code: 'fx.flash.notManagerOfTeam')
-			return redirect(controller:"teams", action: "show", id: team.id)
+			return redirect(controller:"team", action: "show", id: team.id)
 		}
 		be.delete()
 		// Decrement posts counters for participants
@@ -1143,7 +1143,7 @@ class ManagerController {
 			comment.user.setCommentCounter(comment.user.commentCounter - 1)
 		}
 		flash.message = message(code: 'fx.flash.blogDeleted')
-		redirect(controller:"teams", action: "show", id: team.id)
+		redirect(controller:"team", action: "show", id: team.id)
 	}
 
 	/** A goal or point count typed from the scoresheet, kept between 0 and 99. */

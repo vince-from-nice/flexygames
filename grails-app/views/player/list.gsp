@@ -64,7 +64,7 @@
 						</span>
 						<g:if test="${playerInstance.allSubscribedTeams}">
 							<span class="fx-person-teams">
-								<g:each in="${playerInstance.allSubscribedTeams}" var="t" status="j">${j > 0 ? ', ' : ''}<g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
+								<g:each in="${playerInstance.allSubscribedTeams}" var="t" status="j">${j > 0 ? ', ' : ''}<g:link controller="team" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
 							</span>
 						</g:if>
 						<span class="fx-hint fx-person-dates">

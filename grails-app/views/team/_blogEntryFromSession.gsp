@@ -4,7 +4,7 @@
     <article class="fx-card fx-upcoming fx-linkcard ${kind == 'competition' ? 'is-competition' : (kind == 'social' ? 'is-social' : '')}">
         <p class="fx-eyebrow"><g:message code="team.show.blog.${code}"/></p>
         <h3>
-            <g:link controller="sessions" action="show" id="${blogEntry.id}" class="fx-stretch">
+            <g:link controller="session" action="show" id="${blogEntry.id}" class="fx-stretch">
                 <g:formatDate date="${blogEntry.date}" format="EEEE dd MMMM · HH:mm" />
             </g:link>
         </h3>
@@ -17,7 +17,7 @@
                 <li>
                     <span><g:message code="${blogEntry.group.social ? 'session.location' : 'playground'}"/></span>
                     <g:if test="${blogEntry.playground}">
-                        <g:link controller="playgrounds" action="show" id="${blogEntry.playground.id}">${blogEntry.playground.encodeAsHTML()}</g:link>
+                        <g:link controller="playground" action="show" id="${blogEntry.playground.id}">${blogEntry.playground.encodeAsHTML()}</g:link>
                     </g:if>
                     <g:else>
                         <span>${blogEntry.customLocation.encodeAsHTML()}</span>
@@ -26,7 +26,7 @@
             </g:if>
             <li>
                 <span><g:message code="group" default="Group" /></span>
-                <g:link controller="teams" action="show" id="${blogEntry.group.defaultTeams?.first().id}" params="${['mode': blogEntry.group.sessionType(), 'group': blogEntry.group.id]}">${blogEntry.group?.encodeAsHTML()}</g:link>
+                <g:link controller="team" action="show" id="${blogEntry.group.defaultTeams?.first().id}" params="${['mode': blogEntry.group.sessionType(), 'group': blogEntry.group.id]}">${blogEntry.group?.encodeAsHTML()}</g:link>
             </li>
             <li>
                 <span><g:message code="lastComment"/></span>
@@ -36,7 +36,7 @@
                     <span class="fx-upcoming-comment">
                         <span>
                             <g:link controller="player" action="show" id="${lastComment.user.id}">${lastComment.user.encodeAsHTML()}</g:link>,
-                            <g:link uri="/sessions/show/${blogEntry.id}#comment${lastComment.id}"><flexy:humanDate date="${lastComment.date.time}"/></g:link>
+                            <g:link uri="/session/show/${blogEntry.id}#comment${lastComment.id}"><flexy:humanDate date="${lastComment.date.time}"/></g:link>
                         </span>
                         <g:if test="${text}">
                             <span class="fx-upcoming-comment-text">${(text.size() > 100 ? text.substring(0, 100) + '…' : text).encodeAsHTML()}</span>

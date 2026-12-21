@@ -306,7 +306,7 @@ class FlexyTagLib {
 
 	/** Opening tag of the GET form that changes a participation status; Forfait asks for a message first. */
 	private String statusFormStart(Participation part, String css) {
-		String action = g.createLink(controller: 'sessions', action: 'update')
+		String action = g.createLink(controller: 'session', action: 'update')
 		return "<form class=\"fx-status-form ${css}\" method=\"get\" action=\"${action}\" data-fx-status>" +
 				"<input type=\"hidden\" name=\"id\" value=\"${part.id}\" /><input type=\"hidden\" name=\"userLog\" value=\"\" />"
 	}

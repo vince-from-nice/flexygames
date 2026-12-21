@@ -41,7 +41,7 @@ class RememberMeServiceSpec extends Specification {
 
         when:
         def signIn = client.send(
-                HttpRequest.newBuilder(url('/auth/signIn'))
+                HttpRequest.newBuilder(url('/authentification/signIn'))
                         .header('Content-Type', 'application/x-www-form-urlencoded')
                         .POST(HttpRequest.BodyPublishers.ofString('username=turman&password=gluar&rememberMe=on'))
                         .build(),

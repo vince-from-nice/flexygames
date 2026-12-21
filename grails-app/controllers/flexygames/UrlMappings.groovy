@@ -22,6 +22,10 @@ class UrlMappings {
 
 		"/about"(controller: "site", action: "about")
 
+		"401"(controller: "authentification", action: "login")
+
+		"403"(controller: "authentification", action: "unauthorized")
+
 		"500"(view: '/error')
 
 		"404"(view: '/notFound')

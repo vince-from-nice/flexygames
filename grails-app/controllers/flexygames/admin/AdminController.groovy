@@ -16,7 +16,7 @@ import java.util.regex.Pattern
 class AdminController {
 
 	private static final List<String> PUBLIC_CONTROLLERS = [
-			'auth', 'site', 'sessions', 'player', 'teams', 'playgrounds',
+			'authentification', 'site', 'session', 'player', 'team', 'playground',
 			'manager', 'myself', 'fileUpload', 'push', 'admin'
 	]
 

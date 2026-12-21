@@ -158,7 +158,7 @@ class PlayerController {
 			return render(view: "register", model: [user: user])
 		}
 		flash.message = "${message(code: 'register.success')}"
-		redirect(controller:"auth", action: "login")
+		redirect(controller:"authentification", action: "login")
 	}
 
 	def remindPassword() {}

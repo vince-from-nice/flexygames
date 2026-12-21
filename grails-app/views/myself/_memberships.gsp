@@ -8,7 +8,7 @@
                     <div class="fx-membership-head">
                         <flexy:teamLogo team="${m.team}" />
                         <div class="fx-membership-id">
-                            <g:link controller="teams" action="show" id="${m.team.id}" class="fx-membership-name">${m.team.encodeAsHTML()}</g:link>
+                            <g:link controller="team" action="show" id="${m.team.id}" class="fx-membership-name">${m.team.encodeAsHTML()}</g:link>
                             <g:if test="${m.team.city}">
                                 <span class="fx-membership-city">${m.team.city.encodeAsHTML()}</span>
                             </g:if>

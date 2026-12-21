@@ -18,13 +18,13 @@
 			<p class="muted"><g:message code="fx.unauthorized.signedInAs" /> <strong><shiro:principal/></strong></p>
 			<div class="form-actions">
 				<g:link controller="site" action="home" class="btn btn-primary"><g:message code="layout.backToHome"/></g:link>
-				<g:link controller="auth" action="signOut" class="btn btn-ghost"><g:message code="logbox.logout"/></g:link>
+				<g:link controller="authentification" action="signOut" class="btn btn-ghost"><g:message code="logbox.logout"/></g:link>
 			</div>
 		</shiro:isLoggedIn>
 		<shiro:isNotLoggedIn>
 			<p class="muted"><g:message code="fx.unauthorized.notSignedIn" /></p>
 			<div class="form-actions">
-				<g:link controller="auth" action="login" params="[targetUri: targetUri]" class="btn btn-primary"><g:message code="logbox.login"/></g:link>
+				<g:link controller="authentification" action="login" params="[targetUri: targetUri]" class="btn btn-primary"><g:message code="logbox.login"/></g:link>
 				<g:link controller="site" action="home" class="btn btn-ghost"><g:message code="layout.backToHome"/></g:link>
 			</div>
 		</shiro:isNotLoggedIn>

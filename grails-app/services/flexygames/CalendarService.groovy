@@ -52,7 +52,7 @@ class CalendarService implements GrailsConfigurationAware {
                     summary)
             // A stable UID lets calendar apps update an event instead of adding a copy.
             event.add(new Uid("session-${s.id}@flexygames.net"))
-            event.add(new Description("Session link : ${serverUrl}/sessions/show/${s.id}"))
+            event.add(new Description("Session link : ${serverUrl}/session/show/${s.id}"))
             String location = pg ? "${pg.name}, ${pg.postalAddress}" : s.customLocation?.trim()
             if (location) {
                 event.add(new Location(location))

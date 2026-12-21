@@ -15,12 +15,12 @@ class NotificationServiceSpec extends Specification {
         User neither = new User(username: 'none', email: 'none@flexygames.test', notifyByEmail: false, notifyByPush: false)
 
         when:
-        int count = service.notify([emailOnly, pushOnly, both, neither], 'Mail', '<p>Body</p>', 'Push', 'Short', '/sessions/show/4', true)
+        int count = service.notify([emailOnly, pushOnly, both, neither], 'Mail', '<p>Body</p>', 'Push', 'Short', '/session/show/4', true)
 
         then:
         count == 2
         mailed == [['mail@flexygames.test', 'both@flexygames.test']]
-        pushed == [[['push', 'both'], 'http://localhost/sessions/show/4', true]]
+        pushed == [[['push', 'both'], 'http://localhost/session/show/4', true]]
     }
 
     void "a comment mails its author and pushes the other watchers"() {
@@ -32,12 +32,12 @@ class NotificationServiceSpec extends Specification {
         User watcher = new User(username: 'watcher', email: 'watcher@flexygames.test', notifyByEmail: false)
 
         when:
-        int count = service.notify([author, watcher], 'Mail', 'Body', 'Push', 'Short', '/sessions/show/4', false, [watcher])
+        int count = service.notify([author, watcher], 'Mail', 'Body', 'Push', 'Short', '/session/show/4', false, [watcher])
 
         then:
         count == 1
         mailed == [['author@flexygames.test']]
-        pushed == [[['watcher'], 'http://localhost/sessions/show/4', false]]
+        pushed == [[['watcher'], 'http://localhost/session/show/4', false]]
     }
 
     private NotificationService service(List mailed, List pushed) {

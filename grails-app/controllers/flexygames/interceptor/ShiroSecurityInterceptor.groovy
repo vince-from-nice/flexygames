@@ -37,14 +37,14 @@ class ShiroSecurityInterceptor {
         }
 
         // turman : no access control for some controllers.
-        if (controllerName in ['auth', 'player', 'playgrounds', 'site', 'teams', 'fileUpload']) {
+        if (controllerName in ['authentification', 'player', 'playground', 'site', 'team', 'fileUpload']) {
             return true
         }
 
         // turman : no access control for some controllers AND actions.
-        if ((controllerName == 'sessions' && actionName == 'list') ||
-                (controllerName == 'sessions' && actionName == 'show') ||
-                (controllerName == 'sessions' && actionName == 'forecast') ||
+        if ((controllerName == 'session' && actionName == 'list') ||
+                (controllerName == 'session' && actionName == 'show') ||
+                (controllerName == 'session' && actionName == 'forecast') ||
                 (controllerName == 'fileUploader' && actionName == 'show')) {
             return true
         }
@@ -55,7 +55,7 @@ class ShiroSecurityInterceptor {
 
         // turman: admin controllers are restricted to users with the "Administrator" role
         // USELESS because Administrator role has already all permissions !
-        //if (! controllerName in ['admin', 'stats', 'player', 'teams', 'playgrounds', 'sessions', 'fileUploader']) { }
+        //if (! controllerName in ['admin', 'stats', 'player', 'team', 'playground', 'session', 'fileUploader']) { }
 
         // Access control by convention.
         if (!accessControl()) {
