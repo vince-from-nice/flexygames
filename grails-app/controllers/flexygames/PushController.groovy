@@ -85,7 +85,8 @@ class PushController {
                         [src: icon, sizes: '114x114', type: 'image/png', purpose: 'any']
                 ]
         ]
-        response.setHeader('Cache-Control', 'no-cache')
+        // A day lets the browser reuse the manifest instead of asking again on every page.
+        response.setHeader('Cache-Control', 'max-age=86400')
         render(contentType: 'application/manifest+json', text: JsonOutput.toJson(document), encoding: 'UTF-8')
     }
 
