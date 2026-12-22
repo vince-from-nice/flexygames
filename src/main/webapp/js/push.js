@@ -5,7 +5,8 @@
 
 	var config = document.getElementById('fxPushConfig');
 	var card = document.getElementById('fxPushCard');
-	if (!config || !card) return;
+	var ask = document.getElementById('fxPushAsk');
+	if (!config) return;
 
 	var keyUrl = config.getAttribute('data-key-url');
 	var subscribeUrl = config.getAttribute('data-subscribe-url');
@@ -34,10 +35,12 @@
 	}
 
 	function label(name) {
-		return card.getAttribute('data-label-' + name) || '';
+		return card ? card.getAttribute('data-label-' + name) || '' : '';
 	}
 
+	// Updates the account card: status text, and the Enable or Disable button.
 	function show(state) {
+		if (!card) return;
 		var denied = state === 'denied';
 		var enabled = state === 'enabled';
 		var busy = state === 'working';
@@ -56,13 +59,16 @@
 		button.classList.toggle('btn-primary', !enabled);
 	}
 
+	// Replaces the account card controls with an explanation, for example on iPhone outside the home screen.
 	function showHelp(name) {
+		if (!card) return;
 		log('help ' + name);
 		if (status) status.textContent = '';
 		if (help) { help.hidden = false; help.textContent = label(name); }
 		if (button) button.hidden = true;
 	}
 
+	// The Push API wants the VAPID public key as bytes, not as the base64 text returned by the server.
 	function urlBase64ToUint8Array(base64String) {
 		var padding = '='.repeat((4 - base64String.length % 4) % 4);
 		var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -72,11 +78,11 @@
 		return output;
 	}
 
+	// Registers the service worker once for this page. updateViaCache "all" lets the browser
+	// reuse the cached script. The default ignores the cache and asks the server on every navigation.
 	function worker() {
 		if (!registrationPromise) {
 			log('register ' + workerUrl);
-			// updateViaCache "all" lets the browser reuse the cached script. The default ignores the cache
-			// and asks the server again on every navigation.
 			registrationPromise = navigator.serviceWorker.register(workerUrl, { scope: '/', updateViaCache: 'all' }).then(function (registration) {
 				log('registered scope ' + registration.scope + ', active ' + !!(registration.active));
 				return registration;
@@ -85,6 +91,7 @@
 		return registrationPromise;
 	}
 
+	// Sends the subscription, or its endpoint, to the server. A non-success status is treated as a failure.
 	function post(url, body) {
 		log('POST ' + url, body && body.endpoint ? body.endpoint : body);
 		return fetch(url, {
@@ -99,6 +106,7 @@
 		});
 	}
 
+	// Asks the browser for a push subscription, then stores it on the server for the logged-in player.
 	function subscribe(registration) {
 		log('request public key');
 		return fetch(keyUrl, { credentials: 'same-origin' }).then(function (response) {
@@ -117,6 +125,7 @@
 		});
 	}
 
+	// Removes the subscription on the server, then in the browser.
 	function unsubscribe(registration) {
 		return registration.pushManager.getSubscription().then(function (subscription) {
 			if (!subscription) {
@@ -134,6 +143,7 @@
 		});
 	}
 
+	// Shows on the account card whether this browser already has a push subscription.
 	function refresh(registration) {
 		log('permission ' + Notification.permission);
 		if (Notification.permission === 'denied') { show('denied'); return; }
@@ -146,69 +156,150 @@
 		});
 	}
 
-	log('page ' + location.href + ', secure ' + window.isSecureContext
-		+ ', serviceWorker ' + ('serviceWorker' in navigator)
-		+ ', PushManager ' + ('PushManager' in window)
-		+ ', Notification ' + ('Notification' in window)
-		+ (window.Notification ? ', permission ' + Notification.permission : ''));
+	var askKey = 'flexygames-push-ask';
+	var askLater = 182 * 24 * 60 * 60 * 1000;
 
-	if (ios() && !standalone()) {
-		showHelp('ios');
-		return;
-	}
-	if (!window.isSecureContext) {
-		showHelp('insecure');
-		return;
-	}
-	if (!supported()) {
-		showHelp('unsupported');
-		return;
+	function hideAsk() {
+		if (ask) ask.hidden = true;
 	}
 
-	// Reading the existing registration does not fetch the script. The Enable click creates it
-	// when this browser has none. An older registration still asks the server on every navigation,
-	// so opening this page registers it once more to switch it to the cached update mode.
-	navigator.serviceWorker.getRegistration().then(function (existing) {
-		if (existing && existing.updateViaCache && existing.updateViaCache !== 'all') return worker();
-		return existing || null;
-	}).then(function (registration) {
-		if (!registration) {
-			show(Notification.permission === 'denied' ? 'denied' : 'disabled');
-			return;
+	// Remembers "Later", and a dismissed browser prompt, so the banner stays away for about six months.
+	function rememberLater() {
+		try { localStorage.setItem(askKey, String(Date.now())); } catch (ignored) {}
+	}
+
+	function askedRecently() {
+		try {
+			var at = Number(localStorage.getItem(askKey));
+			return at > 0 && Date.now() - at < askLater;
+		} catch (ignored) {
+			return false;
 		}
-		if (!registration.pushManager) {
-			log('registration has no pushManager');
-			showHelp('unsupported');
-			return;
-		}
-		refresh(registration);
-	}).catch(function (error) {
-		console.warn('[push] service worker registration failed', error);
-		show('error');
-	});
+	}
 
-	if (!button) return;
-	button.addEventListener('click', function () {
-		var enabling = button.textContent !== label('disable');
-		log(enabling ? 'enable clicked' : 'disable clicked');
-		// Ask in the click, before any request, so the prompt stays tied to the gesture.
-		var permission = enabling && Notification.permission !== 'granted'
+	// Opens the browser permission prompt, then registers the worker and stores the subscription.
+	// The prompt has to start in the click handler, before any network request.
+	function enable() {
+		var permission = Notification.permission !== 'granted'
 			? Notification.requestPermission()
 			: Promise.resolve(Notification.permission);
-		show('working');
-		permission.then(function (result) {
+		return permission.then(function (result) {
 			log('permission result ' + result);
-			if (enabling && result !== 'granted') { show(result === 'denied' ? 'denied' : 'disabled'); return null; }
-			return worker();
-		}).then(function (registration) {
-			if (!registration) return null;
-			return enabling ? subscribe(registration) : unsubscribe(registration);
-		}).then(function (done) {
-			if (done === null) return;
-			show(enabling ? 'enabled' : 'disabled');
-		}).catch(function (error) {
-			console.warn('[push] subscribe request failed', error);
-			show('error');
+			if (result !== 'granted') return result;
+			return worker().then(function (registration) {
+				return subscribe(registration);
+			}).then(function () { return 'granted'; });
 		});
-	});
+	}
+
+	// Shows the arrival banner when this logged-in browser can receive notifications
+	// and does not already have a subscription. Reading the registration does not contact the server.
+	function offer() {
+		if (!ask || card) return;
+		if (ios() && !standalone()) return;
+		if (!window.isSecureContext || !supported()) return;
+		if (Notification.permission === 'denied' || askedRecently()) return;
+		navigator.serviceWorker.getRegistration().then(function (registration) {
+			if (!registration || !registration.pushManager) {
+				ask.hidden = false;
+				return null;
+			}
+			return registration.pushManager.getSubscription().then(function (subscription) {
+				if (!subscription) ask.hidden = false;
+			});
+		}).catch(function (error) {
+			console.warn('[push] offer failed', error);
+		});
+	}
+
+	offer();
+
+	if (card) {
+		log('page ' + location.href + ', secure ' + window.isSecureContext
+			+ ', serviceWorker ' + ('serviceWorker' in navigator)
+			+ ', PushManager ' + ('PushManager' in window)
+			+ ', Notification ' + ('Notification' in window)
+			+ (window.Notification ? ', permission ' + Notification.permission : ''));
+		if (ios() && !standalone()) {
+			showHelp('ios');
+		} else if (!window.isSecureContext) {
+			showHelp('insecure');
+		} else if (!supported()) {
+			showHelp('unsupported');
+		} else {
+			// Reading the existing registration does not fetch the script. The Enable click creates it
+			// when this browser has none. An older registration still asks the server on every navigation,
+			// so opening this page registers it once more to switch it to the cached update mode.
+			navigator.serviceWorker.getRegistration().then(function (existing) {
+				if (existing && existing.updateViaCache && existing.updateViaCache !== 'all') return worker();
+				return existing || null;
+			}).then(function (registration) {
+				if (!registration) {
+					show(Notification.permission === 'denied' ? 'denied' : 'disabled');
+					return;
+				}
+				if (!registration.pushManager) {
+					log('registration has no pushManager');
+					showHelp('unsupported');
+					return;
+				}
+				refresh(registration);
+			}).catch(function (error) {
+				console.warn('[push] service worker registration failed', error);
+				show('error');
+			});
+		}
+	}
+
+	if (button) {
+		button.addEventListener('click', function () {
+			var enabling = button.textContent !== label('disable');
+			log(enabling ? 'enable clicked' : 'disable clicked');
+			show('working');
+			if (!enabling) {
+				worker().then(function (registration) {
+					return unsubscribe(registration);
+				}).then(function () {
+					show('disabled');
+				}).catch(function (error) {
+					console.warn('[push] unsubscribe failed', error);
+					show('error');
+				});
+				return;
+			}
+			enable().then(function (result) {
+				if (result !== 'granted') { show(result === 'denied' ? 'denied' : 'disabled'); return; }
+				show('enabled');
+			}).catch(function (error) {
+				console.warn('[push] subscribe request failed', error);
+				show('error');
+			});
+		});
+	}
+
+	var askYes = document.getElementById('fxPushAskYes');
+	var askLaterButton = document.getElementById('fxPushAskLater');
+	if (askYes) {
+		askYes.addEventListener('click', function () {
+			log('banner enable clicked');
+			askYes.disabled = true;
+			enable().then(function (result) {
+				if (result === 'granted') {
+					hideAsk();
+					return;
+				}
+				if (result !== 'denied') rememberLater();
+				hideAsk();
+			}).catch(function (error) {
+				console.warn('[push] banner subscribe failed', error);
+				askYes.disabled = false;
+			});
+		});
+	}
+	if (askLaterButton) {
+		askLaterButton.addEventListener('click', function () {
+			rememberLater();
+			hideAsk();
+		});
+	}
 })();

@@ -282,6 +282,47 @@ ul {
 	min-height: 64px;
 }
 
+.fx-push-ask[hidden] {
+	display: none;
+}
+
+.fx-push-ask {
+	margin-top: 12px;
+	background: var(--sky-100);
+	border-top: 1px solid var(--sky-300);
+	border-bottom: 1px solid var(--sky-300);
+}
+
+.fx-push-ask .container {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding-top: 14px;
+	padding-bottom: 14px;
+}
+
+.fx-push-ask p {
+	margin: 0;
+	flex: 1 1 16rem;
+}
+
+.fx-push-ask-actions {
+	display: flex;
+	gap: 8px;
+	margin-left: auto;
+}
+
+@media (max-width: 600px) {
+	.fx-push-ask p {
+		flex-basis: 100%;
+	}
+
+	.fx-push-ask-actions {
+		margin-left: 0;
+	}
+}
+
 .brand {
 	display: flex;
 	flex-shrink: 0;

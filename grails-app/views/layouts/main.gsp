@@ -191,6 +191,18 @@
         </div>
     </header>
 
+    <shiro:user>
+        <div id="fxPushAsk" class="fx-push-ask" hidden>
+            <div class="container">
+                <p><g:message code="push.ask.text" /></p>
+                <div class="fx-push-ask-actions">
+                    <button type="button" class="btn btn-primary" id="fxPushAskYes"><g:message code="push.ask.enable" /></button>
+                    <button type="button" class="btn" id="fxPushAskLater"><g:message code="push.ask.later" /></button>
+                </div>
+            </div>
+        </div>
+    </shiro:user>
+
     <main id="mainBody" class="container site-main">
         <g:layoutBody />
     </main>
@@ -455,6 +467,15 @@
                                 </div>
                             </form>
                         </dialog>
+
+                        <shiro:user>
+                            <div id="fxPushConfig" hidden
+                                data-key-url="${createLink(controller: 'push', action: 'publicKey')}"
+                                data-subscribe-url="${createLink(controller: 'push', action: 'subscribe')}"
+                                data-unsubscribe-url="${createLink(controller: 'push', action: 'unsubscribe')}"
+                                data-sw-url="${createLink(controller: 'push', action: 'serviceWorker')}"></div>
+                            <script src="${resource(dir: 'js', file: 'push.js')}?v=${flexy.fileVersion(path: '/js/push.js')}"></script>
+                        </shiro:user>
 
 </body>
 
