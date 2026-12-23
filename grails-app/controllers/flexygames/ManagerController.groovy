@@ -16,7 +16,7 @@ class ManagerController {
 
 	def notificationService
 
-	def sessionsService
+	def participationService
 
 	/*********************************************************************************************
 	 * Session basic management
@@ -471,7 +471,7 @@ class ManagerController {
 				if (param.startsWith('selectParticipation')) {
 					def participationId = param.substring('selectParticipation'.length())
 					Participation participation = Participation.get(participationId)
-					sessionsService.updatePlayerStatus(user, participation, params.statusCode, params.userLog)
+					participationService.updateParticipation(user, participation, params.statusCode, params.userLog)
 					atLeastOnePlayerUpdated = true
 				}
 			}
@@ -504,7 +504,7 @@ class ManagerController {
 			boolean atLeastOnePlayerUpdated = false
 			session.participations.each{ participation ->
 				if (participation.statusCode == Participation.Status.AVAILABLE.code) {
-					sessionsService.updatePlayerStatus(user, participation, Participation.Status.APPROVED.code, params.userLog)
+					participationService.updateParticipation(user, participation, Participation.Status.APPROVED.code, params.userLog)
 					atLeastOnePlayerUpdated = true
 				}
 			}
@@ -542,7 +542,7 @@ class ManagerController {
 			boolean atLeastOnePlayerUpdated = false
 			session.participations.each{ participation ->
 				if (participation.statusCode == Participation.Status.APPROVED.code) {
-					sessionsService.updatePlayerStatus(user, participation, Participation.Status.DONE_GOOD.code, params.userLog)
+					participationService.updateParticipation(user, participation, Participation.Status.DONE_GOOD.code, params.userLog)
 					atLeastOnePlayerUpdated = true
 				}
 			}

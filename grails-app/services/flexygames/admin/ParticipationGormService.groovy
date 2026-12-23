@@ -4,7 +4,7 @@ import flexygames.Participation
 import grails.gorm.services.Service
 
 @Service(Participation)
-interface ParticipationService {
+interface ParticipationGormService {
 
     Participation get(Serializable id)
 

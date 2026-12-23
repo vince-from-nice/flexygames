@@ -5,7 +5,7 @@ import groovy.util.logging.Slf4j
 @Slf4j
 class BootStrap {
 
-    def sessionsService
+    def guestPlayerService
     def rememberMeService
 
     def init = { servletContext ->
@@ -21,7 +21,7 @@ class BootStrap {
                 renameLegacyControllerPermissions()
             }
             // The shared guest accounts, in every environment (created once, the first time this version starts)
-            sessionsService.ensureGuestPool()
+            guestPlayerService.ensureGuestPool()
         }
         log.info "***** FlexyGames: ApplicationBootStrap.init() returned..."
     }

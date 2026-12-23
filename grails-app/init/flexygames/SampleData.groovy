@@ -280,7 +280,7 @@ class SampleData {
         new Participation(lastUpdate: new Date(), player: user2, session: socialApero, statusCode: Participation.Status.AVAILABLE.code, activityLog: activityLogApproved).save()
         new Participation(lastUpdate: new Date(), player: user5, session: socialApero, statusCode: Participation.Status.REQUESTED.code, activityLog: activityLogRequest).save()
 
-        // Player counters, as the site keeps them when a status changes (SessionsService): a played session counts as a participation,
+        // Player counters, as the site keeps them when a status changes (ParticipationService): a played session counts as a participation,
         // an absence, a delay, a gatecrash or a waiting list adds to its counter with the session's date. user6 and user7 keep their
         // made-up longer history, set above.
         Map<String, String> incidentCounters = [(Participation.Status.UNDONE.code): 'absence', (Participation.Status.DONE_LATE.code): 'delay',

@@ -6,7 +6,9 @@ import java.time.ZoneId
 
 class SessionController {
 
-	def sessionsService
+	def participationService
+
+	def guestPlayerService
 
 	def notificationService
 
@@ -224,7 +226,7 @@ class SessionController {
 			return redirect(action: "list")
 		}
 		try {
-			sessionsService.updatePlayerStatus(request.currentUser, participation, params.statusCode, params.userLog)
+			participationService.updateParticipation(request.currentUser, participation, params.statusCode, params.userLog)
 			def newStatus = message(code: 'participation.status.' + params.statusCode)
 			flash.message = "${message(code: 'session.show.update.success', args: [newStatus])}"
 		} catch (Exception e) {
@@ -250,7 +252,7 @@ class SessionController {
 			return redirect(action: "list")
 		}
 		try  {
-			sessionsService.join(request.currentUser, session)
+			participationService.joinSession(request.currentUser, session)
 			flash.message = "${message(code: 'session.show.participants.join.success')}"
 		} catch (Exception e) {
 			flash.error = e.message
@@ -267,7 +269,7 @@ class SessionController {
 			return redirect(action: "list")
 		}
 		try {
-			def participation = sessionsService.addGuest(request.currentUser, session, params.guestName)
+			def participation = guestPlayerService.addGuest(request.currentUser, session, params.guestName)
 			flash.message = message(code: 'fx.guest.added', args: [participation.playerName()])
 		} catch (Exception e) {
 			flash.error = e.message
@@ -285,7 +287,7 @@ class SessionController {
 		def sessionId = participation.session.id
 		String name = participation.playerName()
 		try {
-			sessionsService.removeGuest(request.currentUser, participation)
+			guestPlayerService.removeGuest(request.currentUser, participation)
 			flash.message = message(code: 'fx.guest.removed', args: [name])
 		} catch (Exception e) {
 			flash.error = e.message
@@ -307,7 +309,7 @@ class SessionController {
 			return redirect(action: "list")
 		}
 		try {
-			sessionsService.updatePlayerStatus(user, participation, params.statusCode, '')
+			participationService.updateParticipation(user, participation, params.statusCode, '')
 			def newStatus = message(code: 'participation.status.' + params.statusCode)
 			flash.message = "${message(code: 'session.show.update.success', args: [newStatus])}"
 		} catch (Exception e) {

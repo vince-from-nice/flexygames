@@ -1,7 +1,7 @@
 package flexygames
 
 import flexygames.admin.ParticipationController
-import flexygames.admin.ParticipationService
+import flexygames.admin.ParticipationGormService
 import grails.testing.gorm.DomainUnitTest
 import grails.testing.web.controllers.ControllerUnitTest
 import grails.validation.ValidationException
@@ -19,7 +19,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the index action returns the correct model"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * list(_) >> []
             1 * count() >> 0
         }
@@ -53,7 +53,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the save action correctly persists"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * save(_ as Participation)
         }
 
@@ -74,7 +74,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the save action with an invalid instance"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * save(_ as Participation) >> { Participation participation ->
                 throw new ValidationException("Invalid instance", participation.errors)
             }
@@ -93,7 +93,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the show action with a null id"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * get(null) >> null
         }
 
@@ -106,7 +106,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the show action with a valid id"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * get(2) >> new Participation()
         }
 
@@ -119,7 +119,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the edit action with a null id"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * get(null) >> null
         }
 
@@ -132,7 +132,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the edit action with a valid id"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * get(2) >> new Participation()
         }
 
@@ -157,7 +157,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the update action correctly persists"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * save(_ as Participation)
         }
 
@@ -178,7 +178,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the update action with an invalid instance"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * save(_ as Participation) >> { Participation participation ->
                 throw new ValidationException("Invalid instance", participation.errors)
             }
@@ -207,7 +207,7 @@ class ParticipationControllerSpec extends Specification implements ControllerUni
 
     void "Test the delete action with an instance"() {
         given:
-        controller.participationService = Mock(ParticipationService) {
+        controller.participationGormService = Mock(ParticipationGormService) {
             1 * delete(2)
         }
 

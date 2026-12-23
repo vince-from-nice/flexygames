@@ -1,6 +1,6 @@
 package flexygames
 
-import flexygames.admin.ParticipationService
+import flexygames.admin.ParticipationGormService
 import grails.testing.mixin.integration.Integration
 import grails.gorm.transactions.Rollback
 import spock.lang.Specification
@@ -10,7 +10,7 @@ import org.hibernate.SessionFactory
 @Rollback
 class ParticipationServiceSpec extends Specification {
 
-    ParticipationService participationService
+    ParticipationGormService participationGormService
     SessionFactory sessionFactory
 
     private Long setupData() {
@@ -28,14 +28,14 @@ class ParticipationServiceSpec extends Specification {
         setupData()
 
         expect:
-        participationService.get(1) != null
+        participationGormService.get(1) != null
     }
 
     void "test list"() {
         setupData()
 
         when:
-        List<Participation> participationList = participationService.list(max: 2, offset: 2)
+        List<Participation> participationList = participationGormService.list(max: 2, offset: 2)
 
         then:
         participationList.size() == 2
@@ -46,28 +46,28 @@ class ParticipationServiceSpec extends Specification {
         setupData()
 
         expect:
-        participationService.count() == 5
+        participationGormService.count() == 5
     }
 
     void "test delete"() {
         Long participationId = setupData()
 
         expect:
-        participationService.count() == 5
+        participationGormService.count() == 5
 
         when:
-        participationService.delete(participationId)
+        participationGormService.delete(participationId)
         sessionFactory.currentSession.flush()
 
         then:
-        participationService.count() == 4
+        participationGormService.count() == 4
     }
 
     void "test save"() {
         when:
         assert false, "TODO: Provide a valid instance to save"
         Participation participation = new Participation()
-        participationService.save(participation)
+        participationGormService.save(participation)
 
         then:
         participation.id != null
