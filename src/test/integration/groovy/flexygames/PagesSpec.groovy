@@ -304,6 +304,23 @@ class PagesSpec extends Specification {
         path << ['/admin/index'] + ADMIN_CONTROLLERS.collect { "/admin/${it}/index" }
     }
 
+    void "the admin dashboard links every domain screen, including team, session and playground"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+
+        when:
+        def page = get(client, '/admin/index')
+        def links = Jsoup.parse(page.body()).select('a.fx-admin-controller').collect { it.attr('href') }
+
+        then:
+        page.statusCode() == 200
+        links.size() == ADMIN_CONTROLLERS.size()
+        ADMIN_CONTROLLERS.every { name ->
+            links.any { it == "/admin/${name}" || it == "/admin/${name}/index" }
+        }
+    }
+
     void "a player who does not manage the team is sent back from its blog form"() {
         given:
         def client = newClient()

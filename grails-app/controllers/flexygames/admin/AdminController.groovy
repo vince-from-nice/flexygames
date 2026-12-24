@@ -15,11 +15,6 @@ import java.util.regex.Pattern
 @Transactional
 class AdminController {
 
-	private static final List<String> PUBLIC_CONTROLLERS = [
-			'authentification', 'site', 'session', 'player', 'team', 'playground',
-			'manager', 'myself', 'fileUpload', 'push', 'admin'
-	]
-
 	def userStatsService
 	DataSource dataSource
 
@@ -78,7 +73,7 @@ class AdminController {
 
 	private List<Map> adminControllers() {
 		grailsApplication.controllerClasses
-				.findAll { !(it.logicalPropertyName in PUBLIC_CONTROLLERS) }
+				.findAll { it.namespace == 'admin' }
 				.sort { it.logicalPropertyName }
 				.collect { controller ->
 					[
