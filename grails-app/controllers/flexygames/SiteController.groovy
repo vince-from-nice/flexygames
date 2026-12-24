@@ -1,5 +1,7 @@
 package flexygames
 
+import grails.gorm.transactions.Transactional
+
 class SiteController {
 
 	def mailerService
@@ -43,6 +45,37 @@ class SiteController {
 		redirect(action: 'home')
 	}
 	
+	/**
+	 * Stores the language chosen in the header. A logged-in player is written on User,
+	 * so the profile and the notifications follow. An anonymous visitor stays on the session.
+	 */
+	@Transactional
+	def language() {
+		String lang = params.lang
+		if (lang in User.SUPPORTED_LANGUAGES) {
+			session.language = lang
+			User user = request.currentUser
+			if (user) {
+				user.language = lang
+				user.save(flush: true)
+			}
+		}
+		String back = request.getHeader('Referer')
+		boolean sameSite = false
+		if (back) {
+			try {
+				URI uri = new URI(back)
+				sameSite = uri.host && uri.host.equalsIgnoreCase(request.serverName)
+			} catch (ignored) {
+			}
+		}
+		if (sameSite && !back.contains('/site/language')) {
+			redirect(url: back)
+		} else {
+			redirect(action: 'home')
+		}
+	}
+
 	def stats = {
 		def users = User.listRegistered()
 		def teams = top(Team.getAll(), STATS_TEAMS_SIZE) { it.memberships.size() }

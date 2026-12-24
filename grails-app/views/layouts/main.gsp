@@ -71,6 +71,22 @@
             </nav>
 
             <div class="account">
+                <g:set var="fxLang" value="${org.springframework.context.i18n.LocaleContextHolder.locale?.language}" />
+                <g:set var="fxLangCode" value="${fxLang == 'en' ? 'EN' : (fxLang == 'fr' ? 'FR' : (fxLang ?: 'FR').toUpperCase())}" />
+                <details class="lang-menu" id="langMenu">
+                    <summary class="lang-toggle" aria-label="${message(code: 'language.menu')}"
+                        title="${message(code: 'language.menu')}">${fxLangCode}</summary>
+                    <div class="lang-menu-panel">
+                        <a href="${createLink(controller: 'site', action: 'language', params: [lang: 'fr'])}"
+                            class="lang-choice" lang="fr" hreflang="fr" ${fxLang == 'fr' ? 'aria-current="true"' : ''}>
+                            <g:message code="language.fr" />
+                        </a>
+                        <a href="${createLink(controller: 'site', action: 'language', params: [lang: 'en'])}"
+                            class="lang-choice" lang="en" hreflang="en" ${fxLang == 'en' ? 'aria-current="true"' : ''}>
+                            <g:message code="language.en" />
+                        </a>
+                    </div>
+                </details>
                 <details class="theme-menu" id="themeMenu">
                     <summary id="themeToggle" class="theme-toggle" data-label-auto="${message(code: 'theme.auto')}"
                         data-label-light="${message(code: 'theme.light')}"

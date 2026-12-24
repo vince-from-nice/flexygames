@@ -102,10 +102,18 @@ class MyselfController {
 					return
 				}
 			}
+			String previousLanguage = user.language
             user.properties = params
             user.save()
 			user.properties = params
+			if (!(params.language in User.SUPPORTED_LANGUAGES)) {
+				user.language = previousLanguage in User.SUPPORTED_LANGUAGES ? previousLanguage : null
+			}
+			user.clearErrors()
 			if (!user.hasErrors() && user.save()) {
+				if (user.language in User.SUPPORTED_LANGUAGES) {
+					session.language = user.language
+				}
 				flash.message = "${message(code: 'default.updated.message', args: [message(code: 'player.label', default: 'Player'), user.username])}"
 				redirect(action: "myAccount")
 			}
@@ -259,4 +267,5 @@ class MyselfController {
 		flash.message = message(code: 'fx.flash.avatarNotUploaded', args: [flash.message])
 		redirect(action: "myAccount")
 	}
+
 }

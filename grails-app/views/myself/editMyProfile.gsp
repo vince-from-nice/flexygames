@@ -61,6 +61,13 @@
 				<g:select name="yearBirthDate" from="${1950..2012}" value="${playerInstance?.yearBirthDate}" />
 				<p class="field-help"><g:message code="myAccount.profile.yearDate.notes" /></p>
 			</div>
+			<div class="field field-short ${hasErrors(bean: playerInstance, field: 'language', 'error')}">
+				<label for="language"><g:message code="language" /></label>
+				<g:select name="language" from="${flexygames.User.SUPPORTED_LANGUAGES}"
+					value="${playerInstance?.language ?: org.springframework.context.i18n.LocaleContextHolder.locale?.language}"
+					valueMessagePrefix="language" />
+				<p class="field-help"><g:message code="myAccount.profile.language.notes" /></p>
+			</div>
 			<div class="form-actions">
 				<g:actionSubmit class="save" action="updateMyProfile" value="${message(code: 'myAccount.profile.update', default: 'Update')}" />
 				<g:link controller="myself" action="myAccount" class="btn btn-ghost"><g:message code="cancel" default="Cancel" /></g:link>

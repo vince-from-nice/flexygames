@@ -368,6 +368,72 @@ ul {
 	margin-left: auto;
 }
 
+.lang-menu {
+	position: relative;
+	flex: none;
+}
+
+.lang-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 32px;
+	height: 32px;
+	padding: 0 8px;
+	border: 1px solid var(--gray-200);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--gray-700);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	list-style: none;
+	cursor: pointer;
+}
+
+.lang-toggle::-webkit-details-marker {
+	display: none;
+}
+
+.lang-toggle:focus-visible {
+	outline: 2px solid var(--navy-500);
+	outline-offset: 2px;
+}
+
+.lang-menu-panel {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 8px);
+	z-index: 70;
+	min-width: 140px;
+	margin: 0;
+	padding: 6px;
+	background: var(--surface);
+	border: 1px solid var(--gray-200);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+.lang-choice {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: var(--radius-small);
+	color: var(--gray-900);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.lang-choice:hover,
+.lang-choice[aria-current="true"] {
+	background: var(--sky-100);
+	color: var(--text-strong);
+	text-decoration: none;
+}
+
 .account .btn {
 	padding-left: 12px;
 	padding-right: 12px;
@@ -11713,6 +11779,16 @@ body {
 	.site-header .account {
 		flex: none;
 	}
+}
+
+.site-header .lang-toggle {
+	position: relative;
+}
+
+.site-header .lang-toggle::after {
+	content: "";
+	position: absolute;
+	inset: -6px;
 }
 
 /* Theme switch: a small round button, lighter than the account buttons beside it (the touch area stays 44px) */

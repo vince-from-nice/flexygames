@@ -591,6 +591,26 @@ function flexyPlaygroundMap(targetId, places, options) {
 		});
 
 
+		var langMenu = document.getElementById('langMenu');
+		if (langMenu) {
+			document.addEventListener('click', function (event) {
+				if (langMenu.hasAttribute('open') && !langMenu.contains(event.target)) {
+					langMenu.removeAttribute('open');
+				}
+			});
+			document.addEventListener('keydown', function (event) {
+				if (event.key === 'Escape' && langMenu.hasAttribute('open')) {
+					langMenu.removeAttribute('open');
+				}
+			});
+			langMenu.addEventListener('toggle', function () {
+				var themeMenu = document.getElementById('themeMenu');
+				if (langMenu.open && themeMenu) {
+					themeMenu.removeAttribute('open');
+				}
+			});
+		}
+
 		// Session lists: hide the past or the canceled sessions, and keep the choice in a cookie for a year
 		document.querySelectorAll('[data-fx-hide]').forEach(function (button) {
 			button.addEventListener('click', function () {

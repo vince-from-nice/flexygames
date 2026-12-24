@@ -36,21 +36,19 @@ class ForumService {
 			// notify by email users who are watching that session
 			def watches = SessionWatcher.findAllBySession(session)
 			if (watches.size() > 0) {
-				// TODO get Locale from user profile
-				def locale = new Locale("fr")
-				def title = messageSource.getMessage('mails.newComment.title', [user.username].toArray(), locale)
-				def body = messageSource.getMessage('mails.newComment.body', [
-					user.username,
-					'' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id,
-					session].toArray(), locale)
-				body = body.replace("BODY_STRING", comment.text)
 				def watchers = watches*.user.findAll { it && it.id != user.id }
-				notificationService.notify(watches*.user, title, body,
-						messageSource.getMessage('push.comment.title', [user.username] as Object[], LocaleContextHolder.locale),
-						comment.text,
-						'/session/show/' + session.id,
-						false,
-						watchers)
+				notificationService.notify(
+						users: watches*.user,
+						pushUsers: watchers,
+						mailTitle: 'mails.newComment.title',
+						mailTitleArgs: [user.username],
+						mailBody: 'mails.newComment.body',
+						mailBodyArgs: [user.username, '' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id, session],
+						mailReplace: [BODY_STRING: comment.text],
+						pushTitle: 'push.comment.title',
+						pushTitleArgs: [user.username],
+						pushBodyText: comment.text,
+						url: '/session/show/' + session.id)
 			}
 		} else {
 			throw new Exception(errorText(comment.errors))

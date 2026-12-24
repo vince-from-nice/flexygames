@@ -53,6 +53,11 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	Boolean notifyByEmail = true
 	Boolean notifyByPush = true
 
+	// Preferred language for the site, the mails and the push messages: fr or en.
+	// Null means the player has not chosen yet: the site then follows the session, then the browser.
+	String language
+	public static final List<String> SUPPORTED_LANGUAGES = ['fr', 'en']
+
 	int scoreInCurrentSession // transient
 	Membership membershipInCurrentSession // transient
 	SortedSet<Team> teamsInCurrentSession = new TreeSet<Team>() // transient
@@ -141,6 +146,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		guest(nullable: true)
 		notifyByEmail(nullable: true)
 		notifyByPush(nullable: true)
+		language(nullable: true, blank: true, inList: SUPPORTED_LANGUAGES)
     }
 
 	///////////////////////////////////////////////////////////////////////////

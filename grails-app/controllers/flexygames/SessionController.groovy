@@ -449,14 +449,15 @@ class SessionController {
 			flash.message = message(code: 'fx.flash.carpoolRequestSaved')
 			def link = '' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id + '#fx-carpool'
 			def place = ride.pickupLocation?.trim()
-			def mailBody = place
-					? message(code: 'mail.carpoolRequest.bodyWithPlace', args: [enquirer.username, link, session.toString(), place])
-					: message(code: 'mail.carpoolRequest.body', args: [enquirer.username, link, session.toString()])
-			notificationService.notify(session.approvedParticipants.findAll { it?.id != enquirer?.id },
-					message(code: 'mail.carpoolRequest.title'), mailBody,
-					message(code: 'push.carpool.title'),
-					message(code: 'push.carpool.body', args: [enquirer.username, session.toString()]),
-					'/session/show/' + session.id + '#fx-carpool')
+			notificationService.notify(
+					users: session.approvedParticipants.findAll { it?.id != enquirer?.id },
+					mailTitle: 'mail.carpoolRequest.title',
+					mailBody: place ? 'mail.carpoolRequest.bodyWithPlace' : 'mail.carpoolRequest.body',
+					mailBodyArgs: place ? [enquirer.username, link, session.toString(), place] : [enquirer.username, link, session.toString()],
+					pushTitle: 'push.carpool.title',
+					pushBody: 'push.carpool.body',
+					pushBodyArgs: [enquirer.username, session.toString()],
+					url: '/session/show/' + session.id + '#fx-carpool')
 		}
 		redirect(action: "show", id: session.id)
 	}

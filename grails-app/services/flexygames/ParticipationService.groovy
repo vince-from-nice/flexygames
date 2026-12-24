@@ -142,47 +142,40 @@ class ParticipationService {
 		// Email notification
 		///////////////////////////////////////////////////////////////////////////////////////////
 
-		// TODO get Locale from user profile
-		def locale = new Locale("en","Us")
-		def pushLocale = LocaleContextHolder.locale
-		def statusLabel = messageSource.getMessage('participation.status.' + participation.statusCode, [] as Object[], pushLocale)
+		def statusLabel = [message: 'participation.status.' + participation.statusCode]
+		def sessionUrl = '' + grailsApplication.config.grails.serverURL + '/session/show/' + participation.session.id
 
 		// If the status update has not been performed by user itself, notify him by email
 		if (updater != participation.player) {
-			def title = messageSource.getMessage('mail.statusUpdateNotification.title', [
-				messageSource.getMessage("participation.status." + participation.statusCode, [].toArray(), locale), 
-				participation.session
-			].toArray(), locale)
-			def body = messageSource.getMessage('mail.statusUpdateNotification.body', [
-				updater.username,
-				'' + grailsApplication.config.grails.serverURL + '/session/show/' + participation.session.id,
-				participation.session,
-				messageSource.getMessage("participation.status." + participation.statusCode, [].toArray(), locale),
-				participation.session.group.defaultTeams.first()
-			].toArray(), locale)
-			body = body.replace("USER_LOG", participation.userLog)
-			notificationService.notify([participation.player], title, body,
-					messageSource.getMessage('push.status.title', [statusLabel] as Object[], pushLocale),
-					messageSource.getMessage('push.status.body', [updater.username, participation.session.toString()] as Object[], pushLocale),
-					'/session/show/' + participation.session.id)
+			notificationService.notify(
+					users: [participation.player],
+					mailTitle: 'mail.statusUpdateNotification.title',
+					mailTitleArgs: [statusLabel, participation.session],
+					mailBody: 'mail.statusUpdateNotification.body',
+					mailBodyArgs: [updater.username, sessionUrl, participation.session, statusLabel, participation.session.group.defaultTeams.first()],
+					mailReplace: [USER_LOG: participation.userLog],
+					pushTitle: 'push.status.title',
+					pushTitleArgs: [statusLabel],
+					pushBody: 'push.status.body',
+					pushBodyArgs: [updater.username, participation.session.toString()],
+					url: '/session/show/' + participation.session.id)
 		}
 
 		// If a non manager user change its status from APPROVED to DECLINED, notify managers by email
 		if ((oldStatusCode == Participation.Status.APPROVED.code || oldStatusCode == Participation.Status.APPROVED_EXTRA.code)
 			&& newStatus == Participation.Status.DECLINED.code && !participation.session.isManagedBy(updater.username)) {
-			def title = messageSource.getMessage('mail.statusUpdateNotificationForManager.title', 
-				[updater.username, participation.session].toArray(), locale)
-			def body = messageSource.getMessage('mail.statusUpdateNotificationForManager.body', [
-				updater.username,
-				'' + grailsApplication.config.grails.serverURL + '/session/show/' + participation.session.id,
-				participation.session,
-				messageSource.getMessage("participation.status." + participation.statusCode, [].toArray(), locale)
-			].toArray(), locale)
-			body = body.replace("USER_LOG", participation.userLog)
-			notificationService.notify(participation.session.managers, title, body,
-					messageSource.getMessage('push.status.manager.title', [updater.username] as Object[], pushLocale),
-					messageSource.getMessage('push.status.manager.body', [updater.username, statusLabel, participation.session.toString()] as Object[], pushLocale),
-					'/session/show/' + participation.session.id)
+			notificationService.notify(
+					users: participation.session.managers,
+					mailTitle: 'mail.statusUpdateNotificationForManager.title',
+					mailTitleArgs: [updater.username, participation.session],
+					mailBody: 'mail.statusUpdateNotificationForManager.body',
+					mailBodyArgs: [updater.username, sessionUrl, participation.session, statusLabel],
+					mailReplace: [USER_LOG: participation.userLog],
+					pushTitle: 'push.status.manager.title',
+					pushTitleArgs: [updater.username],
+					pushBody: 'push.status.manager.body',
+					pushBodyArgs: [updater.username, statusLabel, participation.session.toString()],
+					url: '/session/show/' + participation.session.id)
 		}
 
 		///////////////////////////////////////////////////////////////////////////////////////////

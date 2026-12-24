@@ -1,7 +1,6 @@
 package flexygames
 
 import grails.gorm.transactions.Transactional
-import org.springframework.context.MessageSource
 
 @Transactional
 class ReminderService {
@@ -9,8 +8,6 @@ class ReminderService {
 	//static transactional = false
 	
 	def grailsApplication
-	
-	MessageSource messageSource
 	
 	def notificationService
 
@@ -37,31 +34,24 @@ class ReminderService {
 							pending << participation.player
 						}
 					}
-					// TODO get Locale from user profile
-					def locale = new Locale("fr")
 					def team = session.group.defaultTeams.first()
 					def updateUrl= grailsApplication.config.grails.serverURL + '/session/updateFromMail/' + session.id
 					def sessionUrl= grailsApplication.config.grails.serverURL + '/session/show/' + session.id
 					def teamUrl = grailsApplication.config.grails.serverURL + '/team/show/' + team.id
-					// there was an issue with variables replacement, need to retest
-					def title = messageSource.getMessage("mail.requestNotification.title", [] as Object[], locale)
-					def body = messageSource.getMessage("mail.requestNotification.body", [] as Object[], locale)
-					body = body.replace("{0}", updateUrl)
-					body = body.replace("{1}", sessionUrl)
-					body = body.replace("{2}", session.toString())
-					body = body.replace("{3}", teamUrl)
-					body = body.replace("{4}", team.toString())
-					title = title.replace("{0}", session.group.toString())
-					//def body = grailsApplication.getMainContext().getMessage("mail.requestNotification.body", null, "", LCH.getLocale())
-					//def body = getApplicationTagLib().message(code:'mail.requestNotification.body', bodyArgs)
 					if (pending.isEmpty()) {
 						log.info "Ok nothing to do, no player need to be reminded"
 					}
-					notificationService.notify(pending, title, body,
-							messageSource.getMessage('push.reminder.title', [session.toString()] as Object[], locale),
-							messageSource.getMessage('push.reminder.body', [] as Object[], locale),
-							'/session/show/' + session.id,
-							true)
+					notificationService.notify(
+							users: pending,
+							mailTitle: 'mail.requestNotification.title',
+							mailTitleArgs: [session.group.toString()],
+							mailBody: 'mail.requestNotification.body',
+							mailBodyArgs: [updateUrl, sessionUrl, session.toString(), teamUrl, team.toString()],
+							pushTitle: 'push.reminder.title',
+							pushTitleArgs: [session.toString()],
+							pushBody: 'push.reminder.body',
+							url: '/session/show/' + session.id,
+							urgent: true)
 					reminder.jobExecuted = true
 					reminder.save()
 				}
