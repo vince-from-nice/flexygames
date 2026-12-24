@@ -33,22 +33,18 @@ class ForumService {
 		comment.text = cleanText(comment.text, html)
 		if (comment.save()) {
 			user.commentCounter = (user.commentCounter ?: 0) + 1
-			// notify by email users who are watching that session
-			def watches = SessionWatcher.findAllBySession(session)
-			if (watches.size() > 0) {
-				def watchers = watches*.user.findAll { it && it.id != user.id }
+			// Notify the other players watching that session, by mail and by push
+			def watchers = SessionWatcher.findAllBySession(session)*.user.findAll { it && it.id != user.id }
+			if (watchers) {
 				notificationService.notify(
-						users: watches*.user,
-						pushUsers: watchers,
-						mailTitle: 'mails.newComment.title',
-						mailTitleArgs: [user.username],
-						mailBody: 'mails.newComment.body',
-						mailBodyArgs: [user.username, '' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id, session],
-						mailReplace: [BODY_STRING: comment.text],
-						pushTitle: 'push.comment.title',
-						pushTitleArgs: [user.username],
-						pushBodyText: comment.text,
-						url: '/session/show/' + session.id)
+						users: watchers,
+						url: '/session/show/' + session.id,
+						title: 'notification.comment.title',
+						titleArgs: [user: user.username],
+						body: 'notification.comment.body',
+						bodyArgs: [user: user.username, sessionName: session.toString()],
+						bodyForMail: 'notification.comment.mailBody',
+						bodyForMailArgs: [user: user.username, sessionName: session.toString(), comment: comment.text])
 			}
 		} else {
 			throw new Exception(errorText(comment.errors))

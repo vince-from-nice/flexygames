@@ -447,17 +447,12 @@ class SessionController {
 			flash.error = message(code: 'fx.flash.carpoolRequestNotSaved') + ride.errors
 		} else {
 			flash.message = message(code: 'fx.flash.carpoolRequestSaved')
-			def link = '' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id + '#fx-carpool'
-			def place = ride.pickupLocation?.trim()
 			notificationService.notify(
 					users: session.approvedParticipants.findAll { it?.id != enquirer?.id },
-					mailTitle: 'mail.carpoolRequest.title',
-					mailBody: place ? 'mail.carpoolRequest.bodyWithPlace' : 'mail.carpoolRequest.body',
-					mailBodyArgs: place ? [enquirer.username, link, session.toString(), place] : [enquirer.username, link, session.toString()],
-					pushTitle: 'push.carpool.title',
-					pushBody: 'push.carpool.body',
-					pushBodyArgs: [enquirer.username, session.toString()],
-					url: '/session/show/' + session.id + '#fx-carpool')
+					url: '/session/show/' + session.id + '#fx-carpool',
+					title: 'notification.carpool.title',
+					body: 'notification.carpool.body',
+					bodyArgs: [user: enquirer.username, sessionName: session.toString()])
 		}
 		redirect(action: "show", id: session.id)
 	}

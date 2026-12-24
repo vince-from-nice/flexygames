@@ -318,14 +318,13 @@ class ManagerController {
 		}
 		notificationService.notify(
 				users: players,
-				mailTitle: 'mail.cancelSession.title',
-				mailBody: 'mail.cancelSession.body',
-				mailBodyArgs: ['' + grailsApplication.config.grails.serverURL + '/session/show/' + sessionInstance.id,
-							   sessionInstance, sessionInstance.cancelationUser,
-							   sessionInstance.cancelationDate, sessionInstance.cancelationLog],
-				pushTitle: 'push.cancel.title',
-				pushBodyText: sessionInstance.cancelationLog ?: sessionInstance.toString(),
 				url: '/session/show/' + sessionInstance.id,
+				title: 'notification.cancelSession.title',
+				titleArgs: [user: user.username],
+				body: 'notification.cancelSession.body',
+				bodyArgs: [user: user.username,
+						   cancelDate: new SimpleDateFormat('yyyy-MM-dd HH:mm').format(sessionInstance.cancelationDate),
+						   explication: sessionInstance.cancelationLog ?: ''],
 				urgent: true)
 		flash.message = message(code: 'management.session.cancelSuccess')
 		redirect(controller:"session", action: "show", id: sessionInstance.id)
@@ -611,18 +610,11 @@ class ManagerController {
 		info = Jsoup.clean(info, Safelist.basic())
 		int mailed = notificationService.notify(
 				users: players,
-				mailTitle: 'mail.customizedMessage.title',
-				mailTitleArgs: [user.username],
-				mailBody: 'mail.customizedMessage.body',
-				mailBodyArgs: [user.username,
-							   '' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id,
-							   session,
-							   session.group.defaultTeams.first()],
-				mailReplace: [BODY_STRING: info],
-				pushTitle: 'push.message.title',
-				pushTitleArgs: [user.username],
-				pushBodyText: info,
-				url: '/session/show/' + session.id)
+				url: '/session/show/' + session.id,
+				title: 'notification.customizedMessage.title',
+				titleArgs: [user: user.username],
+				body: 'notification.customizedMessage.body',
+				bodyArgs: [user: user.username, team: session.group.defaultTeams.first(), message: info])
 		flash.message = message(code: 'fx.flash.mailSentTo', args: [mailed])
 		redirect(controller:"session", action: "show", id: session.id)
 	}
@@ -644,17 +636,14 @@ class ManagerController {
 			flash.error = message(code: 'fx.flash.noApprovedToMail')
 			return redirect(controller:"session", action: "show", id: session.id)
 		}
-		def startHour = new SimpleDateFormat("HH:mm").format(session.date)
 		int mailed = notificationService.notify(
 				users: session.approvedParticipants,
-				mailTitle: 'mail.goGoGoMessage.title',
-				mailBody: 'mail.goGoGoMessage.body',
-				mailBodyArgs: ['' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id,
-							   session, startHour, session.locationLabel() ?: ''],
-				pushTitle: 'push.gogogo.title',
-				pushBody: 'push.gogogo.body',
-				pushBodyArgs: [session.toString(), startHour],
 				url: '/session/show/' + session.id,
+				title: 'notification.gogogoMessage.title',
+				body: 'notification.gogogoMessage.body',
+				bodyArgs: [sessionName: session.toString(),
+						   date: new SimpleDateFormat('HH:mm').format(session.date),
+						   playground: session.locationLabel() ?: ''],
 				urgent: true)
 		flash.message = message(code: 'fx.flash.mailSentTo', args: [mailed])
 		redirect(controller:"session", action: "show", id: session.id)
@@ -754,16 +743,12 @@ class ManagerController {
 		}		
 		if (composition.save()) {
 			flash.message = message(code: 'fx.flash.compositionUpdated')
-			def link = '' + grailsApplication.config.grails.serverURL + '/session/show/' + composition.session.id + '#compo-' + composition.id
 			notificationService.notify(
 					users: composition.session.approvedParticipants.findAll { it?.id != user.id },
-					mailTitle: 'mail.composition.title',
-					mailBody: 'mail.composition.body',
-					mailBodyArgs: [user.username, link, composition.session.toString()],
-					pushTitle: 'push.composition.title',
-					pushBody: 'push.composition.body',
-					pushBodyArgs: [user.username, composition.session.toString()],
-					url: '/session/show/' + composition.session.id + '#compo-' + composition.id)
+					url: '/session/show/' + composition.session.id + '#compo-' + composition.id,
+					title: 'notification.composition.title',
+					body: 'notification.composition.body',
+					bodyArgs: [user: user.username, sessionName: composition.session.toString()])
 		} else {
 			flash.error = message(code: 'fx.flash.compositionNotUpdated')
 		}
@@ -890,16 +875,12 @@ class ManagerController {
 		}
 		if (round.save()) {
 			flash.message = message(code: 'fx.flash.roundUpdated')
-			def link = '' + grailsApplication.config.grails.serverURL + '/session/show/' + session.id + '#fx-sheet-' + round.id
 			notificationService.notify(
 					users: session.approvedParticipants.findAll { it?.id != user.id },
-					mailTitle: 'mail.round.title',
-					mailBody: 'mail.round.body',
-					mailBodyArgs: [user.username, link, session.toString()],
-					pushTitle: 'push.round.title',
-					pushBody: 'push.round.body',
-					pushBodyArgs: [user.username, session.toString()],
-					url: '/session/show/' + session.id + '#fx-sheet-' + round.id)
+					url: '/session/show/' + session.id + '#fx-sheet-' + round.id,
+					title: 'notification.round.title',
+					body: 'notification.round.body',
+					bodyArgs: [user: user.username, sessionName: session.toString()])
 		} else flash.error = message(code: 'fx.flash.roundNotUpdated', args: [round.errors])
 		redirect(uri: "/session/show/" + session.id + "#fx-sheet-" + round.id)
 	}
@@ -1128,16 +1109,13 @@ class ManagerController {
 		}
 		// If the save was a creation and the user wants to mail members...
 		if (!params.id && params.mailAllMembers) {
-			def link = createLink(controller: 'team', action: 'displayBlogEntry', id: be.id, absolute: true)
 			int mailed = notificationService.notify(
 					users: team.members,
-					mailTitleText: be.title,
-					mailBody: 'mails.newBlogEntry.body',
-					mailBodyArgs: [user.username, team, link],
-					pushTitleText: be.title,
-					pushBody: 'push.blog.body',
-					pushBodyArgs: [user.username, team.toString()],
-					url: link)
+					url: '/team/displayBlogEntry/' + be.id,
+					title: 'notification.blog.title',
+					titleArgs: [blogEntryTitle: be.title],
+					body: 'notification.blog.body',
+					bodyArgs: [user: user.username, team: team.toString()])
 			flash.message = message(code: 'fx.flash.blogSavedAndMailed', args: [mailed])
 		}
 		redirect(controller:"team", action: "show", id: team.id)

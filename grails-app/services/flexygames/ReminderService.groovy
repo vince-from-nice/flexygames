@@ -35,22 +35,22 @@ class ReminderService {
 						}
 					}
 					def team = session.group.defaultTeams.first()
-					def updateUrl= grailsApplication.config.grails.serverURL + '/session/updateFromMail/' + session.id
-					def sessionUrl= grailsApplication.config.grails.serverURL + '/session/show/' + session.id
-					def teamUrl = grailsApplication.config.grails.serverURL + '/team/show/' + team.id
 					if (pending.isEmpty()) {
 						log.info "Ok nothing to do, no player need to be reminded"
 					}
 					notificationService.notify(
 							users: pending,
-							mailTitle: 'mail.requestNotification.title',
-							mailTitleArgs: [session.group.toString()],
-							mailBody: 'mail.requestNotification.body',
-							mailBodyArgs: [updateUrl, sessionUrl, session.toString(), teamUrl, team.toString()],
-							pushTitle: 'push.reminder.title',
-							pushTitleArgs: [session.toString()],
-							pushBody: 'push.reminder.body',
 							url: '/session/show/' + session.id,
+							title: 'notification.reminder.title',
+							titleArgs: [sessionName: session.toString()],
+							body: 'notification.reminder.body',
+							bodyForMail: 'notification.reminder.mailBody',
+							bodyForMailArgs: [
+									updateUrl: grailsApplication.config.grails.serverURL + '/session/updateFromMail/' + session.id,
+									sessionUrl: grailsApplication.config.grails.serverURL + '/session/show/' + session.id,
+									sessionName: session.toString(),
+									teamUrl: grailsApplication.config.grails.serverURL + '/team/show/' + team.id,
+									team: team.toString()],
 							urgent: true)
 					reminder.jobExecuted = true
 					reminder.save()

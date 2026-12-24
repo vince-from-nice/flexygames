@@ -19,44 +19,43 @@ class NotificationServiceSpec extends Specification {
         when:
         int count = service.notify(
                 users: [emailOnly, pushOnly, both, neither],
-                mailTitle: 'mail.title',
-                mailBody: 'mail.body',
-                pushTitle: 'push.title',
-                pushBody: 'push.body',
                 url: '/session/show/4',
+                title: 'notification.title',
+                body: 'notification.body',
                 urgent: true)
 
         then:
         count == 2
         mailed*.addresses == [['mail@flexygames.test', 'both@flexygames.test']]
-        mailed*.title == ['fr:mail.title']
-        pushed == [[users: ['push', 'both'], title: 'fr:push.title', body: 'fr:push.body', url: 'http://localhost/session/show/4', urgent: true]]
+        mailed*.title == ['fr:notification.title']
+        mailed*.body == ['fr:notification.body<br><br>fr:mail.detailsLink:http://localhost/session/show/4']
+        pushed == [[users: ['push', 'both'], title: 'fr:notification.title', body: 'fr:notification.body', url: 'http://localhost/session/show/4', urgent: true]]
     }
 
-    void "a comment mails its author and pushes the other watchers"() {
+    void "a comment mails the watchers with the comment and pushes them without it"() {
         given:
         def mailed = []
         def pushed = []
         NotificationService service = service(mailed, pushed)
-        User author = new User(username: 'author', email: 'author@flexygames.test')
-        User watcher = new User(username: 'watcher', email: 'watcher@flexygames.test', notifyByEmail: false)
+        User mailWatcher = new User(username: 'mailWatcher', email: 'mail@flexygames.test')
+        User pushWatcher = new User(username: 'pushWatcher', email: 'push@flexygames.test', notifyByEmail: false)
 
         when:
         int count = service.notify(
-                users: [author, watcher],
-                pushUsers: [watcher],
-                mailTitle: 'mail.title',
-                mailBody: 'mail.body',
-                mailReplace: [BODY_STRING: 'Hello'],
-                pushTitle: 'push.title',
-                pushBodyText: 'Hello',
-                url: '/session/show/4')
+                users: [mailWatcher, pushWatcher],
+                url: '/session/show/4',
+                title: 'notification.comment.title',
+                titleArgs: [user: 'author'],
+                body: 'notification.comment.body',
+                bodyArgs: [user: 'author', sessionName: 'Match'],
+                bodyForMail: 'notification.comment.mailBody',
+                bodyForMailArgs: [user: 'author', sessionName: 'Match', comment: 'Hello'])
 
         then:
         count == 1
-        mailed*.addresses == [['author@flexygames.test']]
-        mailed*.body == ['fr:mail.body Hello']
-        pushed == [[users: ['watcher'], title: 'fr:push.title', body: 'Hello', url: 'http://localhost/session/show/4', urgent: false]]
+        mailed*.addresses == [['mail@flexygames.test']]
+        mailed*.body == ['fr:notification.comment.mailBody:author:Match:Hello<br><br>fr:mail.detailsLink:http://localhost/session/show/4']
+        pushed == [[users: ['mailWatcher', 'pushWatcher'], title: 'fr:notification.comment.title:author', body: 'fr:notification.comment.body:author:Match', url: 'http://localhost/session/show/4', urgent: false]]
     }
 
     void "each language receives its own mail and push"() {
@@ -70,32 +69,40 @@ class NotificationServiceSpec extends Specification {
         when:
         int count = service.notify(
                 users: [french, english],
-                mailTitle: 'mail.title',
-                mailTitleArgs: [[message: 'participation.status.APPROVED']],
-                mailBody: 'mail.body',
-                pushTitle: 'push.title',
-                pushBody: 'push.body',
-                url: '/session/show/4')
+                url: '/session/show/4',
+                title: 'notification.status.title',
+                titleArgs: [status: [message: 'participation.status.APPROVED']],
+                body: 'notification.status.body',
+                bodyArgs: [user: 'lea', status: [message: 'participation.status.APPROVED'], sessionName: 'Match'])
 
         then:
         count == 2
         mailed.collect { it.language }.sort() == ['en', 'fr']
-        mailed.find { it.language == 'fr' }.title == 'fr:mail.title:fr:participation.status.APPROVED'
-        mailed.find { it.language == 'en' }.title == 'en:mail.title:en:participation.status.APPROVED'
+        mailed.find { it.language == 'fr' }.title == 'fr:notification.status.title:fr:participation.status.APPROVED'
+        mailed.find { it.language == 'en' }.title == 'en:notification.status.title:en:participation.status.APPROVED'
         pushed.collect { it.users }.flatten().sort() == ['lea', 'sam']
-        pushed.find { it.users == ['lea'] }.title == 'fr:push.title'
-        pushed.find { it.users == ['sam'] }.title == 'en:push.title'
+        pushed.find { it.users == ['lea'] }.title == 'fr:notification.status.title:fr:participation.status.APPROVED'
+        pushed.find { it.users == ['sam'] }.title == 'en:notification.status.title:en:participation.status.APPROVED'
     }
 
     private NotificationService service(List mailed, List pushed) {
         NotificationService service = new NotificationService()
+        service.grailsApplication = [config: [grails: [serverURL: 'http://localhost']]]
+        Map patterns = [
+                'mail.detailsLink'              : '{url}',
+                'notification.comment.title'    : '{user}',
+                'notification.comment.body'     : '{user}:{sessionName}',
+                'notification.comment.mailBody' : '{user}:{sessionName}:{comment}',
+                'notification.status.title'     : '{status}',
+                'notification.status.body'      : '{user}:{status}:{sessionName}'
+        ]
         service.messageSource = new MessageSource() {
             String getMessage(String code, Object[] args, String defaultMessage, Locale locale) {
-                defaultMessage
+                String pattern = patterns[code]
+                locale.language + ':' + code + (pattern ? ':' + pattern : '')
             }
             String getMessage(String code, Object[] args, Locale locale) {
-                String text = ([locale.language, code] + (args ?: []).toList()).join(':')
-                code == 'mail.body' ? text + ' BODY_STRING' : text
+                getMessage(code, args, code, locale)
             }
             String getMessage(MessageSourceResolvable resolvable, Locale locale) {
                 resolvable.codes ? resolvable.codes[0] : ''
@@ -105,7 +112,6 @@ class NotificationServiceSpec extends Specification {
             mailed << [addresses: addresses, title: title, body: body, language: locale?.language]
         }]
         service.webPushService = [
-                absolute   : { String url -> 'http://localhost' + url },
                 notifyUsers: { users, title, body, url, urgent = false ->
                     pushed << [users: users*.username, title: title, body: body, url: url, urgent: urgent]
                 }

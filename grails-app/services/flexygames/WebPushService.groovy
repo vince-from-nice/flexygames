@@ -84,7 +84,7 @@ class WebPushService implements DisposableBean {
     }
 
     /**
-     * @param url a site path such as /session/show/4, or an absolute URL
+     * @param url the absolute URL built by NotificationService
      * @param urgent asks the phone to show the notification sooner (a reminder, a cancellation)
      */
     void notifyUsers(Collection users, String title, String body, String url, boolean urgent = false) {
@@ -93,7 +93,7 @@ class WebPushService implements DisposableBean {
             if (!ids) return
             String safeTitle = plainText(title, 80) ?: 'FlexyGames'
             String safeBody = plainText(body, 180)
-            String safeUrl = absolute(url)
+            String safeUrl = url ?: '/'
             String payload = JsonOutput.toJson([title: safeTitle, body: safeBody, url: safeUrl, icon: ICON])
             Runnable task = {
                 try {
@@ -135,16 +135,6 @@ class WebPushService implements DisposableBean {
         } catch (Exception e) {
             log.warn("Web Push skipped: ${e.message}")
         }
-    }
-
-    String absolute(String url) {
-        if (!url) return '/'
-        if (url.startsWith('http://') || url.startsWith('https://')) return url
-        String path = url.startsWith('/') ? url : '/' + url
-        def configured = grailsApplication?.config?.grails?.serverURL
-        String base = configured instanceof CharSequence ? configured.toString().trim() : ''
-        if (!base || base == 'null') return path
-        (base.endsWith('/') ? base.substring(0, base.length() - 1) : base) + path
     }
 
     static Map<String, String> generateKeys() {

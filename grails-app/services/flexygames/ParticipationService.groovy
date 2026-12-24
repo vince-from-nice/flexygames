@@ -143,39 +143,28 @@ class ParticipationService {
 		///////////////////////////////////////////////////////////////////////////////////////////
 
 		def statusLabel = [message: 'participation.status.' + participation.statusCode]
-		def sessionUrl = '' + grailsApplication.config.grails.serverURL + '/session/show/' + participation.session.id
 
-		// If the status update has not been performed by user itself, notify him by email
+		// If the status update has not been performed by user itself, notify him
 		if (updater != participation.player) {
 			notificationService.notify(
 					users: [participation.player],
-					mailTitle: 'mail.statusUpdateNotification.title',
-					mailTitleArgs: [statusLabel, participation.session],
-					mailBody: 'mail.statusUpdateNotification.body',
-					mailBodyArgs: [updater.username, sessionUrl, participation.session, statusLabel, participation.session.group.defaultTeams.first()],
-					mailReplace: [USER_LOG: participation.userLog],
-					pushTitle: 'push.status.title',
-					pushTitleArgs: [statusLabel],
-					pushBody: 'push.status.body',
-					pushBodyArgs: [updater.username, participation.session.toString()],
-					url: '/session/show/' + participation.session.id)
+					url: '/session/show/' + participation.session.id,
+					title: 'notification.status.title',
+					titleArgs: [status: statusLabel],
+					body: 'notification.status.body',
+					bodyArgs: [user: updater.username, status: statusLabel, sessionName: participation.session.toString()])
 		}
 
-		// If a non manager user change its status from APPROVED to DECLINED, notify managers by email
+		// If a non manager user change its status from APPROVED to DECLINED, notify managers
 		if ((oldStatusCode == Participation.Status.APPROVED.code || oldStatusCode == Participation.Status.APPROVED_EXTRA.code)
 			&& newStatus == Participation.Status.DECLINED.code && !participation.session.isManagedBy(updater.username)) {
 			notificationService.notify(
 					users: participation.session.managers,
-					mailTitle: 'mail.statusUpdateNotificationForManager.title',
-					mailTitleArgs: [updater.username, participation.session],
-					mailBody: 'mail.statusUpdateNotificationForManager.body',
-					mailBodyArgs: [updater.username, sessionUrl, participation.session, statusLabel],
-					mailReplace: [USER_LOG: participation.userLog],
-					pushTitle: 'push.status.manager.title',
-					pushTitleArgs: [updater.username],
-					pushBody: 'push.status.manager.body',
-					pushBodyArgs: [updater.username, statusLabel, participation.session.toString()],
-					url: '/session/show/' + participation.session.id)
+					url: '/session/show/' + participation.session.id,
+					title: 'notification.status.manager.title',
+					titleArgs: [user: updater.username, status: statusLabel],
+					body: 'notification.status.manager.body',
+					bodyArgs: [user: updater.username, status: statusLabel, sessionName: participation.session.toString()])
 		}
 
 		///////////////////////////////////////////////////////////////////////////////////////////
