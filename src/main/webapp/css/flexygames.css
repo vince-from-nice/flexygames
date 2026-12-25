@@ -5366,6 +5366,11 @@ html:has(.fx-jump) .fx-anchor {
 		background: transparent;
 	}
 
+	/* The sessions list is already in the bottom bar */
+	.fx-home .fx-all-sessions {
+		display: none;
+	}
+
 	.fx-head-nav {
 		flex-wrap: wrap;
 		width: 100%;
@@ -11755,11 +11760,14 @@ body {
 	overflow-wrap: anywhere;
 }
 
-/* Phones: the header stays on one line (logo, theme switch, avatar); on a very narrow screen the logo shrinks instead of pushing the buttons under it */
+/* Phones: the header stays on one line (logo, language, theme, Connexion or avatar).
+   Tighter side padding and a slightly smaller Connexion leave more room for the logo. */
 @media (max-width: 759px) {
 	.site-header .header-bar {
 		flex-wrap: nowrap;
-		gap: 8px;
+		gap: 6px;
+		padding-left: 8px;
+		padding-right: 8px;
 	}
 
 	.site-header .brand {
@@ -11778,6 +11786,13 @@ body {
 
 	.site-header .account {
 		flex: none;
+		gap: 6px;
+	}
+
+	.site-header .account .btn-ghost {
+		padding: 8px;
+		border: 0;
+		font-size: 0.85rem;
 	}
 }
 
