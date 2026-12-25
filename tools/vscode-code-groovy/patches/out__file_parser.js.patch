@@ -1,0 +1,62 @@
+--- /tmp/code-groovy-orig/extracted/extension/out/file_parser.js	2026-10-19 19:12:50.000000000 +0200
++++ /home/turman/Repositories/flexygames/tools/vscode-code-groovy/extension/out/file_parser.js	2026-12-25 22:28:08.969430233 +0100
+@@ -26,12 +26,20 @@
+                 };
+                 blocks = [...blocks, block];
+             }
++            else if (lineParse.isAFieldBlock()) {
++                blocks = [...blocks, {
++                    name: lineParse.getBlockName("field"),
++                    start_line: index,
++                    type: "field",
++                    end_line: index
++                }];
++            }
+         });
+         return this.getPermitedBlocks(blocks);
+     }
+     getPermitedBlocks(blocks) {
+         return blocks.filter((block) => ((block.end_line || block.end_line === 0) &&
+-            _.includes(["def", "class", "closure"], block.type) &&
++            _.includes(["def", "class", "closure", "field"], block.type) &&
+             !!block.name));
+     }
+     dependences() {
+@@ -58,7 +66,8 @@
+  * Methods with optional modifiers, return type (including generics like List<Map>),
+  * name, parameter list, and opening brace.
+  */
+-const functionRegEx = /^\s*(?:(?:public|private|protected|static)\s+)*(?:def|[A-Za-z_][\w.]*(?:\s*<[^>{;]+>)?)\s+([A-Za-z_]\w*)\s*\([^;{]*\)\s*\{/;
++const functionRegEx = /^\s*(?:(?:public|private|protected|static|final|synchronized|abstract)\s+)*(?:def|[A-Za-z_][\w.]*(?:\s*<[^>{;]+>)?)\s+([A-Za-z_]\w*)\s*\([^)]*\)\s*(?:throws\s+[\w$.,\s]+)?\s*\{/;
++const fieldRegEx = /^\s*(?:(?:public|private|protected|static|final|transient)\s+)*(?:def|[A-Za-z_][\w.]*(?:\s*<[^>{;]+>)?(?:\[\])?)\s+([A-Za-z_]\w*)\s*(?:=|;|$)/;
+ const dependeceRegEx = /def+\s+.*Service/i;
+ class LineParse {
+     constructor(line) { this.line = line; }
+@@ -70,6 +79,16 @@
+         }
+         return this.line.match(functionRegEx);
+     }
++    isAFieldBlock() {
++        if (this.isAClassBlock() || this.isAClosureBlock() || this.isAFunctionBlock()) {
++            return false;
++        }
++        const trimmed = this.line.trim();
++        if (!trimmed || trimmed.startsWith("package ") || trimmed.startsWith("import ") || trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("@")) {
++            return false;
++        }
++        return fieldRegEx.test(this.line);
++    }
+     isDependenceInjection() {
+         return this.line.match(dependeceRegEx);
+     }
+@@ -102,6 +121,10 @@
+             const match = this.line.match(functionRegEx);
+             return match ? match[1] : undefined;
+         }
++        if (blockType == "field") {
++            const match = this.line.match(fieldRegEx);
++            return match ? match[1] : undefined;
++        }
+         return undefined;
+     }
+ }

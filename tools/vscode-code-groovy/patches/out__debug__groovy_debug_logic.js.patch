@@ -1,0 +1,117 @@
+--- /tmp/code-groovy-orig/extracted/extension/out/debug/groovy_debug_logic.js	2026-10-19 19:12:50.000000000 +0200
++++ /home/turman/Repositories/flexygames/tools/vscode-code-groovy/extension/out/debug/groovy_debug_logic.js	2026-12-25 22:28:08.965430191 +0100
+@@ -467,20 +467,108 @@
+     }
+     return result;
+ }
++const BUILD_OUTPUT_SOURCE_CACHE = new Map();
++const GRAILS_APP_SOURCE_DIRS = [
++    'controllers',
++    'domain',
++    'services',
++    'taglib',
++    'jobs',
++    'init',
++    'utils',
++    'conf'
++];
+ /** Gradle/Grails copies resources under `bin/default` (and sometimes `bin/main`); JDT may open those instead of `grails-app`. */
+ function remapGradleBuildOutputToSource(filePath) {
+-    if (!filePath || !/[/\\]bin([/\\]default|[/\\]main)([/\\])/i.test(filePath)) {
++    if (!filePath) {
+         return filePath;
+     }
+-    const candidate = filePath.replace(/([/\\])bin([/\\])(?:default|main)([/\\])/g, '$1');
+-    if (candidate === filePath) {
++    const normalized = filePath.replace(/\\/g, '/');
++    const match = /^(.*)\/bin\/(main|test|default|integrationTest)\/(.+)$/i.exec(normalized);
++    if (!match) {
+         return filePath;
+     }
++    const projectRoot = match[1];
++    const outputKind = match[2].toLowerCase();
++    const relative = match[3];
++    const cacheKey = `${projectRoot}|${outputKind}|${relative}`;
++    if (BUILD_OUTPUT_SOURCE_CACHE.has(cacheKey)) {
++        return BUILD_OUTPUT_SOURCE_CACHE.get(cacheKey);
++    }
++    const mapped = resolveBuildOutputSource(projectRoot, outputKind, relative) || filePath;
++    BUILD_OUTPUT_SOURCE_CACHE.set(cacheKey, mapped);
++    return mapped;
++}
++function resolveBuildOutputSource(projectRoot, outputKind, relative) {
++    const preserved = path.join(projectRoot, relative);
++    if (isUsableSourceFile(preserved)) {
++        return preserved;
++    }
++    for (const root of sourceRootsForBuildOutput(projectRoot, outputKind)) {
++        const candidate = path.join(root, relative);
++        if (isUsableSourceFile(candidate)) {
++            return candidate;
++        }
++    }
++    return findSourceByRelativeSuffix(projectRoot, relative);
++}
++function sourceRootsForBuildOutput(projectRoot, outputKind) {
++    if (outputKind === 'test' || outputKind === 'integrationtest') {
++        return [
++            path.join(projectRoot, 'src', 'test', 'groovy'),
++            path.join(projectRoot, 'src', 'test', 'unit', 'groovy'),
++            path.join(projectRoot, 'src', 'test', 'integration', 'groovy'),
++            path.join(projectRoot, 'src', 'integration-test', 'groovy'),
++            path.join(projectRoot, 'src', 'test', 'java'),
++            path.join(projectRoot, 'src', 'integration-test', 'java')
++        ];
++    }
++    const roots = GRAILS_APP_SOURCE_DIRS.map(dir => path.join(projectRoot, 'grails-app', dir));
++    roots.push(path.join(projectRoot, 'src', 'main', 'groovy'), path.join(projectRoot, 'src', 'main', 'java'));
++    return roots;
++}
++function findSourceByRelativeSuffix(projectRoot, relative) {
++    const suffix = relative.replace(/\\/g, '/');
++    const hits = [];
++    for (const baseName of ['grails-app', 'src']) {
++        collectFilesEndingWith(path.join(projectRoot, baseName), suffix, hits);
++        if (hits.length > 1) {
++            return undefined;
++        }
++    }
++    return hits[0];
++}
++function collectFilesEndingWith(dir, suffix, hits) {
++    if (!fs.existsSync(dir) || hits.length > 1) {
++        return;
++    }
++    let entries;
+     try {
+-        return fs.existsSync(candidate) ? candidate : filePath;
++        entries = fs.readdirSync(dir, { withFileTypes: true });
+     }
+     catch {
+-        return filePath;
++        return;
++    }
++    for (const entry of entries) {
++        const full = path.join(dir, entry.name);
++        if (entry.isDirectory()) {
++            collectFilesEndingWith(full, suffix, hits);
++            if (hits.length > 1) {
++                return;
++            }
++            continue;
++        }
++        if (full.replace(/\\/g, '/').endsWith(`/${suffix}`) && isUsableSourceFile(full)) {
++            hits.push(full);
++        }
++    }
++}
++function isUsableSourceFile(filePath) {
++    try {
++        return fs.existsSync(filePath) && fs.statSync(filePath).isFile() && !/[/\\]bin[/\\]/i.test(filePath);
++    }
++    catch {
++        return false;
+     }
+ }
+ //# sourceMappingURL=groovy_debug_logic.js.map
+\ Pas de fin de ligne à la fin du fichier

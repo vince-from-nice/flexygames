@@ -1,0 +1,63 @@
+--- /tmp/code-groovy-orig/extracted/extension/out/groovy/symbol_parser.js	2026-10-19 19:12:50.000000000 +0200
++++ /home/turman/Repositories/flexygames/tools/vscode-code-groovy/extension/out/groovy/symbol_parser.js	2026-12-25 22:28:08.965430191 +0100
+@@ -20,7 +20,10 @@
+ const METHOD_LINE_RE = new RegExp(`^\\s*${ANNOTATIONS}(?:(?:${MODIFIER}\\s+)*${TYPE_PARAMETERS}${RETURN_TYPE}|(?:${MODIFIER}\\s+)*${MODIFIER})\\s+(${IDENTIFIER})\\s*\\(`, 'd');
+ const FIELD_LINE_RE = /^\s*(?:(?:public|protected|private|static|final)\s+)*([A-Z][A-Za-z0-9_]*)\s+([a-zA-Z_]\w*)\s*(?:=|;|$)/;
+ const SERVICE_INJECT_RE = /^\s*def\s+([a-z][A-Za-z0-9_]*Service)\s*(?:=|;|$)/;
++const DEF_FIELD_RE = /^\s*def\s+([A-Za-z_]\w*)\s*(?:=(?!\s*\{)|;|$)/;
++const CLOSURE_FIELD_RE = /^\s*(?:(?:public|protected|private|static|final)\s+)*def\s+([A-Za-z_]\w*)\s*=\s*\{/;
+ const TYPED_FIELD_RE = /^\s*(?:(?:public|protected|private|static|final)\s+)*([A-Z][A-Za-z0-9_]*)\s+([a-zA-Z_]\w*)\s*=/;
++const PRIMITIVE_FIELD_RE = /^\s*(?:(?:public|protected|private|static|final|transient)\s+)*(?:boolean|byte|char|short|int|long|float|double)\s+([A-Za-z_]\w*)\s*(?:=|;|$)/;
+ function splitTypeList(raw) {
+     if (!raw) {
+         return [];
+@@ -149,6 +152,30 @@
+             }
+             continue;
+         }
++        const closureMatch = line.match(CLOSURE_FIELD_RE);
++        if (closureMatch && isClassMemberLine(i)) {
++            methods.push({
++                name: closureMatch[1],
++                line: i,
++                column: line.indexOf(closureMatch[1]),
++                classFqn: currentClassFqn,
++                sourcePath
++            });
++            continue;
++        }
++        const defFieldMatch = line.match(DEF_FIELD_RE);
++        if (defFieldMatch && isClassMemberLine(i)) {
++            const fieldName = defFieldMatch[1];
++            fields.push({
++                name: fieldName,
++                typeName: "def",
++                line: i,
++                column: line.indexOf(fieldName),
++                classFqn: currentClassFqn,
++                classMember: true
++            });
++            continue;
++        }
+         const serviceMatch = line.match(SERVICE_INJECT_RE);
+         if (serviceMatch) {
+             const serviceName = serviceMatch[1];
+@@ -177,6 +204,18 @@
+                 classFqn: currentClassFqn,
+                 classMember: isClassMemberLine(i)
+             });
++            continue;
++        }
++        const primitiveField = line.match(PRIMITIVE_FIELD_RE);
++        if (primitiveField && isClassMemberLine(i)) {
++            fields.push({
++                typeName: "primitive",
++                name: primitiveField[1],
++                line: i,
++                column: line.indexOf(primitiveField[1]),
++                classFqn: currentClassFqn,
++                classMember: true
++            });
+         }
+     }
+     if (classes.length === 0 && (methods.length > 0 || fields.length > 0)) {

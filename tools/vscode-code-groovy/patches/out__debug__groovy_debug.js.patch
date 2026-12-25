@@ -1,0 +1,49 @@
+--- /tmp/code-groovy-orig/extracted/extension/out/debug/groovy_debug.js	2026-10-19 19:12:50.000000000 +0200
++++ /home/turman/Repositories/flexygames/tools/vscode-code-groovy/extension/out/debug/groovy_debug.js	2026-12-25 22:28:08.957430107 +0100
+@@ -460,13 +460,27 @@
+         if (!(await ensureJavaDebugger())) {
+             throw new Error('Debugger for Java is not installed.');
+         }
+-        const port = await vscode.window.withProgress({
++        const session = await vscode.window.withProgress({
+             location: vscode.ProgressLocation.Notification,
+             title: 'Starting Java debug adapter…'
+         }, () => waitForJavaDebugPort());
+-        return new vscode.DebugAdapterInlineImplementation(new groovy_debug_adapter_1.GroovyJavaDebugAdapter(port));
++        return new vscode.DebugAdapterInlineImplementation(new groovy_debug_adapter_1.GroovyJavaDebugAdapter(session.port, session.host, session.authToken));
+     }
+ }
++function parseDebugSessionDescriptor(session) {
++    if (typeof session === 'number' && session > 0) {
++        return { port: session, host: '127.0.0.1' };
++    }
++    if (session && typeof session === 'object') {
++        const port = Number(session.port);
++        if (Number.isInteger(port) && port > 0) {
++            const host = typeof session.host === 'string' && session.host.trim() ? session.host.trim() : '127.0.0.1';
++            const authToken = typeof session.authToken === 'string' && session.authToken ? session.authToken : undefined;
++            return { port, host, authToken };
++        }
++    }
++    return undefined;
++}
+ async function waitForJavaDebugPort() {
+     const redhat = vscode.extensions.getExtension('redhat.java');
+     const javaDebug = vscode.extensions.getExtension(groovy_debug_logic_1.JAVA_DEBUG_EXTENSION_ID);
+@@ -489,11 +503,12 @@
+                 continue;
+             }
+             try {
+-                const port = await vscode.commands.executeCommand(name);
+-                if (typeof port === 'number' && port > 0) {
+-                    return port;
++                const session = await vscode.commands.executeCommand(name, JSON.stringify({ protocolVersion: 2 }));
++                const descriptor = parseDebugSessionDescriptor(session);
++                if (descriptor) {
++                    return descriptor;
+                 }
+-                lastError = new Error(`${name} returned ${String(port)}`);
++                lastError = new Error(`${name} returned ${String(session)}`);
+             }
+             catch (error) {
+                 lastError = error instanceof Error ? error : new Error(String(error));

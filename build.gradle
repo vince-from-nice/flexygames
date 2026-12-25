@@ -19,6 +19,8 @@ apply plugin: 'eclipse'
 apply plugin: 'war'
 apply plugin: 'org.apache.grails.gradle.grails-web'
 apply plugin: 'org.apache.grails.gradle.grails-gsp'
+// Grails 7 applies this in afterEvaluate; VS Code/Code Groovy may already have resolved compileClasspath by then.
+apply plugin: 'io.spring.dependency-management'
 
 repositories {
     mavenCentral()
@@ -84,8 +86,23 @@ tasks.named('bootWar') {
     archiveFileName = 'flexygames.war'
 }
 
+def codeGroovyDebugLaunch = gradle.startParameter.allInitScripts.any { script ->
+    script.name.contains('code-groovy-jdwp')
+}
+
 tasks.named('bootRun', JavaExec) {
     systemProperty 'spring.profiles.active', System.getProperty('spring.profiles.active')
+    if (codeGroovyDebugLaunch) {
+        // Code Groovy 0.4.0 looks up task path "bootRun", but Gradle uses ":bootRun",
+        // so its init script never injects JDWP. Open the debug port ourselves.
+        doFirst {
+            if (!(jvmArgs ?: []).any { it?.toString()?.contains('jdwp') }) {
+                jvmArgs '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005'
+            }
+        }
+        // Keep a single debuggee JVM: DevTools restart would otherwise drop the JDWP session.
+        systemProperty 'spring.devtools.restart.enabled', 'false'
+    }
 }
 
 sourceSets {

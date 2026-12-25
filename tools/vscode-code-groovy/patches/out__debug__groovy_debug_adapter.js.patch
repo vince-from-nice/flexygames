@@ -1,0 +1,246 @@
+--- /tmp/code-groovy-orig/extracted/extension/out/debug/groovy_debug_adapter.js	2026-10-19 19:12:50.000000000 +0200
++++ /home/turman/Repositories/flexygames/tools/vscode-code-groovy/extension/out/debug/groovy_debug_adapter.js	2026-12-25 22:28:08.957430107 +0100
+@@ -39,11 +39,13 @@
+ const vscode = __importStar(require("vscode"));
+ const groovy_debug_logic_1 = require("./groovy_debug_logic");
+ const groovy_debug_eval_logic_1 = require("./groovy_debug_eval_logic");
++const groovy_breakpoint_bind_1 = require("./groovy_breakpoint_bind");
+ class GroovyJavaDebugAdapter {
+-    constructor(port, host = '127.0.0.1') {
++    constructor(port, host = '127.0.0.1', authToken) {
+         this.output = new vscode.EventEmitter();
+         this.buffer = Buffer.alloc(0);
+         this.outgoingSeq = 1000000;
++        this.adapterSeqBase = 1000000;
+         this.pending = new Map();
+         this.queue = [];
+         this.connected = false;
+@@ -51,10 +53,16 @@
+         this.variablesRequestRef = new Map();
+         this.javaMessageChain = Promise.resolve();
+         this.paramsFallbackUnavailable = false;
++        this.stubToGroovy = new Map();
++        this.groovyStubPaths = new Map();
++        this.authToken = authToken;
+         this.onDidSendMessage = this.output.event;
+         this.socket = net.connect({ port, host });
+         this.socket.on('connect', () => {
+             this.connected = true;
++            if (this.authToken) {
++                this.socket.write(`JavaDebug-Auth: ${this.authToken}\r\n\r\n`);
++            }
+             for (const message of this.queue) {
+                 this.write(message);
+             }
+@@ -78,6 +86,10 @@
+             void this.answerEvaluate(dap);
+             return;
+         }
++        if (dap.type === 'request' && dap.command === 'setBreakpoints') {
++            void this.answerSetBreakpoints(dap);
++            return;
++        }
+         if (dap.type === 'request' && dap.command === 'scopes' && typeof dap.arguments?.frameId === 'number') {
+             this.frameId = dap.arguments.frameId;
+             this.cachedRoots = undefined;
+@@ -95,6 +107,109 @@
+         this.socket.destroy();
+         this.output.dispose();
+     }
++    async answerSetBreakpoints(dap) {
++        const requestedPath = dap.arguments?.source?.path;
++        const sourcePath = (0, groovy_debug_logic_1.remapGradleBuildOutputToSource)(requestedPath) || requestedPath;
++        if (sourcePath && dap.arguments?.source) {
++            dap.arguments.source.path = sourcePath;
++            dap.arguments.source.name = path.basename(sourcePath);
++        }
++        const breakpoints = Array.isArray(dap.arguments?.breakpoints) ? dap.arguments.breakpoints : [];
++        if (!(0, groovy_breakpoint_bind_1.isGroovySourcePath)(sourcePath)) {
++            this.sendToJava(dap);
++            return;
++        }
++        let binding;
++        try {
++            binding = (0, groovy_breakpoint_bind_1.bindGroovyBreakpoints)(sourcePath, breakpoints);
++        }
++        catch {
++            binding = undefined;
++        }
++        const groovyPath = path.resolve(binding?.groovyPath || sourcePath);
++        const previousStubs = this.groovyStubPaths.get(groovyPath) || [];
++        if (!binding) {
++            await this.clearStubBreakpoints(previousStubs, dap.arguments);
++            this.groovyStubPaths.delete(groovyPath);
++            this.sendToJava(dap);
++            return;
++        }
++        for (const [stubPath, mappedGroovy] of binding.stubToGroovy) {
++            this.stubToGroovy.set(stubPath, mappedGroovy);
++        }
++        const currentStubs = binding.groups.map((group) => group.stubPath);
++        await this.clearStubBreakpoints(previousStubs.filter((stubPath) => !currentStubs.includes(stubPath)), dap.arguments);
++        this.groovyStubPaths.set(groovyPath, currentStubs);
++        if (!breakpoints.length) {
++            this.respond(dap, true, { breakpoints: [] });
++            return;
++        }
++        const responsesByStub = new Map();
++        for (const group of binding.groups) {
++            const unique = [];
++            const seen = new Set();
++            for (const breakpoint of group.breakpoints) {
++                const key = `${breakpoint.line}:${breakpoint.column ?? ''}`;
++                if (seen.has(key)) {
++                    continue;
++                }
++                seen.add(key);
++                unique.push(breakpoint);
++            }
++            const response = await this.javaRequest('setBreakpoints', {
++                ...dap.arguments,
++                source: {
++                    ...(dap.arguments.source || {}),
++                    path: group.stubPath,
++                    name: path.basename(group.stubPath)
++                },
++                breakpoints: unique
++            }, 15000);
++            responsesByStub.set(group.stubPath, response);
++        }
++        const merged = binding.resolved.map((item) => {
++            if (!item.stubPath) {
++                return {
++                    verified: false,
++                    line: item.line,
++                    message: 'No compiled Groovy bytecode for this line'
++                };
++            }
++            const response = responsesByStub.get(item.stubPath);
++            const javaBreakpoints = response?.body?.breakpoints || [];
++            const match = javaBreakpoints.find((breakpoint) => breakpoint.line === item.line) || javaBreakpoints[0];
++            if (!match) {
++                return {
++                    verified: false,
++                    line: item.line,
++                    message: response?.message || 'Java debugger did not bind this Groovy breakpoint'
++                };
++            }
++            return {
++                ...match,
++                line: item.line,
++                source: {
++                    ...(match.source || dap.arguments.source || {}),
++                    path: binding.groovyPath,
++                    name: path.basename(binding.groovyPath)
++                }
++            };
++        });
++        this.respond(dap, true, { breakpoints: merged });
++    }
++    async clearStubBreakpoints(stubPaths, originalArgs) {
++        for (const stubPath of stubPaths) {
++            await this.javaRequest('setBreakpoints', {
++                ...(originalArgs || {}),
++                source: {
++                    ...((originalArgs && originalArgs.source) || {}),
++                    path: stubPath,
++                    name: path.basename(stubPath)
++                },
++                breakpoints: []
++            }, 15000);
++        }
++    }
+     async answerEvaluate(dap) {
+         const expression = typeof dap.arguments?.expression === 'string' ? dap.arguments.expression : '';
+         const frameId = typeof dap.arguments?.frameId === 'number' ? dap.arguments.frameId : this.frameId;
+@@ -162,9 +277,24 @@
+     onData(chunk) {
+         this.buffer = Buffer.concat([this.buffer, chunk]);
+         for (const message of this.takeMessages()) {
+-            this.javaMessageChain = this.javaMessageChain.then(() => this.onJavaMessage(message));
++            if (this.consumeAdapterResponse(message)) {
++                continue;
++            }
++            this.javaMessageChain = this.javaMessageChain.then(() => this.onJavaMessage(message)).catch(() => undefined);
+         }
+     }
++    consumeAdapterResponse(message) {
++        if (message.type !== 'response' || typeof message.request_seq !== 'number') {
++            return false;
++        }
++        if (this.pending.has(message.request_seq)) {
++            const pending = this.pending.get(message.request_seq);
++            this.pending.delete(message.request_seq);
++            pending?.resolve(message);
++            return true;
++        }
++        return message.request_seq >= this.adapterSeqBase;
++    }
+     takeMessages() {
+         const messages = [];
+         while (true) {
+@@ -214,6 +344,9 @@
+                 && Array.isArray(message.body?.variables)) {
+                 message.body.variables = await this.withGrailsImplicits(message.body.variables, pending.frameId);
+             }
++            if (Array.isArray(message.body?.variables)) {
++                message.body.variables = await this.unwrapLazyVariables(message.body.variables);
++            }
+         }
+         this.rewriteDebugSources(message);
+         this.output.fire(message);
+@@ -233,7 +366,8 @@
+         if (!src?.path) {
+             return;
+         }
+-        const mapped = (0, groovy_debug_logic_1.remapGradleBuildOutputToSource)(src.path);
++        const fromStub = (0, groovy_breakpoint_bind_1.remapBoundSourcePath)(src.path, this.stubToGroovy);
++        const mapped = (0, groovy_debug_logic_1.remapGradleBuildOutputToSource)(fromStub);
+         if (mapped === src.path) {
+             return;
+         }
+@@ -315,7 +449,43 @@
+     }
+     async loadVars(variablesReference) {
+         const response = await this.javaRequest('variables', { variablesReference });
+-        return asNodes(response.body?.variables || []);
++        const variables = await this.unwrapLazyVariables(response.body?.variables || []);
++        return asNodes(variables);
++    }
++    async unwrapLazyVariables(variables) {
++        const unwrapped = [];
++        for (const variable of variables) {
++            unwrapped.push(await this.unwrapLazyVariable(variable));
++        }
++        return unwrapped;
++    }
++    async unwrapLazyVariable(variable) {
++        if (!variable?.presentationHint?.lazy || !variable.variablesReference) {
++            return variable;
++        }
++        const response = await this.javaRequest('variables', {
++            variablesReference: variable.variablesReference
++        }, 5000);
++        const children = Array.isArray(response.body?.variables) ? response.body.variables : [];
++        if (response.success === false || children.length !== 1) {
++            return variable;
++        }
++        const resolved = children[0] || {};
++        const presentationHint = {
++            ...(variable.presentationHint || {}),
++            ...(resolved.presentationHint || {})
++        };
++        delete presentationHint.lazy;
++        return {
++            ...variable,
++            value: resolved.value ?? variable.value,
++            type: resolved.type || variable.type,
++            variablesReference: resolved.variablesReference || 0,
++            namedVariables: resolved.namedVariables ?? variable.namedVariables,
++            indexedVariables: resolved.indexedVariables ?? variable.indexedVariables,
++            evaluateName: resolved.evaluateName || variable.evaluateName,
++            presentationHint: Object.keys(presentationHint).length ? presentationHint : undefined
++        };
+     }
+     evaluate(expression, timeoutMs = 1500) {
+         if (!this.frameId) {

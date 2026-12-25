@@ -1,0 +1,54 @@
+--- /tmp/code-groovy-orig/extracted/extension/out/groovy_document_symbol_provider.js	2026-10-19 19:12:50.000000000 +0200
++++ /home/turman/Repositories/flexygames/tools/vscode-code-groovy/extension/out/groovy_document_symbol_provider.js	2026-12-25 22:28:08.969430233 +0100
+@@ -32,30 +32,30 @@
+         return result;
+     };
+ })();
+-var __importDefault = (this && this.__importDefault) || function (mod) {
+-    return (mod && mod.__esModule) ? mod : { "default": mod };
+-};
+ Object.defineProperty(exports, "__esModule", { value: true });
+ const vscode = __importStar(require("vscode"));
+-const file_parser_1 = __importDefault(require("./file_parser"));
++const symbol_parser_1 = require("./groovy/symbol_parser");
+ class GoDocumentSymbolProvider {
+     provideDocumentSymbols(document, token) {
+-        let fileText = document.getText();
+-        let symbol_informations = new file_parser_1.default(fileText).symbol_informations();
+-        return symbol_informations.map((symbol_information) => {
+-            const { name, type, start_line, end_line } = symbol_information;
+-            const symbolKinds = {
+-                "class": vscode.SymbolKind.Class,
+-                "def": vscode.SymbolKind.Function,
+-                "closure": vscode.SymbolKind.Method,
+-                "public": vscode.SymbolKind.Function,
+-                "private": vscode.SymbolKind.Function,
+-                "protected": vscode.SymbolKind.Function
+-            };
+-            var rage = new vscode.Range(new vscode.Position(start_line, 0), new vscode.Position(end_line, 0));
+-            return new vscode.SymbolInformation(name, symbolKinds[type], rage);
+-        });
++        const parsed = (0, symbol_parser_1.parseDocumentSymbols)(document.getText(), document.uri.fsPath);
++        const symbols = [];
++        for (const cls of parsed.classes) {
++            symbols.push(toSymbol(cls.simpleName, vscode.SymbolKind.Class, cls.line, cls.endLine));
++        }
++        for (const field of parsed.fields) {
++            if (field.classMember === false) {
++                continue;
++            }
++            symbols.push(toSymbol(field.name, vscode.SymbolKind.Field, field.line, field.line));
++        }
++        for (const method of parsed.methods) {
++            symbols.push(toSymbol(method.name, vscode.SymbolKind.Method, method.line, method.line));
++        }
++        return symbols;
+     }
+ }
++function toSymbol(name, kind, startLine, endLine) {
++    const range = new vscode.Range(new vscode.Position(startLine, 0), new vscode.Position(endLine, 0));
++    return new vscode.SymbolInformation(name, kind, range);
++}
+ exports.default = GoDocumentSymbolProvider;
+-//# sourceMappingURL=groovy_document_symbol_provider.js.map
+\ Pas de fin de ligne à la fin du fichier
