@@ -30,7 +30,7 @@
     </tr>
     <tr class="prop">
         <td valign="top" class="name"><g:message code="birthYear" default="Birth Year" /></td>
-        <td valign="top" class="value">${playerInstance?.yearBirthDate}</td>
+        <td valign="top" class="value">${playerInstance?.yearBirthDate ?: '–'}</td>
     </tr>
     <tr class="prop">
         <td valign="top" class="name"><g:message code="language" /></td>

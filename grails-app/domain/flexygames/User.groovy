@@ -118,7 +118,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
         phoneNumber(nullable: true, blank: true)
         company(nullable: true, blank: true)
 		city(nullable: true, blank: true)
-        yearBirthDate(nullable: true, range:1950..2012)
+        yearBirthDate(nullable: true, range: 1950..Calendar.getInstance().get(Calendar.YEAR))
         registrationDate(nullable: false)
 		avatarName(nullable: true, blank: false)
         memberships(nullable: true)

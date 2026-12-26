@@ -103,9 +103,16 @@ class MyselfController {
 				}
 			}
 			String previousLanguage = user.language
+			// An empty choice means the player left the year unspecified.
+			if (!params.yearBirthDate) {
+				params.yearBirthDate = null
+			}
             user.properties = params
             user.save()
 			user.properties = params
+			if (!params.yearBirthDate) {
+				user.yearBirthDate = null
+			}
 			if (!(params.language in User.SUPPORTED_LANGUAGES)) {
 				user.language = previousLanguage in User.SUPPORTED_LANGUAGES ? previousLanguage : null
 			}

@@ -270,6 +270,44 @@ class PagesSpec extends Specification {
         location(response).contains('/authentification/login')
     }
 
+    void "the profile form leaves the birth year empty until the player chooses one"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Integer previousYear = User.withNewTransaction { User.findByUsername('turman').yearBirthDate }
+        User.withNewTransaction {
+            User user = User.findByUsername('turman')
+            user.yearBirthDate = null
+            user.save(flush: true, failOnError: true)
+        }
+
+        when:
+        def page = Jsoup.parse(get(client, '/myself/editMyProfile').body())
+        def select = page.selectFirst('select[name=yearBirthDate]')
+        def selected = select.select('option[selected]')
+        def form = page.selectFirst('form')
+        def fields = form.formData().collect { [it.key(), it.value()] }
+        def saved = post(client, '/myself/updateMyProfile', fields)
+        def account = Jsoup.parse(get(client, '/myself/myAccount').body())
+
+        then:
+        select != null
+        select.selectFirst('option')?.attr('value') == ''
+        selected.size() <= 1
+        (selected ? selected.first().attr('value') : select.selectFirst('option').attr('value')) == ''
+        select.select('option').last().attr('value') == String.valueOf(Calendar.instance.get(Calendar.YEAR))
+        saved.statusCode() == 302
+        User.withNewTransaction { User.findByUsername('turman').yearBirthDate } == null
+        account.select('td.name').find { it.text() in ['Birth year', 'Année de naissance'] }?.nextElementSibling()?.text() == '–'
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.findByUsername('turman')
+            user.yearBirthDate = previousYear
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
     void "a seed user signs in and opens a private page"() {
         given:
         def client = newClient()

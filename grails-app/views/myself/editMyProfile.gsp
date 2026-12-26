@@ -58,7 +58,8 @@
 			</div>
 			<div class="field field-short ${hasErrors(bean: playerInstance, field: 'yearBirthDate', 'error')}">
 				<label for="yearBirthDate"><g:message code="yearDate" default="Birth Date" /></label>
-				<g:select name="yearBirthDate" from="${1950..2012}" value="${playerInstance?.yearBirthDate}" />
+				<g:select name="yearBirthDate" from="${1950..Calendar.getInstance().get(Calendar.YEAR)}" value="${playerInstance?.yearBirthDate}"
+					noSelection="${['': message(code: 'myAccount.profile.yearDate.none')]}" />
 				<p class="field-help"><g:message code="myAccount.profile.yearDate.notes" /></p>
 			</div>
 			<div class="field field-short ${hasErrors(bean: playerInstance, field: 'language', 'error')}">
