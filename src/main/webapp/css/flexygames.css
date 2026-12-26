@@ -6571,7 +6571,7 @@ html:has(.fx-jump) .fx-anchor {
 
 .fx-admin-tools {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 16px;
 	align-items: stretch;
 }
@@ -6625,6 +6625,28 @@ html:has(.fx-jump) .fx-anchor {
 	cursor: not-allowed;
 }
 
+.fx-admin-page .fx-card .fx-hint + .fx-hint {
+	margin-top: 6px;
+}
+
+.fx-admin-inactive-list {
+	max-height: 28rem;
+	margin: 16px 0 0;
+	overflow: auto;
+}
+
+.fx-admin-inactive-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-top: 18px;
+}
+
+.fx-admin-inactive-actions .fx-form {
+	margin: 0;
+}
+
 .fx-admin-controllers {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -6667,12 +6689,6 @@ html:has(.fx-jump) .fx-anchor {
 	color: var(--navy-700);
 	font-size: 0.95rem;
 	font-weight: 700;
-}
-
-@media (max-width: 980px) {
-	.fx-admin-tools {
-		grid-template-columns: 1fr 1fr;
-	}
 }
 
 @media (max-width: 759px) {

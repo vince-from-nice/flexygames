@@ -236,7 +236,8 @@ class PagesSpec extends Specification {
         location(response).contains('/authentification/unauthorized')
 
         where:
-        path << ['/admin/index', '/admin/user/index', '/admin/role/edit/1', '/admin/setting/index', '/admin/pushSubscription/index']
+        path << ['/admin/index', '/admin/user/index', '/admin/role/edit/1', '/admin/setting/index', '/admin/pushSubscription/index',
+                 '/admin/previewInactiveUsers?months=12']
     }
 
     void "a visitor who is not signed in is asked to sign in before posting a blog comment"() {
@@ -319,6 +320,25 @@ class PagesSpec extends Specification {
         ADMIN_CONTROLLERS.every { name ->
             links.any { it == "/admin/${name}" || it == "/admin/${name}/index" }
         }
+    }
+
+    void "the admin dashboard offers a preview of inactive accounts before any deletion"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+
+        when:
+        def dashboard = get(client, '/admin/index')
+        def preview = get(client, '/admin/previewInactiveUsers?months=12')
+        def invalid = get(client, '/admin/previewInactiveUsers?months=0')
+
+        then:
+        dashboard.statusCode() == 200
+        dashboard.body().contains('previewInactiveUsers')
+        preview.statusCode() == 200
+        preview.body().contains('/admin/index') || preview.body().contains('deleteInactiveUsers')
+        invalid.statusCode() == 302
+        location(invalid).contains('/admin/index')
     }
 
     void "a player who does not manage the team is sent back from its blog form"() {

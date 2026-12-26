@@ -225,6 +225,19 @@
 						<g:message code="admin.refreshAllPlayersCounters.submit" />
 					</g:link>
 				</section>
+
+				<section class="fx-card">
+					<h3 class="fx-card-title"><g:message code="admin.inactiveUsers.title" /></h3>
+					<p class="fx-hint"><g:message code="admin.inactiveUsers.hint" /></p>
+					<g:form controller="admin" action="previewInactiveUsers" method="get" class="fx-form">
+						<div class="fx-field">
+							<label for="inactiveUserMonths"><g:message code="admin.inactiveUsers.months" /></label>
+							<g:field type="number" name="months" id="inactiveUserMonths"
+								value="${params.months ?: 3}" min="1" max="1200" required="required" />
+						</div>
+						<input type="submit" class="btn btn-primary" value="${message(code: 'admin.inactiveUsers.preview')}" />
+					</g:form>
+				</section>
 			</div>
 		</section>
 

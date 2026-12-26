@@ -16,7 +16,10 @@ import java.util.regex.Pattern
 class AdminController {
 
 	def userStatsService
+	def userCleanupService
 	DataSource dataSource
+
+	static allowedMethods = [deleteInactiveUsers: 'POST']
 
 	def index() {
 		dashboardModel()
@@ -61,6 +64,36 @@ class AdminController {
 		} else {
 			flash.message = message(code: 'fx.flash.groupSaved', args: [newGroup.name])
 		}
+		return redirect(controller: 'admin', action: 'index')
+	}
+
+	def previewInactiveUsers() {
+		Integer months = userCleanupService.parseMonths(params.months)
+		if (months == null) {
+			flash.error = message(code: 'admin.inactiveUsers.invalidMonths',
+					args: [userCleanupService.MIN_MONTHS, userCleanupService.MAX_MONTHS])
+			return redirect(controller: 'admin', action: 'index')
+		}
+		List<User> users = userCleanupService.findInactiveUsers(months, request.currentUser)
+		Calendar calendar = Calendar.instance
+		calendar.add(Calendar.MONTH, -months)
+		render view: 'inactiveUsers', model: [
+				months   : months,
+				cutoff   : calendar.time,
+				users    : users,
+				userCount: users.size()
+		]
+	}
+
+	def deleteInactiveUsers() {
+		Integer months = userCleanupService.parseMonths(params.months)
+		if (months == null) {
+			flash.error = message(code: 'admin.inactiveUsers.invalidMonths',
+					args: [userCleanupService.MIN_MONTHS, userCleanupService.MAX_MONTHS])
+			return redirect(controller: 'admin', action: 'index')
+		}
+		int deleted = userCleanupService.deleteInactiveUsers(months, request.currentUser)
+		flash.message = message(code: 'admin.inactiveUsers.deleted', args: [deleted])
 		return redirect(controller: 'admin', action: 'index')
 	}
 
