@@ -163,19 +163,6 @@ function parseDocumentSymbols(text, sourcePath, maskedText = (0, text_scan_logic
             });
             continue;
         }
-        const defFieldMatch = line.match(DEF_FIELD_RE);
-        if (defFieldMatch && isClassMemberLine(i)) {
-            const fieldName = defFieldMatch[1];
-            fields.push({
-                name: fieldName,
-                typeName: "def",
-                line: i,
-                column: line.indexOf(fieldName),
-                classFqn: currentClassFqn,
-                classMember: true
-            });
-            continue;
-        }
         const serviceMatch = line.match(SERVICE_INJECT_RE);
         if (serviceMatch) {
             const serviceName = serviceMatch[1];
@@ -188,6 +175,19 @@ function parseDocumentSymbols(text, sourcePath, maskedText = (0, text_scan_logic
                 column: column >= 0 ? column : 0,
                 classFqn: currentClassFqn,
                 classMember: isClassMemberLine(i)
+            });
+            continue;
+        }
+        const defFieldMatch = line.match(DEF_FIELD_RE);
+        if (defFieldMatch && isClassMemberLine(i)) {
+            const fieldName = defFieldMatch[1];
+            fields.push({
+                name: fieldName,
+                typeName: "def",
+                line: i,
+                column: line.indexOf(fieldName),
+                classFqn: currentClassFqn,
+                classMember: true
             });
             continue;
         }

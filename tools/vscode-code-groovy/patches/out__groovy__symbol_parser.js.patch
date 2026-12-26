@@ -1,5 +1,5 @@
 --- /tmp/code-groovy-orig/extracted/extension/out/groovy/symbol_parser.js	2026-10-19 19:12:50.000000000 +0200
-+++ /home/turman/Repositories/flexygames/tools/vscode-code-groovy/extension/out/groovy/symbol_parser.js	2026-12-25 22:28:08.965430191 +0100
++++ /home/turman/Repositories/flexygames/tools/vscode-code-groovy/extension/out/groovy/symbol_parser.js	2026-12-26 20:59:27.008194564 +0100
 @@ -20,7 +20,10 @@
  const METHOD_LINE_RE = new RegExp(`^\\s*${ANNOTATIONS}(?:(?:${MODIFIER}\\s+)*${TYPE_PARAMETERS}${RETURN_TYPE}|(?:${MODIFIER}\\s+)*${MODIFIER})\\s+(${IDENTIFIER})\\s*\\(`, 'd');
  const FIELD_LINE_RE = /^\s*(?:(?:public|protected|private|static|final)\s+)*([A-Z][A-Za-z0-9_]*)\s+([a-zA-Z_]\w*)\s*(?:=|;|$)/;
@@ -11,7 +11,7 @@
  function splitTypeList(raw) {
      if (!raw) {
          return [];
-@@ -149,6 +152,30 @@
+@@ -149,6 +152,17 @@
              }
              continue;
          }
@@ -26,6 +26,13 @@
 +            });
 +            continue;
 +        }
+         const serviceMatch = line.match(SERVICE_INJECT_RE);
+         if (serviceMatch) {
+             const serviceName = serviceMatch[1];
+@@ -164,6 +178,19 @@
+             });
+             continue;
+         }
 +        const defFieldMatch = line.match(DEF_FIELD_RE);
 +        if (defFieldMatch && isClassMemberLine(i)) {
 +            const fieldName = defFieldMatch[1];
@@ -39,9 +46,9 @@
 +            });
 +            continue;
 +        }
-         const serviceMatch = line.match(SERVICE_INJECT_RE);
-         if (serviceMatch) {
-             const serviceName = serviceMatch[1];
+         const typedField = line.match(TYPED_FIELD_RE) ?? line.match(FIELD_LINE_RE);
+         if (typedField) {
+             const typeName = typedField[1];
 @@ -177,6 +204,18 @@
                  classFqn: currentClassFqn,
                  classMember: isClassMemberLine(i)
