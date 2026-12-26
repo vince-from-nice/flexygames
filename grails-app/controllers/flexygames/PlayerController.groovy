@@ -25,15 +25,9 @@ class PlayerController {
 		params.max = Math.min(params.max ? params.int('max') : 20, 100)
 		if(!params.sort) params.sort = "username"
 		if(!params.order) params.order = "asc"
+		if (params.sort == "username" && !params.first) params.first = ''
 		def users = User.listRegistered(params)
-		def total = User.countRegistered()
-		if (params.sort == "username") {
-			if (!params.first) params.first = ''
-			String prefix = params.first + "%"
-			def registered = User.where { (guest == null || guest == false) && username =~ prefix }
-			users = registered.list(params)
-			total = registered.count()
-		}
+		def total = User.countRegistered(params)
 //		if (params.sort == "firstName") {
 //			users = User.findAllByFirstNameIlike(params.first + "%", params)
 //			total = User.countByFirstNameIlike(params.first + "%")

@@ -87,7 +87,7 @@
 
 	<g:if test="${playerInstanceTotal > (params.int('max') ?: 20)}">
 		<div class="pagination">
-			<g:paginate total="${playerInstanceTotal}" params="${['first': params.first]}" />
+			<g:paginate total="${playerInstanceTotal}" params="${[first: params.first, sort: params.sort, order: params.order]}" />
 		</div>
 	</g:if>
 </body>
