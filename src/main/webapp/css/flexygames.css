@@ -2997,6 +2997,10 @@ table.carpool-layout > tbody > tr > td {
 	font-weight: 400;
 }
 
+.check-list-items label[hidden] {
+	display: none;
+}
+
 .range-value {
 	color: var(--text-strong);
 	font-weight: 600;
