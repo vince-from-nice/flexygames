@@ -393,6 +393,8 @@ class PagesSpec extends Specification {
         then:
         dashboard.statusCode() == 200
         dashboard.body().contains('previewMergePlayers')
+        dashboard.body().contains('fx-admin-tool-wip')
+        dashboard.body().contains('WIP')
         preview.statusCode() == 200
         preview.body().contains('mergePlayers')
         preview.body().contains('user1')

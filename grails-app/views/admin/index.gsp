@@ -256,6 +256,17 @@
 						<input type="submit" class="btn btn-primary" value="${message(code: 'admin.mergePlayers.preview')}" />
 					</g:form>
 				</section>
+
+				<section class="fx-card fx-admin-tool-wip">
+					<h3 class="fx-card-title">
+						<g:message code="admin.createTeam.title" />
+						<span class="fx-admin-wip"><g:message code="admin.createTeam.wip" /></span>
+					</h3>
+					<p class="fx-hint"><g:message code="admin.createTeam.hint" /></p>
+					<button type="button" class="btn" disabled>
+						<g:message code="admin.createTeam.submit" />
+					</button>
+				</section>
 			</div>
 		</section>
 
