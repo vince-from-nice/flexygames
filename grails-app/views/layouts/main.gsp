@@ -29,8 +29,8 @@
     <header class="site-header">
         <div class="container header-bar">
             <a class="brand" href="${createLink(controller: 'site', action: 'home')}">
-                <img src="${resource(dir: 'img/logo', file: 'flexygames-logo-274x80.png')}" alt="FlexyGames" width="137"
-                    height="40" />
+                <img src="${resource(dir: 'img/logo', file: 'flexygames-logo-274x80.png')}" alt="FlexyGames" width="274"
+                    height="80" />
             </a>
 
             <input type="checkbox" id="nav-toggle" class="nav-toggle" />

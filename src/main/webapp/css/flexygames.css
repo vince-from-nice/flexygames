@@ -279,7 +279,7 @@ ul {
 	display: flex;
 	align-items: center;
 	gap: 16px;
-	min-height: 64px;
+	min-height: 80px;
 }
 
 .fx-push-ask[hidden] {
@@ -328,10 +328,12 @@ ul {
 	flex-shrink: 0;
 }
 
+/* Desktop: a little under the 274x80 file, which reads large on a wide screen. Phones keep the full size. */
 .brand img {
 	display: block;
-	height: 40px;
 	width: auto;
+	height: 64px;
+	max-width: 100%;
 }
 
 .main-nav {
@@ -555,11 +557,6 @@ ul {
 }
 
 @media (max-width: 600px) {
-	.brand img {
-		width: 110px;
-		height: auto;
-	}
-
 	.account-greeting {
 		display: none;
 	}
@@ -10902,19 +10899,6 @@ body {
 	background: var(--surface);
 }
 
-/* Logo: bigger in the header bar (the image is 274x80, so it stays sharp up to 80px on ordinary screens) */
-.brand img {
-	height: 50px;
-	width: auto;
-}
-
-@media (max-width: 600px) {
-	.brand img {
-		height: 42px;
-		width: auto;
-	}
-}
-
 /* "Click a player to see his history": nothing to click once the rows are spread out */
 #fx-participants:has(.fx-players.is-expanded)>.fx-section-head .fx-hint {
 	display: none;
@@ -11936,20 +11920,20 @@ body {
 	.site-header .header-bar {
 		flex-wrap: nowrap;
 		gap: 6px;
-		padding-left: 8px;
-		padding-right: 8px;
+		min-height: 0;
+		padding: 8px;
 	}
 
 	.site-header .brand {
-		flex: 0 1 auto;
+		flex: 1 1 auto;
 		min-width: 0;
 	}
 
+	/* Full size when the row has room; on a narrow phone the logo shrinks with the space left beside the account buttons. */
 	.site-header .brand img {
-		width: 100%;
-		max-width: 144px;
+		width: 274px;
+		max-width: 100%;
 		height: auto;
-		max-height: 42px;
 		object-fit: contain;
 		object-position: left center;
 	}
