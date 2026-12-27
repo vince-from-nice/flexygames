@@ -128,16 +128,18 @@
 							<g:message code="admin.findPlayer.results" args="[users.size()]" />
 						</p>
 						<g:if test="${users}">
-							<ul class="fx-admin-results">
+							<ul class="fx-admin-results${users.size() > 4 ? ' fx-admin-results--scroll' : ''}">
 								<g:each in="${users}" var="u">
 									<li>
-										<strong>${u.username?.encodeAsHTML()}</strong>
-										<g:if test="${u.firstName || u.lastName}">
-											<span class="fx-hint">${u.firstName?.encodeAsHTML()} ${u.lastName?.encodeAsHTML()}</span>
-										</g:if>
-										<g:if test="${u.email}">
-											<a href="mailto:${u.email?.encodeAsHTML()}">${u.email?.encodeAsHTML()}</a>
-										</g:if>
+										<span class="fx-admin-result-main">
+											<strong>${u.username?.encodeAsHTML()}</strong>
+											<g:if test="${u.firstName || u.lastName}">
+												<span class="fx-hint">${u.firstName?.encodeAsHTML()} ${u.lastName?.encodeAsHTML()}</span>
+											</g:if>
+											<g:if test="${u.email}">
+												<a href="mailto:${u.email?.encodeAsHTML()}">${u.email?.encodeAsHTML()}</a>
+											</g:if>
+										</span>
 										<span class="fx-admin-result-links">
 											<g:link controller="player" action="show" id="${u.id}"><g:message code="admin.findPlayer.view" /></g:link>
 											<g:link controller="user" namespace="admin" action="edit" id="${u.id}"><g:message code="admin.findPlayer.edit" /></g:link>
@@ -227,19 +229,6 @@
 				</section>
 
 				<section class="fx-card">
-					<h3 class="fx-card-title"><g:message code="admin.inactiveUsers.title" /></h3>
-					<p class="fx-hint"><g:message code="admin.inactiveUsers.hint" /></p>
-					<g:form controller="admin" action="previewInactiveUsers" method="get" class="fx-form">
-						<div class="fx-field">
-							<label for="inactiveUserMonths"><g:message code="admin.inactiveUsers.months" /></label>
-							<g:field type="number" name="months" id="inactiveUserMonths"
-								value="${params.months ?: 3}" min="1" max="1200" required="required" />
-						</div>
-						<input type="submit" class="btn btn-primary" value="${message(code: 'admin.inactiveUsers.preview')}" />
-					</g:form>
-				</section>
-
-				<section class="fx-card">
 					<h3 class="fx-card-title"><g:message code="admin.mergePlayers.title" /></h3>
 					<p class="fx-hint"><g:message code="admin.mergePlayers.hint" /></p>
 					<g:form controller="admin" action="previewMergePlayers" method="get" class="fx-form">
@@ -266,6 +255,19 @@
 					<button type="button" class="btn" disabled>
 						<g:message code="admin.createTeam.submit" />
 					</button>
+				</section>
+
+				<section class="fx-card">
+					<h3 class="fx-card-title"><g:message code="admin.inactiveUsers.title" /></h3>
+					<p class="fx-hint"><g:message code="admin.inactiveUsers.hint" /></p>
+					<g:form controller="admin" action="previewInactiveUsers" method="get" class="fx-form">
+						<div class="fx-field">
+							<label for="inactiveUserMonths"><g:message code="admin.inactiveUsers.months" /></label>
+							<g:field type="number" name="months" id="inactiveUserMonths"
+								value="${params.months ?: 3}" min="1" max="1200" required="required" />
+						</div>
+						<input type="submit" class="btn btn-primary" value="${message(code: 'admin.inactiveUsers.preview')}" />
+					</g:form>
 				</section>
 			</div>
 		</section>
