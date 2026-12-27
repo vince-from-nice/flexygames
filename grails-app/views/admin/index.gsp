@@ -238,6 +238,24 @@
 						<input type="submit" class="btn btn-primary" value="${message(code: 'admin.inactiveUsers.preview')}" />
 					</g:form>
 				</section>
+
+				<section class="fx-card">
+					<h3 class="fx-card-title"><g:message code="admin.mergePlayers.title" /></h3>
+					<p class="fx-hint"><g:message code="admin.mergePlayers.hint" /></p>
+					<g:form controller="admin" action="previewMergePlayers" method="get" class="fx-form">
+						<div class="fx-field">
+							<label for="keepToken"><g:message code="admin.mergePlayers.keep" /></label>
+							<g:textField name="keepToken" id="keepToken" value="${params.keepToken}"
+								placeholder="${message(code: 'admin.mergePlayers.placeholder')}" required="required" />
+						</div>
+						<div class="fx-field">
+							<label for="absorbToken"><g:message code="admin.mergePlayers.absorb" /></label>
+							<g:textField name="absorbToken" id="absorbToken" value="${params.absorbToken}"
+								placeholder="${message(code: 'admin.mergePlayers.placeholder')}" required="required" />
+						</div>
+						<input type="submit" class="btn btn-primary" value="${message(code: 'admin.mergePlayers.preview')}" />
+					</g:form>
+				</section>
 			</div>
 		</section>
 

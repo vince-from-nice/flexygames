@@ -237,7 +237,7 @@ class PagesSpec extends Specification {
 
         where:
         path << ['/admin/index', '/admin/user/index', '/admin/role/edit/1', '/admin/setting/index', '/admin/pushSubscription/index',
-                 '/admin/previewInactiveUsers?months=12']
+                 '/admin/previewInactiveUsers?months=12', '/admin/previewMergePlayers?keepToken=turman&absorbToken=user1']
     }
 
     void "a visitor who is not signed in is asked to sign in before posting a blog comment"() {
@@ -377,6 +377,30 @@ class PagesSpec extends Specification {
         preview.body().contains('/admin/index') || preview.body().contains('deleteInactiveUsers')
         invalid.statusCode() == 302
         location(invalid).contains('/admin/index')
+    }
+
+    void "the admin dashboard offers a preview before merging two players"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+
+        when:
+        def dashboard = get(client, '/admin/index')
+        def preview = get(client, '/admin/previewMergePlayers?keepToken=user1&absorbToken=user2')
+        def same = get(client, '/admin/previewMergePlayers?keepToken=user1&absorbToken=user1')
+        def missing = get(client, '/admin/previewMergePlayers?keepToken=user1&absorbToken=nobody-merge')
+
+        then:
+        dashboard.statusCode() == 200
+        dashboard.body().contains('previewMergePlayers')
+        preview.statusCode() == 200
+        preview.body().contains('mergePlayers')
+        preview.body().contains('user1')
+        preview.body().contains('user2')
+        same.statusCode() == 302
+        location(same).contains('/admin/index')
+        missing.statusCode() == 302
+        location(missing).contains('/admin/index')
     }
 
     void "a player who does not manage the team is sent back from its blog form"() {

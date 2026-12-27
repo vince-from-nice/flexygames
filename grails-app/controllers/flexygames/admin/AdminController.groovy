@@ -2,6 +2,7 @@ package flexygames.admin
 
 import flexygames.SessionGroup
 import flexygames.User
+import flexygames.UserMergeService
 import flexygames.UserStatsService
 import grails.gorm.transactions.Transactional
 import grails.util.Environment
@@ -17,9 +18,10 @@ class AdminController {
 
 	def userStatsService
 	def userCleanupService
+	def userMergeService
 	DataSource dataSource
 
-	static allowedMethods = [deleteInactiveUsers: 'POST']
+	static allowedMethods = [deleteInactiveUsers: 'POST', mergePlayers: 'POST']
 
 	def index() {
 		dashboardModel()
@@ -95,6 +97,33 @@ class AdminController {
 		int deleted = userCleanupService.deleteInactiveUsers(months, request.currentUser)
 		flash.message = message(code: 'admin.inactiveUsers.deleted', args: [deleted])
 		return redirect(controller: 'admin', action: 'index')
+	}
+
+	def previewMergePlayers() {
+		try {
+			User keep = userMergeService.resolvePlayer(params.keepToken ?: params.keepId)
+			User absorb = userMergeService.resolvePlayer(params.absorbToken ?: params.absorbId)
+			render view: 'mergePlayers', model: userMergeService.preview(keep, absorb, request.currentUser) + [
+					keepToken  : params.keepToken ?: keep?.username,
+					absorbToken: params.absorbToken ?: absorb?.username
+			]
+		} catch (UserMergeService.MergeRejected rejected) {
+			flash.error = message(code: rejected.code, args: rejected.args)
+			return redirect(controller: 'admin', action: 'index')
+		}
+	}
+
+	def mergePlayers() {
+		User keep = userMergeService.resolvePlayer(params.keepId)
+		User absorb = userMergeService.resolvePlayer(params.absorbId)
+		try {
+			User merged = userMergeService.merge(keep, absorb, request.currentUser)
+			flash.message = message(code: 'admin.mergePlayers.done', args: [absorb?.username, merged.username])
+			return redirect(controller: 'player', action: 'show', id: merged.id)
+		} catch (UserMergeService.MergeRejected rejected) {
+			flash.error = message(code: rejected.code, args: rejected.args)
+			return redirect(controller: 'admin', action: 'index')
+		}
 	}
 
 	private Map dashboardModel() {

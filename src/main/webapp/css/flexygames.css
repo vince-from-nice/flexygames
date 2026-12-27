@@ -6651,6 +6651,34 @@ html:has(.fx-jump) .fx-anchor {
 	margin: 0;
 }
 
+.fx-admin-merge-players {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+	margin: 18px 0;
+}
+
+.fx-admin-merge-players h2,
+.fx-admin-merge-subtitle {
+	margin: 0 0 10px;
+	font-size: 1.05rem;
+}
+
+.fx-admin-merge-moves {
+	margin: 0 0 18px;
+	padding-left: 1.2rem;
+}
+
+.fx-admin-merge-moves li + li {
+	margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+	.fx-admin-merge-players {
+		grid-template-columns: 1fr;
+	}
+}
+
 .fx-admin-controllers {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
