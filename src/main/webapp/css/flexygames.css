@@ -7157,13 +7157,35 @@ select option:disabled {
 	justify-content: center;
 }
 
-/* ---------- Session list: period switch, team select and group filter ---------- */
+/* ---------- Session list: period switch and team select ---------- */
 
 .fx-list-filters {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
 	margin-bottom: 18px;
+}
+
+/* Desktop: the period switch and the team select share one line, bottoms aligned under the label */
+@media (min-width: 760px) {
+	.fx-list-filters--session {
+		flex-direction: row;
+		align-items: flex-end;
+		gap: 16px 24px;
+	}
+
+	.fx-list-filters--session .fx-segmented {
+		flex: none;
+		width: 280px;
+	}
+
+	.fx-list-filters--session .fx-group-filter {
+		flex: 1 1 280px;
+	}
+
+	.fx-list-filters--session .fx-group-filter select {
+		min-height: 48px;
+	}
 }
 
 .fx-segmented {

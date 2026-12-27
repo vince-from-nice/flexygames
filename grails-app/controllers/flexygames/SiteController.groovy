@@ -81,7 +81,11 @@ class SiteController {
 		def teams = top(Team.getAll(), STATS_TEAMS_SIZE) { it.memberships.size() }
 				.collect { [label: it.key.name, value: it.value, link: [controller: 'team', action: 'show', id: it.key.id]] }
 		def groups = top(SessionGroup.getAll(), STATS_SESSIONS_GROUPS_SIZE) { it.sessions.size() }
-				.collect { [label: it.key.name, value: it.value, link: [controller: 'session', action: 'list', params: [filteredSessionGroup: it.key.id]]] }
+				.collect { entry ->
+					Team team = entry.key.defaultTeams?.find { it }
+					[label: entry.key.name, value: entry.value,
+					 link: [controller: 'session', action: 'list', params: team ? [team: team.id.toString()] : [:]]]
+				}
 		def participants = top(users, STATS_SCORERS_SIZE) { it.participationCounter }
 				.collect { [label: it.key.username, value: it.value, link: [controller: 'player', action: 'show', id: it.key.id]] }
 		def posters = top(users, STATS_SCORERS_SIZE) { it.commentCounter }

@@ -17,18 +17,16 @@
 		<div class="errors">${flash.error}</div>
 	</g:if>
 
-	<%-- To come / past, then a team, then that team's session group. A chosen group shows every date. --%>
-		<div class="fx-list-filters">
-			<g:if test="${!currentSessionGroup}">
-				<nav class="fx-segmented" aria-label="${message(code: 'fx.sessions.period')}">
-					<g:link action="list" params="[period: 'up']" aria-current="${period == 'up' ? 'page' : 'false'}">
-						<g:message code="fx.sessions.upcoming" />
-					</g:link>
-					<g:link action="list" params="[period: 'past']" aria-current="${period == 'past' ? 'page' : 'false'}">
-						<g:message code="fx.sessions.past" />
-					</g:link>
-				</nav>
-			</g:if>
+	<%-- To come / past, then a team --%>
+		<div class="fx-list-filters fx-list-filters--session">
+			<nav class="fx-segmented" aria-label="${message(code: 'fx.sessions.period')}">
+				<g:link action="list" params="[period: 'up']" aria-current="${period == 'up' ? 'page' : 'false'}">
+					<g:message code="fx.sessions.upcoming" />
+				</g:link>
+				<g:link action="list" params="[period: 'past']" aria-current="${period == 'past' ? 'page' : 'false'}">
+					<g:message code="fx.sessions.past" />
+				</g:link>
+			</nav>
 
 			<g:form action="list" method="get" class="fx-group-filter">
 				<label for="fxTeam">
@@ -47,26 +45,6 @@
 						<g:message code="fx.sessions.apply" />
 					</button></noscript>
 			</g:form>
-
-			<g:if test="${selectedTeam && groups}">
-				<g:form action="list" method="get" class="fx-group-filter">
-					<label for="fxGroup">
-						<g:message code="fx.sessions.filterByGroup" />
-					</label>
-					<select id="fxGroup" name="group" onchange="this.form.submit()">
-						<option value="">
-							<g:message code="fx.sessions.allGroups" />
-						</option>
-						<g:each in="${groups}" var="g">
-							<option value="${g.id}" ${currentSessionGroup?.id==g.id ? 'selected' : '' }>
-								${g.name.encodeAsHTML()}</option>
-						</g:each>
-					</select>
-					<noscript><button type="submit" class="btn">
-							<g:message code="fx.sessions.apply" />
-						</button></noscript>
-				</g:form>
-			</g:if>
 		</div>
 
 		<g:if test="${sessionInstanceList}">
