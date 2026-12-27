@@ -8761,20 +8761,32 @@ input[type="submit"].fx-link-danger:hover {
 }
 
 .fx-week {
-	margin-bottom: 22px;
+	margin-bottom: 20px;
+	background: var(--surface);
+	border: 1px solid var(--gray-300);
+	border-left: 4px solid var(--navy-500);
+	box-shadow: var(--shadow);
 }
 
 .fx-week-title {
 	display: flex;
 	align-items: baseline;
 	gap: 8px;
-	margin: 0 0 10px;
-	font-size: 1.1rem;
+	margin: 0 0 14px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--gray-200);
+	font-size: 1.15rem;
 	font-weight: 600;
+	color: var(--text-strong);
 }
 
 .fx-week .fx-day:first-child {
 	margin-top: 0;
+}
+
+.fx-week .fx-empty {
+	margin: 0;
+	background: var(--surface);
 }
 
 .fx-copy {

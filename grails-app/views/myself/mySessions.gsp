@@ -17,23 +17,13 @@
 
 	<%-- Four weeks at a time, with the previous and next ones a tap away --%>
 	<nav class="fx-week-nav" aria-label="${message(code: 'mySessions.title')}">
-		<g:if test="${request.week > 1}">
-			<g:link action="mySessions" params="[year: request.year, week: request.week - 1]" class="btn">&larr; <g:message code="previousWeeks" /></g:link>
-		</g:if>
-		<g:else>
-			<g:link action="mySessions" params="[year: request.year - 1, week: 52]" class="btn">&larr; <g:message code="previousWeeks" /></g:link>
-		</g:else>
-		<g:if test="${request.week < 52}">
-			<g:link action="mySessions" params="[year: request.year, week: request.week + 1]" class="btn"><g:message code="nextWeeks" /> &rarr;</g:link>
-		</g:if>
-		<g:else>
-			<g:link action="mySessions" params="[year: request.year + 1, week: 1]" class="btn"><g:message code="nextWeeks" /> &rarr;</g:link>
-		</g:else>
+		<g:link action="mySessions" params="[year: previousWeek.year, week: previousWeek.week]" class="btn">&larr; <g:message code="previousWeeks" /></g:link>
+		<g:link action="mySessions" params="[year: nextWeek.year, week: nextWeek.week]" class="btn"><g:message code="nextWeeks" /> &rarr;</g:link>
 	</nav>
 
 	<g:each in="${allSessions}" var="sessions" status="i">
-		<section class="fx-week">
-			<h2 class="fx-week-title"><g:message code="mySession.currentWeek" args="[i + request.week]" /> <span class="fx-hint">${request.year}</span></h2>
+		<section class="fx-week fx-card">
+			<h2 class="fx-week-title"><g:message code="mySession.currentWeek" args="[weeks[i].week]" /> <span class="fx-hint">${weeks[i].year}</span></h2>
 			<g:if test="${sessions.size() > 0}">
 				<g:render template="/common/sessionCards" model="[sessionInstanceList: sessions.sort(false) { it.date }, collapsePast: false, showActions: true]" />
 			</g:if>
