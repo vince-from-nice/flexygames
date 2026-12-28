@@ -3449,6 +3449,25 @@ table.carpool-layout > tbody > tr > td {
 	margin: 0 auto 2px;
 }
 
+/* The accept button is under the card, not in it: a card must fit in a seat to be dropped there */
+.carpool-request-item {
+	display: inline-grid;
+	justify-items: center;
+	gap: 6px;
+	margin: 0 4px 8px 0;
+	vertical-align: top;
+}
+
+.carpool-request-accept {
+	margin: 0;
+}
+
+.carpool-request-accept .fx-btn {
+	min-height: 40px;
+	padding: 6px 10px;
+	font-size: 0.8rem;
+}
+
 /* Under a finger the request follows it, instead of the page scrolling */
 .draggableCarpoolRequest {
 	touch-action: none;

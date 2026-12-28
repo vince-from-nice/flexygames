@@ -454,6 +454,24 @@ class SessionController {
 	}
 
 	@Transactional
+	def acceptCarpoolRequest() {
+		CarpoolRequest ride = CarpoolRequest.get(params.id)
+		if (!ride) {
+			flash.error = message(code: 'fx.flash.carpoolRequestAcceptDenied')
+			return redirect(action: "list")
+		}
+		CarpoolProposal proposal = CarpoolProposal.findBySessionAndDriver(ride.session, request.currentUser)
+		if (ride.driver || !proposal?.hasFreePlace()) {
+			flash.error = message(code: 'fx.flash.carpoolRequestAcceptDenied')
+		} else {
+			proposal.addToApprovedRequests(ride)
+			proposal.save()
+			flash.message = message(code: 'fx.flash.carpoolRequestAccepted', args: [ride.enquirer.username])
+		}
+		redirect(action: "show", id: ride.session.id)
+	}
+
+	@Transactional
 	def updateCarpoolProposal() {
 		CarpoolProposal proposal = CarpoolProposal.get(params.id)
 		if (proposal.driver != request.currentUser && !proposal.session.isManagedBy(request.currentUser.username)) {

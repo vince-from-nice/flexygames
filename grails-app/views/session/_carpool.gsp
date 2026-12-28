@@ -97,26 +97,34 @@
 									   args="[sessionInstance.getNumberOfNonApprovedCarpoolRequest(), sessionInstance.carpoolRequests.size()]"/> :
 							<br>
 							<br>
+							<g:set var="currentUserHasFreePlace" value="${sessionInstance.carpoolProposals.find { it.driver == request.currentUser }?.hasFreePlace()}" />
 							<div class="carpoolRequestDropZone">
 								<g:each in="${sessionInstance.carpoolRequests}" var="r">
-									<div id="carpoolRequestOf${r.id}" class="draggableCarpoolRequest drag-drop carpool-request-card"
-										<g:if test="${r.driver}">data-proposal="${r.driver.id}" data-pickup-time="${r.pickupTime?.encodeAsHTML()}"</g:if>>
-										<img src="${resource(dir:'img/user',file:r.enquirer.avatarName)}" alt="Player avatar" />
-										<g:set var="username" value="${r.enquirer.username}" />
-										<g:if test="${username.length() > 8}">
-											<g:set var="username" value="${username.substring(0, 7)}.." />
-										</g:if>
-										<br>
-										<span class="carpool-request-name">${username}</span>
-										<g:if test="${sessionIsManagedByCurrentUser || r.enquirer == request.currentUser}">
-											<g:form action="removeCarpoolRequest" id="${r.id}" class="carpool-request-delete"
-													data-fx-confirm="${message(code:'session.show.carpool.request.areYouSureToDelete')}">
-												<button type="submit" class="fx-x" title="${message(code: 'delete')}" aria-label="${message(code: 'delete')}"><span aria-hidden="true">×</span></button>
-											</g:form>
-										</g:if>
-										<g:if test="${r.pickupLocation}">
+									<div class="carpool-request-item">
+										<div id="carpoolRequestOf${r.id}" class="draggableCarpoolRequest drag-drop carpool-request-card"
+											<g:if test="${r.driver}">data-proposal="${r.driver.id}" data-pickup-time="${r.pickupTime?.encodeAsHTML()}"</g:if>>
+											<img src="${resource(dir:'img/user',file:r.enquirer.avatarName)}" alt="Player avatar" />
+											<g:set var="username" value="${r.enquirer.username}" />
+											<g:if test="${username.length() > 8}">
+												<g:set var="username" value="${username.substring(0, 7)}.." />
+											</g:if>
 											<br>
-											<span class="carpool-request-place">${r.pickupLocation.encodeAsHTML()}</span>
+											<span class="carpool-request-name">${username}</span>
+											<g:if test="${sessionIsManagedByCurrentUser || r.enquirer == request.currentUser}">
+												<g:form action="removeCarpoolRequest" id="${r.id}" class="carpool-request-delete"
+														data-fx-confirm="${message(code:'session.show.carpool.request.areYouSureToDelete')}">
+													<button type="submit" class="fx-x" title="${message(code: 'delete')}" aria-label="${message(code: 'delete')}"><span aria-hidden="true">×</span></button>
+												</g:form>
+											</g:if>
+											<g:if test="${r.pickupLocation}">
+												<br>
+												<span class="carpool-request-place">${r.pickupLocation.encodeAsHTML()}</span>
+											</g:if>
+										</div>
+										<g:if test="${currentUserHasFreePlace && !r.driver}">
+											<g:form action="acceptCarpoolRequest" id="${r.id}" class="carpool-request-accept">
+												<button type="submit" class="fx-btn fx-btn--confirm" aria-label="${message(code: 'fx.carpool.acceptUser', args: [r.enquirer.username])}"><g:message code="fx.carpool.accept" /></button>
+											</g:form>
 										</g:if>
 									</div>
 								</g:each>

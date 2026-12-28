@@ -20,6 +20,10 @@ class CarpoolProposal implements Comparable<CarpoolProposal> {
         rdvDescription nullable: true, maxSize: 100
     }
 
+    boolean hasFreePlace() {
+        return (approvedRequests?.size() ?: 0) < freePlaceNbr
+    }
+
     int compareTo(CarpoolProposal o) {
         return driver.username.compareTo(o.driver.username)
     }
