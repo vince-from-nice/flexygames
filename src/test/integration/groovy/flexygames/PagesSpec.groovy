@@ -558,6 +558,62 @@ class PagesSpec extends Specification {
         assets.findAll { get(client, it).statusCode() != 200 } == []
     }
 
+    void "the admin playground form saves latitude and longitude written with a #separator in #lang"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Map before = Playground.withNewTransaction {
+            Playground playground = Playground.list(max: 1, sort: 'id').first()
+            [id: playground.id, latitude: playground.latitude, longitude: playground.longitude]
+        }
+        String previousLanguage = User.withNewTransaction { User.findByUsername('turman').language }
+
+        when:
+        get(client, "/site/language?lang=${lang}")
+        def page = Jsoup.parse(get(client, "/admin/playground/edit/${before.id}").body())
+        def form = page.selectFirst('form:has(input[name=latitude])')
+        def fields = form.formData().collect { [it.key(), it.value()] }
+        fields = fields.collect {
+            if (it[0] == 'latitude') {
+                ['latitude', latitude]
+            } else if (it[0] == 'longitude') {
+                ['longitude', longitude]
+            } else {
+                it
+            }
+        }
+        def response = post(client, form.attr('action'), fields)
+
+        then:
+        response.statusCode() == 302
+        Playground.withNewTransaction {
+            Playground playground = Playground.get(before.id)
+            assert playground.latitude == 48.2222f
+            assert playground.longitude == 2.3333f
+            true
+        }
+
+        cleanup:
+        Playground.withNewTransaction {
+            Playground playground = Playground.get(before.id)
+            playground.latitude = before.latitude
+            playground.longitude = before.longitude
+            playground.save(flush: true, failOnError: true)
+        }
+        User.withNewTransaction {
+            User user = User.findByUsername('turman')
+            user.language = previousLanguage
+            user.save(flush: true, failOnError: true)
+        }
+
+        where:
+        lang | separator | latitude  | longitude
+        'fr' | 'comma'   | '48,2222' | '2,3333'
+        'fr' | 'point'   | '48.2222' | '2.3333'
+        'en' | 'comma'   | '48,2222' | '2,3333'
+        'en' | 'point'   | '48.2222' | '2.3333'
+    }
+
     void "a playground without position is left off the map and its page says so"() {
         given:
         Long id = Playground.withNewTransaction { new Playground(name: 'Field without position').save(flush: true, failOnError: true).id }
