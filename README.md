@@ -43,7 +43,7 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 - **Shared blocks:** `FlexyTagLib` (`flexy:gauge`, `flexy:statusChip`, `flexy:statusActions`) draws the places gauge and the
   Disponible / Forfait buttons used by the home page, the session list and the session page.
 - **Rich-text editor:** the blog entries and the session comments use CKEditor 5 from jsDelivr.  
-  Its address is `flexygames.ckeditor.*` in `application.groovy`.  
+  Its address is `flexygames.ckeditor.*` in `application.yml`.  
   `comment.js` loads it only when a player clicks in a comment box, and the plain box stays usable without it.
 - **Message files:** a running `bootRun` copies an edited `messages*.properties` file into `build/classes/groovy/main`,
   and that copy wins over the source file.  
