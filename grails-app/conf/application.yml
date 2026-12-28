@@ -28,6 +28,10 @@ grails:
             htmlcodec: xml
             codecs:
                 expression: none # HTML in messages is intentional
+    exceptionresolver:
+        # Grails 7 otherwise reprints the unfiltered stack of every cause on the StackTrace logger.
+        logFullStackTrace: false
+        logFullStackTraceOnFilter: false
 info:
     app:
         name: '@info.app.name@'
