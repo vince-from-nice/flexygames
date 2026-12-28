@@ -63,6 +63,9 @@ security.shiro.authc.required = false
 // for a process whose database does not survive a restart, such as Docker Compose with in-memory H2.
 security.shiro.rememberMe.cipherKey = System.getenv('FLEXYGAMES_REMEMBER_ME_KEY') ?: null
 
+// Fields renders numbers as <input type="number">, which rejects grouped values such as "1 240".
+grails.plugin.fields.localizeNumbers = false
+
 // It should be outside Git
 google.api.key = 'notAnymoreInGit'
 

@@ -128,6 +128,49 @@ class PagesSpec extends Specification {
         }
     }
 
+    void "the admin user form keeps raw counters above 999 and does not wipe them on save"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Map before = User.withNewTransaction {
+            User user = User.findByUsername('user1')
+            [id: user.id, participation: user.participationCounter, comments: user.commentCounter]
+        }
+        User.withNewTransaction {
+            User user = User.get(before.id)
+            user.participationCounter = 1240
+            user.commentCounter = 3610
+            user.save(flush: true, failOnError: true)
+        }
+
+        when:
+        def page = Jsoup.parse(get(client, "/admin/user/edit/${before.id}").body())
+        def participation = page.selectFirst('input[name=participationCounter]')
+        def comments = page.selectFirst('input[name=commentCounter]')
+        def form = page.selectFirst('form:has(select[name=roles])')
+        def fields = form.formData().collect { [it.key(), it.value()] }
+        def response = post(client, form.attr('action'), fields)
+
+        then:
+        participation.attr('value') == '1240'
+        comments.attr('value') == '3610'
+        response.statusCode() == 302
+        User.withNewTransaction {
+            User user = User.get(before.id)
+            assert user.participationCounter == 1240
+            assert user.commentCounter == 3610
+            true
+        }
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.get(before.id)
+            user.participationCounter = before.participation
+            user.commentCounter = before.comments
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
     void "a player votes for a teammate who has not received any point yet"() {
         given:
         def client = newClient()
