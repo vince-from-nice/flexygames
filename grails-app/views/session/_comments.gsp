@@ -1,8 +1,8 @@
 <div class="sessionZone" id="comments" data-ckeditor-script="${grailsApplication.config.flexygames.ckeditor.script}"
 		data-ckeditor-stylesheet="${grailsApplication.config.flexygames.ckeditor.stylesheet}">
 	<script src="${resource(dir: 'js', file: 'comment.js')}" defer></script>
+	<script src="${resource(dir: 'js', file: 'reaction.js')}?v=${flexy.fileVersion(path: '/js/reaction.js')}" defer></script>
 	<g:if test="${request.currentUser}">
-		<script src="${resource(dir: 'js', file: 'reaction.js')}?v=${flexy.fileVersion(path: '/js/reaction.js')}" defer></script>
 		<dialog id="fxEmojiDialog" class="fx-emoji-dialog" aria-label="${message(code: 'session.show.comments.react').encodeAsHTML()}"
 				data-library="${grailsApplication.config.flexygames.emojiPicker.library}" data-emojis="${grailsApplication.config.flexygames.emojiPicker.data}"
 				data-error="${message(code: 'session.show.comments.react.error').encodeAsHTML()}">

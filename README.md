@@ -40,7 +40,7 @@ Concretly it is a web site developped with the Groovy language and with the Grai
   `user` for avatars, `team` for team logos, and `misc` for the footer badges.
 - **Scripts:** `common.js` runs on every page (theme sheets, status dialogs, player search, playground maps).
   `session.js` runs on a session page (weather, compositions, scoresheets, participants).
-  `reaction.js` runs on a session page for a signed-in player (emoji reactions of the comments).
+  `reaction.js` runs on a session page (emoji reactions of the comments).
   OpenLayers, interact.js, CKEditor and the emoji picker come from a CDN; the project stores no external library.
 - **Shared blocks:** `FlexyTagLib` (`flexy:gauge`, `flexy:statusChip`, `flexy:statusActions`) draws the places gauge and the
   Disponible / Forfait buttons used by the home page, the session list and the session page.

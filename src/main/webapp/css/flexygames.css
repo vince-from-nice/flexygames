@@ -3151,6 +3151,9 @@ table.carpool-layout > tbody > tr > td {
 	font-weight: 600;
 	cursor: pointer;
 	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
 }
 
 .comment-reaction-emoji {
@@ -3158,7 +3161,7 @@ table.carpool-layout > tbody > tr > td {
 	line-height: 1;
 }
 
-.comment-reaction:not(:disabled):hover,
+button.comment-reaction:hover,
 .comment-reaction-add:hover {
 	border-color: var(--navy-500);
 }
@@ -3169,8 +3172,7 @@ table.carpool-layout > tbody > tr > td {
 	color: var(--text-strong);
 }
 
-.comment-reaction:disabled {
-	opacity: 1;
+span.comment-reaction {
 	cursor: default;
 }
 
@@ -3182,25 +3184,49 @@ table.carpool-layout > tbody > tr > td {
 	opacity: 0.6;
 }
 
-.comment-reaction-who {
+.comment-reaction-item {
+	position: relative;
+	display: inline-flex;
+}
+
+/* The players behind an emoji: on hover or keyboard focus, and on a touch screen when reaction.js opens it.
+   reaction.js sets --shift to keep the bubble inside the window. */
+.comment-reaction-names {
+	position: absolute;
+	z-index: 20;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	display: none;
+	width: max-content;
+	max-width: 220px;
+	padding: 8px 12px;
+	border-radius: 10px;
+	background: #14213d;
+	color: #fff;
 	font-size: 0.85rem;
-	color: var(--gray-500);
-}
-
-.comment-reaction-who[open] {
-	flex-basis: 100%;
-}
-
-.comment-reaction-who summary {
-	padding: 6px;
-	cursor: pointer;
-}
-
-.comment-reaction-who ul {
-	margin: 0;
-	padding: 0 6px;
-	list-style: none;
+	font-weight: 600;
+	line-height: 1.35;
+	text-align: center;
 	overflow-wrap: anywhere;
+	pointer-events: none;
+	transform: translateX(calc(-50% + var(--shift, 0px)));
+}
+
+.comment-reaction-names-emoji {
+	display: block;
+	font-size: 1.8rem;
+	line-height: 1.3;
+}
+
+.comment-reaction-item.is-open .comment-reaction-names {
+	display: block;
+}
+
+@media (hover: hover) {
+	.comment-reaction-item:hover .comment-reaction-names,
+	.comment-reaction:focus-visible + .comment-reaction-names {
+		display: block;
+	}
 }
 
 .comment-reaction-error {
@@ -3266,10 +3292,6 @@ table.carpool-layout > tbody > tr > td {
 	.comment-reaction,
 	.comment-reaction-add {
 		min-height: 44px;
-	}
-
-	.comment-reaction-who summary {
-		padding: 12px 6px;
 	}
 
 	.fx-emoji-dialog {

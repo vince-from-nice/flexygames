@@ -749,7 +749,7 @@ class PagesSpec extends Specification {
         mine[0].attr('aria-pressed') == 'true'
         mine[0].text() == '👍 1'
         visitor*.text() == ['👍 1']
-        visitor[0].hasAttr('disabled')
+        visitor[0].tagName() == 'span'
 
         when:
         post(client, '/session/react', [['id', ids.comment as String], ['emoji', '👍']])
@@ -776,7 +776,7 @@ class PagesSpec extends Specification {
         added.statusCode() == 200
         !added.body().contains('id="mainNav"')
         Jsoup.parse(added.body()).select('.comment-reactions .comment-reaction').text() == '⚽ 1'
-        Jsoup.parse(added.body()).select('.comment-reaction-who li').text() == '⚽ user2'
+        Jsoup.parse(added.body()).select('.comment-reaction-names').text() == '⚽ user2'
         refused.statusCode() == 400
         refused.body() == 'Only an emoji can be used as a reaction.'
         missing.statusCode() == 404

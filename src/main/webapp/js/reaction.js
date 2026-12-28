@@ -1,8 +1,72 @@
-// Emoji reactions of the comments: sends a tap without reloading the page, and opens the emoji picker.
+// Emoji reactions of the comments: names the players behind an emoji, sends a tap without reloading the page,
+// and opens the emoji picker.
 // The picker is loaded from the CDN the first time a player opens it. Without this script, an emoji already there
 // still works as a plain form button.
 (function () {
 	'use strict';
+
+	// Names bubble. The stylesheet shows it on hover; on a touch screen a long press opens it, or a tap for a visitor,
+	// who cannot react.
+	var LONG_PRESS = 450;
+	var pressTimer = null;
+	var longPressed = false;
+
+	function itemOf(event) {
+		return event.target.closest ? event.target.closest('.comment-reaction-item') : null;
+	}
+
+	function keepInside(item) {
+		var names = item.querySelector('.comment-reaction-names');
+		names.style.removeProperty('--shift');
+		var box = names.getBoundingClientRect();
+		if (!box.width) return;
+		var width = document.documentElement.clientWidth;
+		var shift = Math.max(0, 8 - box.left) - Math.max(0, box.right - width + 8);
+		if (shift) names.style.setProperty('--shift', shift + 'px');
+	}
+
+	function closeNames() {
+		clearTimeout(pressTimer);
+		document.querySelectorAll('.comment-reaction-item.is-open').forEach(function (item) { item.classList.remove('is-open'); });
+	}
+
+	function openNames(item) {
+		closeNames();
+		item.classList.add('is-open');
+		keepInside(item);
+	}
+
+	['mouseover', 'focusin'].forEach(function (type) {
+		document.addEventListener(type, function (event) {
+			var item = itemOf(event);
+			if (item) keepInside(item);
+		});
+	});
+	document.addEventListener('pointerdown', function (event) {
+		closeNames();
+		longPressed = false;
+		var item = itemOf(event);
+		if (!item || event.pointerType === 'mouse') return;
+		if (!item.querySelector('button')) return openNames(item);
+		pressTimer = setTimeout(function () {
+			longPressed = true;
+			openNames(item);
+		}, LONG_PRESS);
+	});
+	['pointerup', 'pointercancel'].forEach(function (type) {
+		document.addEventListener(type, function () { clearTimeout(pressTimer); });
+	});
+	document.addEventListener('scroll', closeNames, { passive: true });
+	document.addEventListener('contextmenu', function (event) {
+		if (longPressed && itemOf(event)) event.preventDefault();
+	});
+	// The click that ends a long press does not change the reaction
+	document.addEventListener('click', function (event) {
+		if (!longPressed || !itemOf(event)) return;
+		longPressed = false;
+		event.preventDefault();
+		event.stopPropagation();
+	}, true);
 
 	var dialog = document.getElementById('fxEmojiDialog');
 	if (!dialog || typeof dialog.showModal !== 'function') return;
@@ -70,9 +134,6 @@
 	function replace(form, html, emoji) {
 		var parsed = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-fx-reactions]');
 		if (!parsed) throw new Error('No reaction bar in the answer');
-		var who = form.querySelector('details');
-		var newWho = parsed.querySelector('details');
-		if (who && who.open && newWho) newWho.open = true;
 		showAddButtons(parsed);
 		form.replaceWith(parsed);
 		var same = Array.prototype.find.call(parsed.querySelectorAll('.comment-reaction'), function (button) { return button.value === emoji; });
