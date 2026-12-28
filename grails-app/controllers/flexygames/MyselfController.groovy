@@ -29,31 +29,23 @@ class MyselfController {
 	
 	def mySessions() {
 		User user = request.currentUser
-		Calendar cal = Calendar.getInstance()
-		final int WEEKS_NBR = 4;
-		def allSessions = [];
-		int year = (params.year ? Integer.parseInt(params.year) : cal.get(Calendar.YEAR))
-		def firstWeek = (params.week ? Integer.parseInt(params.week) : cal.get(Calendar.WEEK_OF_YEAR))
-		cal.set(Calendar.YEAR, year)
-		cal.set(Calendar.WEEK_OF_YEAR, firstWeek)
+		final int WEEKS_NBR = 4
+		def allSessions = []
+		def weeks = []
+		Integer yearParam = params.int('year')
+		Integer weekParam = params.int('week')
+		Map first = (yearParam && weekParam) ? IsoWeek.resolve(yearParam, weekParam) : IsoWeek.current()
 		for (i in 0..<WEEKS_NBR) {
-			def week = firstWeek + i
-//			cal.set(Calendar.YEAR, year)
-//			cal.set(Calendar.WEEK_OF_YEAR, week)
-			cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
-			cal.set(Calendar.HOUR_OF_DAY, 0)
-			cal.set(Calendar.MINUTE, 0)
-			cal.set(Calendar.SECOND, 0)
-			Date start = cal.getTime()
-			//cal.set(Calendar.WEEK_OF_YEAR, week + 1)
-			cal.add(Calendar.DAY_OF_YEAR, 7)
-			Date end = cal.getTime()
-			def sessions = user.getAllSubscribedSessions(start, end)
-			//log.debug "start: $start"
-			//log.debug "end: $end"
-			allSessions.add(sessions)
+			Map week = IsoWeek.plusWeeks(first.year as int, first.week as int, i)
+			Date start = IsoWeek.startOfDay(week.monday)
+			Date end = IsoWeek.startOfDay(week.monday.plusWeeks(1))
+			allSessions.add(user.getAllSubscribedSessions(start, end))
+			weeks.add(week)
 		}
-		render (view:"mySessions", model:[allSessions: allSessions, year: year, week: firstWeek])
+		Map previousWeek = IsoWeek.plusWeeks(first.year as int, first.week as int, -1)
+		Map nextWeek = IsoWeek.plusWeeks(first.year as int, first.week as int, 1)
+		render (view:"mySessions", model:[allSessions: allSessions, weeks: weeks, year: first.year, week: first.week,
+				previousWeek: previousWeek, nextWeek: nextWeek])
 	}
 
 	def myProfile() {
@@ -71,6 +63,24 @@ class MyselfController {
 	}
 
 	@Transactional
+	def updateNotifications() {
+		User user = request.currentUser
+		if (!user) {
+			redirect(action: 'myAccount')
+			return
+		}
+		// An unchecked box is absent from the request, and params.boolean returns null for that.
+		user.notifyByEmail = params.boolean('notifyByEmail') == true
+		user.notifyByPush = params.boolean('notifyByPush') == true
+		if (user.save(flush: true)) {
+			flash.message = message(code: 'myAccount.notifications.saved')
+		} else {
+			flash.error = message(code: 'myAccount.notifications.error', args: [user.errors])
+		}
+		redirect(action: 'myAccount')
+	}
+
+	@Transactional
 	def updateMyProfile() {
 		User user = request.currentUser
 		if (user) {
@@ -84,10 +94,25 @@ class MyselfController {
 					return
 				}
 			}
+			String previousLanguage = user.language
+			// An empty choice means the player left the year unspecified.
+			if (!params.yearBirthDate) {
+				params.yearBirthDate = null
+			}
             user.properties = params
             user.save()
 			user.properties = params
+			if (!params.yearBirthDate) {
+				user.yearBirthDate = null
+			}
+			if (!(params.language in User.SUPPORTED_LANGUAGES)) {
+				user.language = previousLanguage in User.SUPPORTED_LANGUAGES ? previousLanguage : null
+			}
+			user.clearErrors()
 			if (!user.hasErrors() && user.save()) {
+				if (user.language in User.SUPPORTED_LANGUAGES) {
+					session.language = user.language
+				}
 				flash.message = "${message(code: 'default.updated.message', args: [message(code: 'player.label', default: 'Player'), user.username])}"
 				redirect(action: "myAccount")
 			}
@@ -241,4 +266,5 @@ class MyselfController {
 		flash.message = message(code: 'fx.flash.avatarNotUploaded', args: [flash.message])
 		redirect(action: "myAccount")
 	}
+
 }

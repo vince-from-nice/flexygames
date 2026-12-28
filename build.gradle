@@ -7,7 +7,6 @@ buildscript {
         classpath platform("org.apache.grails:grails-bom:$grailsVersion")
         classpath 'org.apache.grails:grails-gradle-plugins'
         classpath 'org.apache.grails:grails-data-hibernate5'
-        classpath 'cloud.wondrify:asset-pipeline-gradle'
     }
 }
 
@@ -20,7 +19,8 @@ apply plugin: 'eclipse'
 apply plugin: 'war'
 apply plugin: 'org.apache.grails.gradle.grails-web'
 apply plugin: 'org.apache.grails.gradle.grails-gsp'
-apply plugin: 'cloud.wondrify.asset-pipeline'
+// Grails 7 applies this in afterEvaluate; VS Code/Code Groovy may already have resolved compileClasspath by then.
+apply plugin: 'io.spring.dependency-management'
 
 repositories {
     mavenCentral()
@@ -62,10 +62,16 @@ dependencies {
     implementation "org.mnode.ical4j:ical4j:$ical4jVersion"
     implementation "org.jsoup:jsoup:$jsoupVersion"
     implementation 'org.apache.groovy:groovy-dateutil'
+    implementation('nl.martijndwars:web-push:5.1.2') {
+        exclude group: 'org.asynchttpclient', module: 'async-http-client'
+        exclude group: 'com.beust', module: 'jcommander'
+    }
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
+    implementation 'org.apache.httpcomponents:httpasyncclient:4.1.5'
+    implementation 'org.bitbucket.b_c:jose4j:0.7.9'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
-    runtimeOnly 'cloud.wondrify:asset-pipeline-grails'
     runtimeOnly 'com.zaxxer:HikariCP'
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'
@@ -80,17 +86,49 @@ tasks.named('bootWar') {
     archiveFileName = 'flexygames.war'
 }
 
+def codeGroovyDebugLaunch = gradle.startParameter.allInitScripts.any { script ->
+    script.name.contains('code-groovy-jdwp')
+}
+
 tasks.named('bootRun', JavaExec) {
     systemProperty 'spring.profiles.active', System.getProperty('spring.profiles.active')
+    if (codeGroovyDebugLaunch) {
+        // Code Groovy 0.4.0 looks up task path "bootRun", but Gradle uses ":bootRun",
+        // so its init script never injects JDWP. Open the debug port ourselves.
+        doFirst {
+            if (!(jvmArgs ?: []).any { it?.toString()?.contains('jdwp') }) {
+                jvmArgs '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005'
+            }
+        }
+        // Keep a single debuggee JVM: DevTools restart would otherwise drop the JDWP session.
+        systemProperty 'spring.devtools.restart.enabled', 'false'
+    }
+}
+
+sourceSets {
+    test {
+        groovy.srcDirs = ['src/test/unit/groovy']
+        resources.srcDirs = ['src/test/unit/resources']
+    }
+}
+
+testPhases {
+    integrationTest {
+        sourceFolderName = 'src/test/integration'
+    }
+}
+
+// The integrationTest phase is registered when the Grails plugin is applied,
+// before sourceFolderName can be changed above. Point the source set at the new folder.
+sourceSets {
+    named('integrationTest') {
+        groovy.srcDirs = ['src/test/integration/groovy']
+        resources.srcDirs = ['src/test/integration/resources', 'grails-app/conf']
+    }
 }
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
-}
-
-assets {
-    minifyJs = true
-    minifyCss = true
 }
 
 bootRun {

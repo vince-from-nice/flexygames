@@ -1,11 +1,13 @@
 package flexygames
 
+import grails.gorm.transactions.Transactional
+
 class SiteController {
 
 	def mailerService
 	
-	static int STATS_TEAMS_SIZE = 10
-	static int STATS_SESSIONS_GROUPS_SIZE = 10
+	static int STATS_TEAMS_SIZE = 20
+	static int STATS_SESSIONS_GROUPS_SIZE = 20
 	static int STATS_SCORERS_SIZE = 20
 	
     def home = {
@@ -43,12 +45,47 @@ class SiteController {
 		redirect(action: 'home')
 	}
 	
+	/**
+	 * Stores the language chosen in the header. A logged-in player is written on User,
+	 * so the profile and the notifications follow. An anonymous visitor stays on the session.
+	 */
+	@Transactional
+	def language() {
+		String lang = params.lang
+		if (lang in User.SUPPORTED_LANGUAGES) {
+			session.language = lang
+			User user = request.currentUser
+			if (user) {
+				user.language = lang
+				user.save(flush: true)
+			}
+		}
+		String back = request.getHeader('Referer')
+		boolean sameSite = false
+		if (back) {
+			try {
+				URI uri = new URI(back)
+				sameSite = uri.host && uri.host.equalsIgnoreCase(request.serverName)
+			} catch (ignored) {
+			}
+		}
+		if (sameSite && !back.contains('/site/language')) {
+			redirect(url: back)
+		} else {
+			redirect(action: 'home')
+		}
+	}
+
 	def stats = {
 		def users = User.listRegistered()
 		def teams = top(Team.getAll(), STATS_TEAMS_SIZE) { it.memberships.size() }
-				.collect { [label: it.key.name, value: it.value, link: [controller: 'teams', action: 'show', id: it.key.id]] }
+				.collect { [label: it.key.name, value: it.value, link: [controller: 'team', action: 'show', id: it.key.id]] }
 		def groups = top(SessionGroup.getAll(), STATS_SESSIONS_GROUPS_SIZE) { it.sessions.size() }
-				.collect { [label: it.key.name, value: it.value, link: [controller: 'sessions', action: 'list', params: [filteredSessionGroup: it.key.id]]] }
+				.collect { entry ->
+					Team team = entry.key.defaultTeams?.find { it }
+					[label: entry.key.name, value: entry.value,
+					 link: [controller: 'session', action: 'list', params: team ? [team: team.id.toString()] : [:]]]
+				}
 		def participants = top(users, STATS_SCORERS_SIZE) { it.participationCounter }
 				.collect { [label: it.key.username, value: it.value, link: [controller: 'player', action: 'show', id: it.key.id]] }
 		def posters = top(users, STATS_SCORERS_SIZE) { it.commentCounter }

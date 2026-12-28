@@ -2,7 +2,6 @@
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<g:render template="/common/layout" />
 	<title>${fieldValue(bean: playerInstance, field: "username")}</title>
 </head>
 <body>
@@ -12,7 +11,7 @@
 
 	<section class="fx-card fx-profile-hero">
 		<div class="fx-profile-id">
-			<img class="fx-profile-avatar" src="${resource(dir: 'images/user', file: playerInstance.avatarName)}" alt="" />
+			<img class="fx-profile-avatar" src="${resource(dir: 'img/user', file: playerInstance.avatarName)}" alt="" />
 			<div class="fx-team-id-text">
 				<h1>${fieldValue(bean: playerInstance, field: "username")}</h1>
 				<p class="fx-hint">
@@ -24,9 +23,9 @@
 			</div>
 		</div>
 		<dl class="fx-stats">
-			<div><dt><g:message code="player.stats.partCounter" /></dt><dd>${playerInstance.participationCounter ?: 0}</dd></div>
-			<div><dt><g:message code="player.stats.votingScoreCounter" /></dt><dd>${playerInstance.votingScoreCounter ?: 0}</dd></div>
-			<div><dt><g:message code="player.stats.commentCounter" /></dt><dd>${playerInstance.commentCounter ?: 0}</dd></div>
+			<div><dt><g:message code="player.stats.partCounter" /></dt><dd><flexy:number value="${playerInstance.participationCounter ?: 0}" /></dd></div>
+			<div><dt><g:message code="player.stats.votingScoreCounter" /></dt><dd><flexy:number value="${playerInstance.votingScoreCounter ?: 0}" /></dd></div>
+			<div><dt><g:message code="player.stats.commentCounter" /></dt><dd><flexy:number value="${playerInstance.commentCounter ?: 0}" /></dd></div>
 		</dl>
 		<div class="fx-profile-actions">
 			<g:link action="stats" id="${playerInstance.id}" class="btn">

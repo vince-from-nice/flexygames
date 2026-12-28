@@ -8,17 +8,17 @@ class ParticipationController {
 
     static namespace = 'admin'
 
-    ParticipationService participationService
+    ParticipationGormService participationGormService
 
     static allowedMethods = [save: "POST", update: "PUT", delete: "DELETE"]
 
     def index(Integer max) {
         params.max = Math.min(max ?: 10, 100)
-        respond participationService.list(params), model:[participationCount: participationService.count()]
+        respond participationGormService.list(params), model:[participationCount: participationGormService.count()]
     }
 
     def show(Long id) {
-        respond participationService.get(id)
+        respond participationGormService.get(id)
     }
 
     def create() {
@@ -32,7 +32,7 @@ class ParticipationController {
         }
 
         try {
-            participationService.save(participation)
+            participationGormService.save(participation)
         } catch (ValidationException e) {
             respond participation.errors, view:'create'
             return
@@ -48,7 +48,7 @@ class ParticipationController {
     }
 
     def edit(Long id) {
-        respond participationService.get(id)
+        respond participationGormService.get(id)
     }
 
     def update(Participation participation) {
@@ -58,7 +58,7 @@ class ParticipationController {
         }
 
         try {
-            participationService.save(participation)
+            participationGormService.save(participation)
         } catch (ValidationException e) {
             respond participation.errors, view:'edit'
             return
@@ -79,7 +79,7 @@ class ParticipationController {
             return
         }
 
-        participationService.delete(id)
+        participationGormService.delete(id)
 
         request.withFormat {
             form multipartForm {

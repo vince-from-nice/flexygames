@@ -10,23 +10,23 @@
 			<span class="fx-activity-date"><g:formatDate date="${part.session.date}" format="dd/MM/yyyy" /></span>
 			<span class="fx-activity-logo">
 				<g:if test="${team}">
-					<g:link controller="teams" action="show" id="${team.id}" title="${team.encodeAsHTML()}">
+					<g:link controller="team" action="show" id="${team.id}" title="${team.encodeAsHTML()}">
 						<flexy:teamLogo team="${team}" />
 					</g:link>
 				</g:if>
 			</span>
 			<div class="fx-activity-main">
-				<g:link controller="sessions" action="show" id="${part.session.id}" class="fx-stretch fx-activity-group">${part.session.group.encodeAsHTML()}</g:link>
+				<g:link controller="session" action="show" id="${part.session.id}" class="fx-stretch fx-activity-group">${part.session.group.encodeAsHTML()}</g:link>
 				<g:if test="${wins || draws || defeats || votingScore}">
 					<p class="fx-activity-scores">
-						<g:if test="${wins}"><span class="is-win"><b>${wins}</b> <g:message code="wins" /></span></g:if>
-						<g:if test="${draws}"><span><b>${draws}</b> <g:message code="draws" /></span></g:if>
-						<g:if test="${defeats}"><span class="is-loss"><b>${defeats}</b> <g:message code="defeats" /></span></g:if>
-						<g:if test="${votingScore}"><span class="${votingScore > 0 ? 'is-win' : 'is-loss'}"><g:message code="votes" /> <b>${votingScore > 0 ? '+' : ''}${votingScore}</b></span></g:if>
+						<g:if test="${wins}"><span class="is-win"><b><flexy:number value="${wins}" /></b> <g:message code="wins" /></span></g:if>
+						<g:if test="${draws}"><span><b><flexy:number value="${draws}" /></b> <g:message code="draws" /></span></g:if>
+						<g:if test="${defeats}"><span class="is-loss"><b><flexy:number value="${defeats}" /></b> <g:message code="defeats" /></span></g:if>
+						<g:if test="${votingScore}"><span class="${votingScore > 0 ? 'is-win' : 'is-loss'}"><g:message code="votes" /> <b>${votingScore > 0 ? '+' : ''}<flexy:number value="${votingScore}" /></b></span></g:if>
 					</p>
 				</g:if>
 			</div>
-			<span class="fx-activity-status"><fx:statusChip code="${part.statusCode}" /></span>
+			<span class="fx-activity-status"><flexy:statusChip code="${part.statusCode}" /></span>
 		</li>
 	</g:each>
 </ul>

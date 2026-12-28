@@ -30,7 +30,7 @@
             <g:render template="/common/sessionDays" model="[days: pastSessions, showActions: false]" />
         </div>
     </g:if>
-    <p class="fx-now"><fx:icon name="calendar" /><span><strong><g:message code="fx.home.now" /></strong> · <g:formatDate date="${nowDate}" format="EEEE dd MMMM, HH:mm" /></span></p>
+    <p class="fx-now"><flexy:icon name="calendar" /><span><strong><g:message code="fx.home.now" /></strong> · <g:formatDate date="${nowDate}" format="EEEE dd MMMM, HH:mm" /></span></p>
     <g:render template="/common/sessionDays" model="[days: comingSessions, showActions: showActions]" />
 </g:if>
 <g:else>

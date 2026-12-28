@@ -1,0 +1,67 @@
+<html>
+
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+</head>
+
+<body>
+	<div class="page-header">
+		<h1>
+			<g:message code="session.list" />
+		</h1>
+	</div>
+	<g:if test="${flash.message}">
+		<div class="message">${flash.message}</div>
+	</g:if>
+	<g:if test="${flash.error}">
+		<div class="errors">${flash.error}</div>
+	</g:if>
+
+	<%-- To come / past, then a team --%>
+		<div class="fx-list-filters fx-list-filters--session">
+			<nav class="fx-segmented" aria-label="${message(code: 'fx.sessions.period')}">
+				<g:link action="list" params="[period: 'up']" aria-current="${period == 'up' ? 'page' : 'false'}">
+					<g:message code="fx.sessions.upcoming" />
+				</g:link>
+				<g:link action="list" params="[period: 'past']" aria-current="${period == 'past' ? 'page' : 'false'}">
+					<g:message code="fx.sessions.past" />
+				</g:link>
+			</nav>
+
+			<g:form action="list" method="get" class="fx-group-filter">
+				<label for="fxTeam">
+					<g:message code="fx.sessions.filterByTeam" />
+				</label>
+				<select id="fxTeam" name="team" onchange="this.form.submit()">
+					<option value="all" ${selectedTeam ? '' : 'selected'}>
+						<g:message code="fx.sessions.all" />
+					</option>
+					<g:each in="${teams}" var="t">
+						<option value="${t.id}" ${selectedTeam?.id == t.id ? 'selected' : ''}>
+							${t.name.encodeAsHTML()}</option>
+					</g:each>
+				</select>
+				<noscript><button type="submit" class="btn">
+						<g:message code="fx.sessions.apply" />
+					</button></noscript>
+			</g:form>
+		</div>
+
+		<g:if test="${sessionInstanceList}">
+			<g:render template="/common/sessionCards"
+				model="[sessionInstanceList: sessionInstanceList, collapsePast: false, showActions: true]" />
+		</g:if>
+		<g:else>
+			<p class="fx-empty">
+				<g:message code="fx.sessions.none" />
+			</p>
+		</g:else>
+
+		<g:if test="${sessionListSize > params.max}">
+			<div class="pagination">
+				<g:paginate total="${sessionListSize}" />
+			</div>
+		</g:if>
+</body>
+
+</html>
