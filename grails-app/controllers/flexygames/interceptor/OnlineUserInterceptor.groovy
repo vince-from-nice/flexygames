@@ -7,12 +7,19 @@ import flexygames.User
 class OnlineUserInterceptor {
 
     OnlineUserInterceptor() {
-        matchAll().excludes(controller:"assets")
+        matchAll()
+                .excludes(uri: '/static/**')
+                .excludes(uri: '/favicon.ico')
+                .excludes(uri: '/robots.txt')
     }
 
 	boolean before() {
-        if (controllerName && controllerName != 'images' && controllerName != 'css'
-                && controllerName != 'js' && controllerName != 'favicon.ico') {
+        // ErrorPageFilter forwards 404/500 after Shiro has left the request thread.
+        if (request.getAttribute('jakarta.servlet.error.status_code') != null) {
+            return true
+        }
+
+        if (controllerName) {
             // If there is a user currently logged in
             def username = SecurityUtils.getSubject().getPrincipal().toString()
             if (username != "null" && username != "anonymous") {

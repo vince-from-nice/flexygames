@@ -104,6 +104,12 @@
 		var choice = root.getAttribute('data-theme-choice');
 		labelButton(choice);
 		markChoice(choice);
+		menu.addEventListener('toggle', function () {
+			var langMenu = document.getElementById('langMenu');
+			if (menu.open && langMenu) {
+				langMenu.removeAttribute('open');
+			}
+		});
 		menu.addEventListener('click', function (event) {
 			var button = choiceButton(menu, event.target);
 			if (!button) {

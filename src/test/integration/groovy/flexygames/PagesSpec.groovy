@@ -1,0 +1,957 @@
+package flexygames
+
+import grails.testing.mixin.integration.Integration
+import org.jsoup.Jsoup
+import spock.lang.Specification
+
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.nio.charset.StandardCharsets
+
+@Integration
+class PagesSpec extends Specification {
+
+    void "the public page #path renders for a visitor"() {
+        when:
+        def response = get(newClient(), path)
+
+        then:
+        response.statusCode() == 200
+        response.body().contains('id="mainNav"')
+        response.body().contains('flexygames.css')
+        response.body().contains('content="width=device-width, initial-scale=1"')
+
+        where:
+        path << ['/', '/team/list', '/session/list', '/player/list', '/playground/list', '/site/stats', '/site/about',
+                 '/authentification/login']
+    }
+
+    void "a former public URL redirects to the renamed controller #path"() {
+        when:
+        def response = get(newClient(), path)
+
+        then:
+        response.statusCode() == 308
+        location(response).endsWith(target)
+
+        where:
+        path               | target
+        '/sessions/list'   | '/session/list'
+        '/teams/list'      | '/team/list'
+        '/playgrounds/list'| '/playground/list'
+        '/auth/login'      | '/authentification/login'
+    }
+
+    void "robots.txt is served at the site root and lets search engines in"() {
+        when:
+        def response = get(newClient(), '/robots.txt')
+
+        then:
+        response.statusCode() == 200
+        response.body().contains('User-agent: Googlebot')
+        response.body().contains('User-agent: DuckDuckBot')
+        response.body().contains('User-agent: *')
+        response.body().contains('Disallow: /')
+    }
+
+    void "a visitor can load a static stylesheet without signing in"() {
+        when:
+        def response = get(newClient(), '/static/css/flexygames.css')
+
+        then:
+        response.statusCode() == 200
+        response.body().contains('site-header')
+    }
+
+    void "favicon.ico is served at the site root"() {
+        when:
+        def response = get(newClient(), '/favicon.ico')
+
+        then:
+        response.statusCode() == 200
+    }
+
+    void "a phone gets the responsive page #path, not a separate mobile page"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        String resolved = path
+                .replace('{session}', "${Session.withNewTransaction { Session.list(max: 1)[0].id }}")
+                .replace('{player}', "${User.withNewTransaction { User.findByUsername('turman').id }}")
+
+        when:
+        def response = get(client, resolved, IPHONE)
+
+        then:
+        response.statusCode() == 200
+        response.body().contains('flexygames.css')
+        !response.body().contains('mobilemenu')
+
+        where:
+        path << ['/', '/session/show/{session}', '/player/show/{player}', '/myself/myAccount']
+    }
+
+    void "an administrator removes a role from a user through the admin form"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+
+        when:
+        Long userId = User.withNewTransaction {
+            User user = User.findByUsername('user1')
+            user.addToRoles(Role.findByName('Administrator'))
+            user.save(flush: true, failOnError: true).id
+        }
+
+        then:
+        rolesOf(userId) == ['Administrator', 'Player'] as Set
+
+        when:
+        String playerRoleId = Role.withNewTransaction { Role.findByName('Player').id as String }
+        def form = Jsoup.parse(get(client, "/admin/user/edit/${userId}").body()).selectFirst('form:has(select[name=roles])')
+        def fields = form.formData().findAll { it.key() != 'roles' }.collect { [it.key(), it.value()] } + [['roles', playerRoleId]]
+        def response = post(client, form.attr('action'), fields)
+
+        then:
+        response.statusCode() == 302
+        rolesOf(userId) == ['Player'] as Set
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.findByUsername('user1')
+            user.roles.findAll { it.name != 'Player' }.each { user.removeFromRoles(it) }
+            if (!user.roles*.name.contains('Player')) {
+                user.addToRoles(Role.findByName('Player'))
+            }
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
+    void "a player votes for a teammate who has not received any point yet"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Map ids = Session.withNewTransaction {
+            Session session = Session.findAll { date < new Date() }.min { it.date }
+            User voter = User.findByUsername('turman')
+            User player = User.findByUsername('user1')
+            player.votingScoreCounter = null
+            player.save(flush: true, failOnError: true)
+            [voter, player].each {
+                new Participation(player: it, session: session, statusCode: Participation.Status.DONE_GOOD.code(),
+                        lastUpdate: new Date(), lastUpdater: 'turman').save(flush: true, failOnError: true)
+            }
+            [session: session.id, player: player.id]
+        }
+
+        when:
+        def response = post(client, '/session/vote', [['id', ids.session as String], ['firstChoiceBestPlayer', 'user1'], ['_action_vote', 'vote']])
+
+        then:
+        response.statusCode() == 302
+        User.withNewTransaction { User.get(ids.player).votingScoreCounter } == 3
+
+        cleanup:
+        Session.withNewTransaction {
+            Vote.findAllBySession(Session.get(ids.session))*.delete(flush: true)
+            Participation.findAllBySession(Session.get(ids.session))*.delete(flush: true)
+            User.get(ids.player).votingScoreCounter = null
+        }
+    }
+
+    void "a player posts a comment on a team blog entry"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Long entryId = BlogEntry.withNewTransaction {
+            new BlogEntry(team: Team.list(max: 1)[0], user: User.findByUsername('turman'), date: new Date(),
+                    title: 'Season start', body: '<p>Welcome</p>').save(flush: true, failOnError: true).id
+        }
+        Integer commentsBefore = User.withNewTransaction { User.findByUsername('turman').commentCounter }
+
+        when:
+        def response = post(client, '/team/team', [['id', entryId as String], ['comment', 'See you there'], ['_action_postBlogComment', 'Post']])
+
+        then:
+        response.statusCode() == 302
+        location(response) ==~ /.*\/team\/displayBlogEntry\/${entryId}#comment\d+/
+        BlogComment.withNewTransaction { BlogComment.countByBlogEntry(BlogEntry.get(entryId)) } == 1
+
+        cleanup:
+        BlogEntry.withNewTransaction {
+            BlogEntry entry = BlogEntry.get(entryId)
+            BlogComment.findAllByBlogEntry(entry)*.delete(flush: true)
+            entry.delete(flush: true)
+            User.findByUsername('turman').commentCounter = commentsBefore
+        }
+    }
+
+    void "a missing public page returns 404"() {
+        when:
+        def response = get(newClient(), '/site/does-not-exist-xyz')
+
+        then:
+        response.statusCode() == 404
+        response.body().contains('Page not found')
+        response.body().contains('flexygames.css')
+        response.body().contains('status-card')
+        !response.body().contains('id="mainNav"')
+    }
+
+    void "an admin controller is not reachable without the admin namespace #path"() {
+        when:
+        def response = get(newClient(), path)
+
+        then:
+        response.statusCode() == 404
+        response.body().contains('Page not found')
+
+        where:
+        path << ['/user/index', '/setting/index', '/pushSubscription/index', '/role/index']
+    }
+
+    void "the login and access denied pages show request values as text"() {
+        when:
+        def login = get(newClient(), '/authentification/login?targetUri=%22%3E%3Cb%3Ex%3C%2Fb%3E&username=%3Cb%3Ey%3C%2Fb%3E')
+        def denied = get(newClient(), '/authentification/unauthorized?targetUri=%3Cb%3Ex%3C%2Fb%3E')
+
+        then:
+        !login.body().contains('<b>x</b>')
+        !login.body().contains('<b>y</b>')
+        login.body().contains('&quot;&gt;&lt;b&gt;x&lt;/b&gt;')
+        !denied.body().contains('<b>x</b>')
+    }
+
+    void "a player is sent away from the admin page #path"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+
+        when:
+        def response = get(client, path)
+
+        then:
+        response.statusCode() == 302
+        location(response).contains('/authentification/unauthorized')
+
+        where:
+        path << ['/admin/index', '/admin/user/index', '/admin/role/edit/1', '/admin/setting/index', '/admin/pushSubscription/index',
+                 '/admin/previewInactiveUsers?months=12', '/admin/previewMergePlayers?keepToken=turman&absorbToken=user1']
+    }
+
+    void "a visitor who is not signed in is asked to sign in before posting a blog comment"() {
+        given:
+        def client = newClient()
+        Long entryId = BlogEntry.withNewTransaction {
+            new BlogEntry(team: Team.list(max: 1)[0], user: User.findByUsername('turman'), date: new Date(),
+                    title: 'Season start', body: '<p>Welcome</p>').save(flush: true, failOnError: true).id
+        }
+
+        when:
+        post(client, '/team/team', [['id', entryId as String], ['comment', 'Hello'], ['_action_postBlogComment', 'Post']])
+        def page = get(client, "/team/displayBlogEntry/${entryId}")
+
+        then:
+        page.body().contains('You need to be authenticated in order to post')
+        !page.body().contains('{0}')
+        BlogComment.withNewTransaction { BlogComment.countByBlogEntry(BlogEntry.get(entryId)) } == 0
+
+        cleanup:
+        BlogEntry.withNewTransaction { BlogEntry.get(entryId).delete(flush: true) }
+    }
+
+    void "a private page sends a visitor to the login page"() {
+        when:
+        def response = get(newClient(), '/myself/myAccount')
+
+        then:
+        response.statusCode() == 302
+        location(response).contains('/authentification/login')
+    }
+
+    void "the profile form leaves the birth year empty until the player chooses one"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Integer previousYear = User.withNewTransaction { User.findByUsername('turman').yearBirthDate }
+        User.withNewTransaction {
+            User user = User.findByUsername('turman')
+            user.yearBirthDate = null
+            user.save(flush: true, failOnError: true)
+        }
+
+        when:
+        def page = Jsoup.parse(get(client, '/myself/editMyProfile').body())
+        def select = page.selectFirst('select[name=yearBirthDate]')
+        def selected = select.select('option[selected]')
+        def form = page.selectFirst('form')
+        def fields = form.formData().collect { [it.key(), it.value()] }
+        def saved = post(client, '/myself/updateMyProfile', fields)
+        def account = Jsoup.parse(get(client, '/myself/myAccount').body())
+
+        then:
+        select != null
+        select.selectFirst('option')?.attr('value') == ''
+        selected.size() <= 1
+        (selected ? selected.first().attr('value') : select.selectFirst('option').attr('value')) == ''
+        select.select('option').last().attr('value') == String.valueOf(Calendar.instance.get(Calendar.YEAR))
+        saved.statusCode() == 302
+        User.withNewTransaction { User.findByUsername('turman').yearBirthDate } == null
+        account.select('td.name').find { it.text() in ['Birth year', 'Année de naissance'] }?.nextElementSibling()?.text() == '–'
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.findByUsername('turman')
+            user.yearBirthDate = previousYear
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
+    void "a seed user signs in and opens a private page"() {
+        given:
+        def client = newClient()
+
+        when:
+        def signIn = signIn(client, 'turman')
+        def account = get(client, '/myself/myAccount')
+
+        then:
+        signIn.statusCode() == 302
+        location(signIn).endsWith('/home')
+        account.statusCode() == 200
+    }
+
+    void "a missing session sends the visitor back to the session list"() {
+        when:
+        def response = get(newClient(), '/session/show/999999')
+
+        then:
+        response.statusCode() == 302
+        location(response).endsWith('/session/list')
+    }
+
+    void "the admin list #path opens for an administrator"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+
+        expect:
+        get(client, path).statusCode() == 200
+
+        where:
+        path << ['/admin/index'] + ADMIN_CONTROLLERS.collect { "/admin/${it}/index" }
+    }
+
+    void "the admin dashboard links every domain screen, including team, session and playground"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+
+        when:
+        def page = get(client, '/admin/index')
+        def links = Jsoup.parse(page.body()).select('a.fx-admin-controller').collect { it.attr('href') }
+
+        then:
+        page.statusCode() == 200
+        links.size() == ADMIN_CONTROLLERS.size()
+        ADMIN_CONTROLLERS.every { name ->
+            links.any { it == "/admin/${name}" || it == "/admin/${name}/index" }
+        }
+    }
+
+    void "the admin dashboard offers a preview of inactive accounts before any deletion"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+
+        when:
+        def dashboard = get(client, '/admin/index')
+        def preview = get(client, '/admin/previewInactiveUsers?months=12')
+        def invalid = get(client, '/admin/previewInactiveUsers?months=0')
+
+        then:
+        dashboard.statusCode() == 200
+        dashboard.body().contains('previewInactiveUsers')
+        preview.statusCode() == 200
+        preview.body().contains('/admin/index') || preview.body().contains('deleteInactiveUsers')
+        invalid.statusCode() == 302
+        location(invalid).contains('/admin/index')
+    }
+
+    void "the admin dashboard offers a preview before merging two players"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+
+        when:
+        def dashboard = get(client, '/admin/index')
+        def preview = get(client, '/admin/previewMergePlayers?keepToken=user1&absorbToken=user2')
+        def same = get(client, '/admin/previewMergePlayers?keepToken=user1&absorbToken=user1')
+        def missing = get(client, '/admin/previewMergePlayers?keepToken=user1&absorbToken=nobody-merge')
+
+        then:
+        dashboard.statusCode() == 200
+        dashboard.body().contains('previewMergePlayers')
+        dashboard.body().contains('fx-admin-tool-wip')
+        dashboard.body().contains('WIP')
+        preview.statusCode() == 200
+        preview.body().contains('mergePlayers')
+        preview.body().contains('user1')
+        preview.body().contains('user2')
+        same.statusCode() == 302
+        location(same).contains('/admin/index')
+        missing.statusCode() == 302
+        location(missing).contains('/admin/index')
+    }
+
+    void "a player who does not manage the team is sent back from its blog form"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long teamId = Team.withNewSession { Team.findByName(TEAM).id }
+
+        when:
+        def response = get(client, "/manager/editBlogEntry?teamId=${teamId}")
+
+        then:
+        response.statusCode() == 302
+        location(response).endsWith("/team/show/${teamId}")
+    }
+
+    void "a player who does not manage the team cannot remove a member"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        def (Long teamId, Long membershipId) = Membership.withNewSession {
+            Team team = Team.findByName(TEAM)
+            [team.id, Membership.findByUserAndTeam(User.findByUsername('user2'), team).id]
+        }
+
+        when:
+        def response = get(client, "/manager/removeMembership/${membershipId}")
+
+        then:
+        response.statusCode() == 302
+        location(response).endsWith("/team/show/${teamId}")
+        Membership.withNewSession { Membership.get(membershipId) } != null
+    }
+
+    void "every stylesheet, script and image of #page loads"() {
+        given:
+        def client = newClient()
+        String path = page == 'a session page'
+                ? "/session/show/${Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }}"
+                : '/'
+        List<String> assets = linkedFiles(client, path)
+
+        expect:
+        assets.size() >= 5
+        assets.findAll { get(client, it).statusCode() != 200 } == []
+
+        where:
+        page << ['the home page', 'a session page']
+    }
+
+    void "every file of the account page loads for a signed-in player"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        List<String> assets = linkedFiles(client, '/myself/myAccount')
+
+        expect:
+        assets.size() >= 5
+        assets.findAll { get(client, it).statusCode() != 200 } == []
+    }
+
+    void "a playground without position is left off the map and its page says so"() {
+        given:
+        Long id = Playground.withNewTransaction { new Playground(name: 'Field without position').save(flush: true, failOnError: true).id }
+
+        when:
+        def list = get(newClient(), '/playground/list')
+        def page = get(newClient(), "/playground/show/${id}")
+
+        then:
+        list.statusCode() == 200
+        list.body().contains('Field without position')
+        !(list.body() =~ /lon: *,/)
+        page.statusCode() == 200
+        !page.body().contains('flexyPlaygroundMap(')
+        page.body().contains('No coordinates are defined for this playground')
+
+        cleanup:
+        Playground.withNewTransaction { Playground.get(id)?.delete(flush: true) }
+    }
+
+    void "the statistics page draws its rankings as bars linked to the teams, without an external chart script"() {
+        when:
+        def page = get(newClient(), '/site/stats')
+
+        then:
+        page.statusCode() == 200
+        !page.body().contains('google.com/jsapi')
+        page.body().contains('class="bar-chart"')
+        page.body() =~ /class="bar-label"><a href="\/team\/show\/\d+"/
+    }
+
+    // Local stylesheets and src attributes of the page, resolved against the page path as a browser does.
+    // A browser skips the markup inside HTML comments.
+    private List<String> linkedFiles(HttpClient client, String path) {
+        def html = get(client, path).body().replaceAll(/(?s)<!--.*?-->/, '')
+        List<String> links = (html =~ /href="([^"]+\.css)"/).collect { it[1] } + (html =~ /src="([^"]+)"/).collect { it[1] }
+        links.findAll { !(it ==~ /(?i)(https?:|data:|\/\/).*/) }
+                .collect { url(path).resolve(it).path }
+                .unique()
+    }
+
+    void "a seed player posts a comment on a session"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+        Integer commentsBefore = User.withNewTransaction { User.findByUsername('user1').commentCounter }
+
+        when:
+        def response = client.send(
+                HttpRequest.newBuilder(url('/session/post'))
+                        .header('Content-Type', 'application/x-www-form-urlencoded')
+                        .POST(HttpRequest.BodyPublishers.ofString("id=${sessionId}&comment=See+you+there"))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString())
+
+        then:
+        response.statusCode() == 302
+        location(response) ==~ /.*\/session\/show\/${sessionId}#comment\d+/
+
+        cleanup:
+        SessionComment.withNewTransaction {
+            User user = User.findByUsername('user1')
+            SessionComment.findAllBySessionAndUser(Session.get(sessionId), user)*.delete(flush: true)
+            user.commentCounter = commentsBefore
+        }
+    }
+
+    void "the author edits a session comment and it is shown as edited"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Map ids = createSessionComment('user1', 'First version')
+
+        when:
+        def response = post(client, '/session/editComment', [['id', ids.comment as String], ['comment', 'Line one\r\nLine & two']])
+
+        then:
+        response.statusCode() == 302
+        location(response) ==~ /.*\/session\/show\/${ids.session}#comment${ids.comment}/
+        SessionComment.withNewTransaction {
+            SessionComment comment = SessionComment.get(ids.comment)
+            assert comment.text.contains('Line one')
+            assert comment.text.contains('Line &amp; two')
+            assert !comment.text.contains('First version')
+            comment.lastEdit != null
+        }
+
+        and:
+        def page = Jsoup.parse(get(client, "/session/show/${ids.session}").body())
+        page.selectFirst("#comment${ids.comment} .comment-edited") != null
+        page.selectFirst("#comment${ids.comment} textarea[name=comment]").wholeText() ==
+                SessionComment.withNewTransaction { SessionComment.get(ids.comment).text }
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a player posts a formatted comment from the editor"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+        String fromEditor = '<p>See <strong>you</strong></p>\n<ul><li>balls</li></ul><script>alert(1)</script>'
+
+        when:
+        def response = post(client, '/session/post', [['id', sessionId as String], ['comment', fromEditor], ['format', 'html']])
+
+        then:
+        response.statusCode() == 302
+        SessionComment.withNewTransaction {
+            String stored = SessionComment.findAllBySessionAndUser(Session.get(sessionId), User.findByUsername('user1'))*.text.join()
+            assert stored.contains('<strong>you</strong>')
+            assert stored.contains('<li>balls</li>')
+            assert !stored.contains('<script')
+            !stored.contains('<br>')
+        }
+
+        cleanup:
+        deleteSessionComments(sessionId)
+    }
+
+    void "the author edits a comment with the editor and keeps its formatting"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Map ids = createSessionComment('user1', '<p>Old</p>')
+
+        when:
+        post(client, '/session/editComment', [['id', ids.comment as String], ['comment', '<p>New</p>\n<p><em>text</em></p>'], ['format', 'html']])
+
+        then:
+        SessionComment.withNewTransaction {
+            String stored = SessionComment.get(ids.comment).text
+            assert stored.contains('<em>text</em>')
+            !stored.contains('<br>')
+        }
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "the session page loads the comment editor only when a player writes"() {
+        given:
+        Map ids = createSessionComment('user1', '<p>Mine</p>')
+        def client = newClient()
+        signIn(client, 'user1')
+
+        when:
+        def page = Jsoup.parse(get(client, "/session/show/${ids.session}").body())
+
+        then:
+        page.select('script[src*=ckeditor]').isEmpty()
+        page.selectFirst('script[src*=comment.js]') != null
+        page.selectFirst('form.comment-form textarea[data-rich-editor]') != null
+        page.selectFirst("#comment${ids.comment} textarea[data-rich-editor]") != null
+        page.selectFirst("#comment${ids.comment} input[name=format]").attr('value') == 'html'
+        page.selectFirst('[data-ckeditor-script]').attr('data-ckeditor-script').contains('ckeditor5')
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "the comment zone of a session is sent without reloading the page"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+
+        when:
+        def page = Jsoup.parse(get(client, "/session/show/${sessionId}").body())
+
+        then:
+        page.selectFirst('script[src*=ajax-forms.js]') != null
+        page.selectFirst('#fx-comments[data-fx-ajax]').attr('data-fx-ajax') == 'nav.fx-jump'
+        page.select('#fx-comments form').size() >= 2
+    }
+
+    void "a player cannot edit the comment of another player"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        Map ids = createSessionComment('user1', 'Not yours')
+
+        when:
+        def response = post(client, '/session/editComment', [['id', ids.comment as String], ['comment', 'Changed']])
+
+        then:
+        response.statusCode() == 302
+        SessionComment.withNewTransaction {
+            SessionComment comment = SessionComment.get(ids.comment)
+            assert comment.text == 'Not yours'
+            comment.lastEdit == null
+        }
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "only the author sees the edit and delete forms of a comment"() {
+        given:
+        Map ids = createSessionComment('user1', 'Mine')
+        def author = newClient()
+        signIn(author, 'user1')
+        def other = newClient()
+        signIn(other, 'user2')
+
+        expect:
+        Jsoup.parse(get(author, "/session/show/${ids.session}").body())
+                .select("#comment${ids.comment} form[action*=deleteComment], #comment${ids.comment} form[action*=editComment]").size() == 2
+        Jsoup.parse(get(author, "/session/show/${ids.session}").body())
+                .selectFirst("#comment${ids.comment} form[action*=deleteComment]").attr('data-fx-confirm') != ''
+        Jsoup.parse(get(other, "/session/show/${ids.session}").body())
+                .select("#comment${ids.comment} form").isEmpty()
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "the author deletes a session comment and loses its count"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Map ids = createSessionComment('user1', 'To delete')
+        Integer commentsBefore = User.withNewTransaction {
+            User user = User.findByUsername('user1')
+            Integer before = user.commentCounter
+            user.commentCounter = 5
+            before
+        }
+
+        when:
+        def response = post(client, '/session/deleteComment', [['id', ids.comment as String]])
+
+        then:
+        response.statusCode() == 302
+        location(response) ==~ /.*\/session\/show\/${ids.session}#comments/
+        SessionComment.withNewTransaction { SessionComment.get(ids.comment) } == null
+        User.withNewTransaction { User.findByUsername('user1').commentCounter } == 4
+
+        cleanup:
+        deleteSessionComments(ids.session)
+        User.withNewTransaction { User.findByUsername('user1').commentCounter = commentsBefore }
+    }
+
+    void "a player cannot delete the comment of another player"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        Map ids = createSessionComment('user1', 'Still here')
+
+        when:
+        def response = post(client, '/session/deleteComment', [['id', ids.comment as String]])
+
+        then:
+        response.statusCode() == 302
+        SessionComment.withNewTransaction { SessionComment.get(ids.comment) } != null
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a comment cannot be deleted with a GET request"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Map ids = createSessionComment('user1', 'Safe from links')
+
+        when:
+        def response = get(client, "/session/deleteComment/${ids.comment}")
+
+        then:
+        response.statusCode() == 405
+        SessionComment.withNewTransaction { SessionComment.get(ids.comment) } != null
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a social group has its own team tab and blog card, and its session hides compositions, scoresheet and min/max gauge"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Map ids = Session.withNewTransaction {
+            Team team = Team.findByName(TEAM)
+            Team volleyTeam = Team.findByName('ASAS Volleyball Team')
+            Session social = Session.findByName("Apéro de fin d'année")
+            [team: team.id, volleyTeam: volleyTeam.id, social: social.id]
+        }
+
+        when:
+        def blog = get(client, "/team/show/${ids.team}?mode=blog")
+        def volleyBlog = get(client, "/team/show/${ids.volleyTeam}?mode=blog")
+        def socialTab = get(client, "/team/show/${ids.team}?mode=social")
+        def trainingTab = get(client, "/team/show/${ids.team}?mode=training")
+        def socialPage = get(client, "/session/show/${ids.social}")
+
+        then:
+        blog.statusCode() == 200
+        blog.body().contains("Apéro de fin d&#39;année") || blog.body().contains("Apéro de fin d'année")
+        blog.body().contains('Le Pub Saint-Michel, Paris')
+        blog.body().contains('is-social')
+
+        volleyBlog.statusCode() == 200
+        !volleyBlog.body().contains('is-social')
+
+        socialTab.statusCode() == 200
+        socialTab.body().contains('Événements sociaux pour ASAS UrbanFoot Team')
+        socialTab.body().contains("Apéro de fin d&#39;année") || socialTab.body().contains("Apéro de fin d'année")
+        !socialTab.body().contains('name="sessionGroupForm"')
+
+        trainingTab.statusCode() == 200
+        !trainingTab.body().contains('Événements sociaux pour ASAS UrbanFoot Team')
+
+        socialPage.statusCode() == 200
+        socialPage.body().contains('Le Pub Saint-Michel, Paris')
+        socialPage.body().contains('google.com/maps/search')
+        socialPage.body().contains('fx-gauge--social')
+        !socialPage.body().contains('fx-gauge-bar')
+        !socialPage.body().contains('class="fx-free"')
+        !socialPage.body().contains('id="fx-compositions"')
+        !socialPage.body().contains('id="fx-scoresheet"')
+        !socialPage.body().contains('fx-player-lasttime')
+        socialPage.body().contains('id="fx-participants"')
+        socialPage.body().contains('id="fx-tasks"')
+        socialPage.body().contains('id="fx-comments"')
+        socialPage.body().contains('id="fx-carpool"')
+    }
+
+    void "a manager creates the first social event of a team and its social group is created automatically"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Long teamId = Team.withNewTransaction { Team.findByName('ASAS Volleyball Team').id }
+
+        when:
+        def socialTab = get(client, "/team/show/${teamId}?mode=social")
+        def formPage = get(client, "/manager/createSocialSession/${teamId}?create=1")
+        def form = Jsoup.parse(formPage.body())
+        String typeId = form.selectFirst('input[name="type.id"]').attr('value')
+        String socialTeamId = form.selectFirst('input[name="socialTeamId"]').attr('value')
+        def createResp = post(client, '/manager/addSession', [
+                ['create', '1'],
+                ['socialTeamId', socialTeamId],
+                ['type.id', typeId],
+                ['name', 'Resto de rentrée'],
+                ['description', 'Menu pizza'],
+                ['date', 'struct'],
+                ['date_year', '2027'],
+                ['date_month', '1'],
+                ['date_day', '20'],
+                ['date_hour', '20'],
+                ['date_minute', '00'],
+                ['duration', '120'],
+                ['rdvBeforeStart', '0'],
+                ['lockingTime', '0'],
+                ['playground.id', ''],
+                ['customLocation', 'Pizzeria Mario, Lyon']
+        ])
+
+        then:
+        socialTab.statusCode() == 200
+        socialTab.body().contains('_action_createSocialSession')
+        formPage.statusCode() == 200
+        formPage.body().contains('name="customLocation"')
+        form.selectFirst('select[name="group.id"]') == null
+        socialTeamId == teamId as String
+        createResp.statusCode() == 302
+        location(createResp) ==~ /.*\/session\/show\/\d+/
+
+        and:
+        Long createdId = (location(createResp) =~ /\/session\/show\/(\d+)/)[0][1] as Long
+        Session.withNewTransaction {
+            Session s = Session.get(createdId)
+            assert s != null
+            assert s.playground == null
+            assert s.customLocation == 'Pizzeria Mario, Lyon'
+            assert s.name == 'Resto de rentrée'
+            assert s.group.social
+            assert s.group.name == 'Événements sociaux pour ASAS Volleyball Team'
+            true
+        }
+
+        cleanup:
+        Session.withNewTransaction {
+            Session s = Session.findByName('Resto de rentrée')
+            SessionGroup g = s?.group
+            if (s) {
+                Reminder.findAllBySession(s)*.delete(flush: true)
+                s.delete(flush: true)
+            }
+            if (g && g.name == 'Événements sociaux pour ASAS Volleyball Team') {
+                Team team = Team.get(teamId)
+                team.removeFromSessionGroups(g)
+                team.save(flush: true)
+                g.delete(flush: true)
+            }
+        }
+    }
+
+    void "a non-social session still requires a playground and a group cannot be both competition and social"() {
+        expect:
+        SessionGroup.withNewTransaction {
+            GameType foot = GameType.findByName('Football')
+            SessionGroup invalid = new SessionGroup(name: 'Invalid', competition: true, social: true, defaultType: foot,
+                    defaultMinPlayerNbr: 5, defaultMaxPlayerNbr: 10, defaultPreferredPlayerNbr: 10,
+                    defaultDuration: 60, defaultLockingTime: 0)
+            assert !invalid.validate()
+            assert invalid.errors.hasFieldErrors('social')
+
+            SessionGroup trainingGroup = SessionGroup.findByCompetitionAndSocial(false, false) ?:
+                    SessionGroup.list().find { !it.competition && !it.social }
+            Session noPg = new Session(date: new Date() + 10, type: foot, group: trainingGroup, playground: null)
+            assert !noPg.validate()
+            assert noPg.errors.hasFieldErrors('playground')
+            true
+        }
+    }
+
+    private static Map createSessionComment(String username, String text) {
+        SessionComment.withNewTransaction {
+            Session session = Session.list(max: 1, sort: 'id').first()
+            SessionComment comment = new SessionComment(user: User.findByUsername(username), session: session,
+                    date: new Date(), text: text).save(flush: true, failOnError: true)
+            [session: session.id, comment: comment.id]
+        }
+    }
+
+    private static void deleteSessionComments(Long sessionId) {
+        SessionComment.withNewTransaction {
+            SessionComment.findAllBySession(Session.get(sessionId))*.delete(flush: true)
+        }
+    }
+
+    static final String TEAM = 'ASAS UrbanFoot Team'
+
+    static final List<String> ADMIN_CONTROLLERS = ['blogComment', 'blogEntry', 'carpoolProposal', 'carpoolRequest',
+            'composition', 'compositionItem', 'gameAction', 'gameSkill', 'gameType', 'membership', 'participation',
+            'playground', 'pushSubscription', 'reminder', 'role', 'session', 'sessionComment', 'sessionGroup',
+            'sessionRound', 'sessionWatcher', 'setting', 'subscription', 'task', 'taskType', 'team', 'user', 'vote']
+
+    // Seed users from BootStrap share the same password.
+    private HttpResponse<String> signIn(HttpClient client, String username) {
+        client.send(
+                HttpRequest.newBuilder(url('/authentification/signIn'))
+                        .header('Content-Type', 'application/x-www-form-urlencoded')
+                        .POST(HttpRequest.BodyPublishers.ofString("username=${username}&password=gluar"))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString())
+    }
+
+    private static String location(HttpResponse<String> response) {
+        response.headers().firstValue('Location').orElse('')
+    }
+
+    private static HttpClient newClient() {
+        HttpClient.newBuilder()
+                .cookieHandler(new CookieManager())
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build()
+    }
+
+    private HttpResponse<String> get(HttpClient client, String path) {
+        client.send(HttpRequest.newBuilder(url(path)).build(), HttpResponse.BodyHandlers.ofString())
+    }
+
+    private static Set<String> rolesOf(Long userId) {
+        User.withNewTransaction { User.get(userId).roles*.name as Set }
+    }
+
+    private HttpResponse<String> post(HttpClient client, String path, List<List<String>> fields) {
+        String body = fields.collect { URLEncoder.encode(it[0], StandardCharsets.UTF_8) + '=' + URLEncoder.encode(it[1], StandardCharsets.UTF_8) }.join('&')
+        client.send(
+                HttpRequest.newBuilder(url(path))
+                        .header('Content-Type', 'application/x-www-form-urlencoded')
+                        .POST(HttpRequest.BodyPublishers.ofString(body))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString())
+    }
+
+    private static final String IPHONE =
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
+
+    private HttpResponse<String> get(HttpClient client, String path, String userAgent) {
+        client.send(HttpRequest.newBuilder(url(path)).header('User-Agent', userAgent).build(), HttpResponse.BodyHandlers.ofString())
+    }
+
+    private URI url(String path) {
+        URI.create("http://localhost:${serverPort}${path}")
+    }
+}

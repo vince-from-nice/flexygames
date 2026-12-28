@@ -22,7 +22,7 @@ class ForumService {
 	
 	MessageSource messageSource
 	
-	def mailerService
+	def notificationService
 
 	// A web address in a comment, without the punctuation that usually ends the sentence after it
 	static final Pattern URL_PATTERN = ~/https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]*[A-Za-z0-9\-_~\/#=&%]/
@@ -33,19 +33,18 @@ class ForumService {
 		comment.text = cleanText(comment.text, html)
 		if (comment.save()) {
 			user.commentCounter = (user.commentCounter ?: 0) + 1
-			// notify by email users who are watching that session
-			def watches = SessionWatcher.findAllBySession(session)
-			def emails = watches*.user.email
-			if (emails.size() > 0) {
-				// TODO get Locale from user profile
-				def locale = new Locale("fr")
-				def title = messageSource.getMessage('mails.newComment.title', [user.username].toArray(), locale)
-				def body = messageSource.getMessage('mails.newComment.body', [
-					user.username,
-					'' + grailsApplication.config.grails.serverURL + '/sessions/show/' + session.id,
-					session].toArray(), locale)
-				body = body.replace("BODY_STRING", comment.text)
-				mailerService.mail(emails, title, body)
+			// Notify the other players watching that session, by mail and by push
+			def watchers = SessionWatcher.findAllBySession(session)*.user.findAll { it && it.id != user.id }
+			if (watchers) {
+				notificationService.notify(
+						users: watchers,
+						url: '/session/show/' + session.id,
+						title: 'notification.comment.title',
+						titleArgs: [user: user.username],
+						body: 'notification.comment.body',
+						bodyArgs: [user: user.username, sessionName: session.toString()],
+						bodyForMail: 'notification.comment.mailBody',
+						bodyForMailArgs: [user: user.username, sessionName: session.toString(), comment: comment.text])
 			}
 		} else {
 			throw new Exception(errorText(comment.errors))

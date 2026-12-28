@@ -2,7 +2,6 @@
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<g:render template="/common/layout" />
 	<g:set var="entityName" value="${message(code: 'player.label', default: 'Player')}" />
 	<title><g:message code="default.edit.label" args="[entityName]" /></title>
 </head>
@@ -59,8 +58,16 @@
 			</div>
 			<div class="field field-short ${hasErrors(bean: playerInstance, field: 'yearBirthDate', 'error')}">
 				<label for="yearBirthDate"><g:message code="yearDate" default="Birth Date" /></label>
-				<g:select name="yearBirthDate" from="${1950..2012}" value="${playerInstance?.yearBirthDate}" />
+				<g:select name="yearBirthDate" from="${1950..Calendar.getInstance().get(Calendar.YEAR)}" value="${playerInstance?.yearBirthDate}"
+					noSelection="${['': message(code: 'myAccount.profile.yearDate.none')]}" />
 				<p class="field-help"><g:message code="myAccount.profile.yearDate.notes" /></p>
+			</div>
+			<div class="field field-short ${hasErrors(bean: playerInstance, field: 'language', 'error')}">
+				<label for="language"><g:message code="language" /></label>
+				<g:select name="language" from="${flexygames.User.SUPPORTED_LANGUAGES}"
+					value="${playerInstance?.language ?: org.springframework.context.i18n.LocaleContextHolder.locale?.language}"
+					valueMessagePrefix="language" />
+				<p class="field-help"><g:message code="myAccount.profile.language.notes" /></p>
 			</div>
 			<div class="form-actions">
 				<g:actionSubmit class="save" action="updateMyProfile" value="${message(code: 'myAccount.profile.update', default: 'Update')}" />

@@ -2,64 +2,32 @@ package flexygames
 
 class UrlMappings {
 
-	// Static files (resource() links) bypass the controller mappings and the security interceptor.
+	// Files under /static are served without going through controllers.
 	static excludes = ['/static/**']
 
 	static mappings = {
-        
-		"/$controller/$action?/$id?"{
-			constraints {
-				// apply constraints here
-			}
+		"/admin/$controller/$action?/$id?" {
+			namespace = 'admin'
 		}
 
-		// commented in order to use a static index.html
-		//"/"(controller:"site", action:"home")
-        
-		"/"(controller:"site", action:"home")
-		
-        "/home"(controller:"site", action:"home")
-        
-        "/about"(controller:"site", action:"about")
+		"/$controller/$action?/$id?"()
 
-		"500"(view:'/error')
+		"/"(controller: "site", action: "home")
 
-		"404"(view:'/notFound')
-		
-		// turman : move all administration controller to the "admin" subdirectory
-		
-//		"/admin"(controller:"admin/admin")
-//		
-//		"/comment"(controller:"admin/comment")
-//		
-//		"/gameAction"(controller:"admin/gameAction")
-//		
-//		"/gameSkill"(controller:"admin/gameSkill")
-//		
-//		"/gameType"(controller:"admin/gameType")
-//		
-//		"/membership"(controller:"admin/membership")
-//		
-//		"/participation"(controller:"admin/participation")
-//		
-//		"/playground"(controller:"admin/playground")
-//		
-//		"/reminder"(controller:"admin/reminder")
-//		
-//		"/role"(controller:"admin/role")
-//		
-//		"/session"(controller:"admin/session")
-//		
-//		"/sessionGroup"(controller:"admin/sessionGroup")
-//		
-//		"/sessionRound"(controller:"admin/sessionRound")
-//		
-//		"/subscription"(controller:"admin/subscription")
-//		
-//		"/team"(controller:"admin/team")
-//		
-//		"/user"(controller:"admin/user")
-//		
-//		"/vote"(controller:"admin/vote")
+		"/favicon.ico"(uri: "/static/favicon.ico")
+
+		"/robots.txt"(uri: "/static/robots.txt")
+
+		"/home"(controller: "site", action: "home")
+
+		"/about"(controller: "site", action: "about")
+
+		"401"(controller: "authentification", action: "login")
+
+		"403"(controller: "authentification", action: "unauthorized")
+
+		"500"(view: '/error')
+
+		"404"(view: '/notFound')
 	}
 }

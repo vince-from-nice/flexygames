@@ -30,7 +30,15 @@
     </tr>
     <tr class="prop">
         <td valign="top" class="name"><g:message code="birthYear" default="Birth Year" /></td>
-        <td valign="top" class="value">${playerInstance?.yearBirthDate}</td>
+        <td valign="top" class="value">${playerInstance?.yearBirthDate ?: '–'}</td>
+    </tr>
+    <tr class="prop">
+        <td valign="top" class="name"><g:message code="language" /></td>
+        <td valign="top" class="value">
+            <g:if test="${playerInstance?.language}">
+                <g:message code="language.${playerInstance.language}" />
+            </g:if>
+        </td>
     </tr>
     <tr class="prop">
         <td valign="top" class="name"><g:message code="registrationDate" default="Registration Date" /></td>

@@ -1,13 +1,12 @@
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<g:render template="/common/layout" />
 	<link rel="stylesheet" href="${grailsApplication.config.flexygames.ckeditor.stylesheet}" />
 	<script src="${grailsApplication.config.flexygames.ckeditor.script}"></script>
 </head>
 <body>
 	<div class="card form-card form-wide">
-		<h1><g:message code="management.blogEntry.title" /> <g:link controller="teams" action="show" id="${team.id}">${team}</g:link></h1>
+		<h1><g:message code="management.blogEntry.title" /> <g:link controller="team" action="show" id="${team.id}">${team}</g:link></h1>
 		<g:if test="${flash.message}">
 			<div class="message">${flash.message}</div>
 		</g:if>
