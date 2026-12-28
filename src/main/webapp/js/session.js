@@ -379,13 +379,18 @@
 		};
 		setHeaderHeight();
 		window.addEventListener('resize', setHeaderHeight);
-		var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
-		var zones = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+		var links, zones;
 		var current = null;
 		var clicked = null;
-		links.forEach(function (a, i) {
-			a.addEventListener('click', function () { clicked = i; requestAnimationFrame(update); });
-		});
+		var readMenu = function () {
+			nav = document.querySelector('.fx-jump');
+			links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+			zones = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+			links.forEach(function (a, i) {
+				a.addEventListener('click', function () { clicked = i; requestAnimationFrame(update); });
+			});
+		};
+		readMenu();
 		// Once the reader scrolls by hand, the zone picked in the menu no longer matters
 		['wheel', 'touchstart', 'keydown'].forEach(function (type) {
 			window.addEventListener(type, function () { clicked = null; }, { passive: true });
@@ -431,6 +436,12 @@
 			requestAnimationFrame(function () { ticking = false; update(); });
 		}, { passive: true });
 		update();
+		// ajax-forms.js puts a new menu and a new zone in place
+		document.addEventListener('fx:updated', function () {
+			current = null;
+			readMenu();
+			update();
+		});
 	}
 
 	// Weather of a session: Open-Meteo forecast at the playground for the start hour (sky, temperature, day range, wind)
