@@ -91,16 +91,29 @@ class UserStatsService {
     @Transactional ()
     def refreshCountersForAllUsers() {
         for (User user in User.getAll()) {
-            user.setParticipationCounter(user.getEffectiveParticipations().size())
-            user.setAbsenceCounter(countParticipationsByStatus(user, Participation.Status.UNDONE.code()))
-            user.setGateCrashCounter(countParticipationsByStatus(user, Participation.Status.DONE_BAD.code()))
-            user.setDelayCounter(countParticipationsByStatus(user, Participation.Status.DONE_LATE.code()))
-            user.setWaitingListCounter(countParticipationsByStatus(user, Participation.Status.WAITING_LIST.code()))
-            user.setVoteCounter(user.getVotes().size())
-            user.setVotingScoreCounter(getVotingScore(user))
-            user.setActionCounter(user.getActions().size())
-            user.setCommentCounter(SessionComment.findAllByUser(user).size() + BlogComment.findAllByUser(user).size())
+            refreshCountersForUser(user)
         }
+    }
+
+    @Transactional
+    void refreshCountersForUser(User user) {
+        if (!user) {
+            return
+        }
+        user.participationCounter = Participation.countByPlayerAndStatusCodeInList(user, [
+                Participation.Status.DONE_GOOD.code,
+                Participation.Status.DONE_LATE.code,
+                Participation.Status.DONE_BAD.code
+        ])
+        user.absenceCounter = countParticipationsByStatus(user, Participation.Status.UNDONE.code())
+        user.gateCrashCounter = countParticipationsByStatus(user, Participation.Status.DONE_BAD.code())
+        user.delayCounter = countParticipationsByStatus(user, Participation.Status.DONE_LATE.code())
+        user.waitingListCounter = countParticipationsByStatus(user, Participation.Status.WAITING_LIST.code())
+        user.voteCounter = Vote.countByUser(user)
+        user.votingScoreCounter = Vote.findAllByPlayer(user).sum { it.score ?: 0 } ?: 0
+        user.actionCounter = GameAction.countByMainContributor(user)
+        user.commentCounter = SessionComment.countByUser(user) + BlogComment.countByUser(user)
+        user.save(failOnError: true)
     }
 
     /** Moves the denormalized counters the way a status change does. The participation already has its new status. */

@@ -2,7 +2,6 @@
 <html>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<g:render template="/common/layout" />
 	<g:set var="entityName" value="${message(code: 'player.label', default: 'Player')}" />
 </head>
 <body>
@@ -57,7 +56,7 @@
 		<ul class="fx-people">
 			<g:each in="${playerInstanceList}" var="playerInstance">
 				<li class="fx-person fx-linkcard ${playerInstance.id == request.currentUser?.id ? 'is-me' : ''}">
-					<img class="fx-member-avatar" src="${resource(dir: 'images/user', file: playerInstance.avatarName)}" alt="" loading="lazy" />
+					<img class="fx-member-avatar" src="${resource(dir: 'img/user', file: playerInstance.avatarName)}" alt="" loading="lazy" />
 					<div class="fx-person-main">
 						<span class="fx-person-name">
 							<g:link action="show" id="${playerInstance.id}" class="fx-stretch fx-member-name">${fieldValue(bean: playerInstance, field: "username")}</g:link>
@@ -65,7 +64,7 @@
 						</span>
 						<g:if test="${playerInstance.allSubscribedTeams}">
 							<span class="fx-person-teams">
-								<g:each in="${playerInstance.allSubscribedTeams}" var="t" status="j">${j > 0 ? ', ' : ''}<g:link controller="teams" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
+								<g:each in="${playerInstance.allSubscribedTeams}" var="t" status="j">${j > 0 ? ', ' : ''}<g:link controller="team" action="show" id="${t.id}">${t?.encodeAsHTML()}</g:link></g:each>
 							</span>
 						</g:if>
 						<span class="fx-hint fx-person-dates">
@@ -74,9 +73,9 @@
 						</span>
 					</div>
 					<dl class="fx-person-stats">
-						<div><dt><g:message code="sessions" default="Sessions" /></dt><dd>${playerInstance.participationCounter}</dd></div>
-						<div><dt><g:message code="votes" default="Votes" /></dt><dd>${playerInstance.votingScoreCounter}</dd></div>
-						<div><dt><g:message code="posts" default="Posts" /></dt><dd>${playerInstance.commentCounter}</dd></div>
+						<div><dt><g:message code="sessions" default="Sessions" /></dt><dd><flexy:number value="${playerInstance.participationCounter ?: 0}" /></dd></div>
+						<div><dt><g:message code="votes" default="Votes" /></dt><dd><flexy:number value="${playerInstance.votingScoreCounter ?: 0}" /></dd></div>
+						<div><dt><g:message code="posts" default="Posts" /></dt><dd><flexy:number value="${playerInstance.commentCounter ?: 0}" /></dd></div>
 					</dl>
 				</li>
 			</g:each>
@@ -88,7 +87,7 @@
 
 	<g:if test="${playerInstanceTotal > (params.int('max') ?: 20)}">
 		<div class="pagination">
-			<g:paginate total="${playerInstanceTotal}" params="${['first': params.first]}" />
+			<g:paginate total="${playerInstanceTotal}" params="${[first: params.first, sort: params.sort, order: params.order]}" />
 		</div>
 	</g:if>
 </body>

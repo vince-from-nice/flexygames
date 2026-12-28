@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpSessionBindingListener
 
 class User implements Comparable<User>, HttpSessionBindingListener {
 
-	//def authService
+	//def authentificationService
 
     String username
     String passwordHash
@@ -49,6 +49,15 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	static final String GUEST_EMAIL_DOMAIN = '@guest.invalid'
 	static final int GUEST_POOL_SIZE = 5
 
+	// Null means the player has not chosen yet, which keeps the historical behaviour: both channels on.
+	Boolean notifyByEmail = true
+	Boolean notifyByPush = true
+
+	// Preferred language for the site, the mails and the push messages: fr or en.
+	// Null means the player has not chosen yet: the site then follows the session, then the browser.
+	String language
+	public static final List<String> SUPPORTED_LANGUAGES = ['fr', 'en']
+
 	int scoreInCurrentSession // transient
 	Membership membershipInCurrentSession // transient
 	SortedSet<Team> teamsInCurrentSession = new TreeSet<Team>() // transient
@@ -84,7 +93,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		receivedVotes lazy: true, batchSize: 50
 	}
 
-	static transients = [ 'authService', 'name',
+	static transients = [ 'authentificationService', 'name',
 						  'scoreInCurrentSession', 'membershipInCurrentSession', 'teamsInCurrentSession',
 						  'allSubscribedTeams', 'allSubscribedSessionGroups', 'allSessions',
 						  'rounds', 'actionScore', 'effectiveParticipations' ]
@@ -109,7 +118,7 @@ class User implements Comparable<User>, HttpSessionBindingListener {
         phoneNumber(nullable: true, blank: true)
         company(nullable: true, blank: true)
 		city(nullable: true, blank: true)
-        yearBirthDate(nullable: true, range:1950..2012)
+        yearBirthDate(nullable: true, range: 1950..Calendar.getInstance().get(Calendar.YEAR))
         registrationDate(nullable: false)
 		avatarName(nullable: true, blank: false)
         memberships(nullable: true)
@@ -135,6 +144,9 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		waitingListLastDate(nullable: true)
 		votingScoreCounter(nullable: true)
 		guest(nullable: true)
+		notifyByEmail(nullable: true)
+		notifyByPush(nullable: true)
+		language(nullable: true, blank: true, inList: SUPPORTED_LANGUAGES)
     }
 
 	///////////////////////////////////////////////////////////////////////////
@@ -233,13 +245,56 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		return result
 	}
 
+	static final List<String> LIST_SORT_FIELDS = [
+			'username', 'participationCounter', 'votingScoreCounter',
+			'commentCounter', 'registrationDate', 'lastLogin'
+	].asImmutable()
+
+	static final List<String> LIST_COUNTER_FIELDS = [
+			'participationCounter', 'votingScoreCounter', 'commentCounter'
+	].asImmutable()
+
 	/** Registered players only, guests left out: for the players list, the statistics, the newest players. */
 	static List<User> listRegistered(Map params = [:]) {
-		User.where { guest == null || guest == false }.list(params)
+		if (!params.sort) {
+			return User.where { guest == null || guest == false }.list(params)
+		}
+		Map query = registeredListQuery(params)
+		Map paginate = [:]
+		if (params.max) paginate.max = params.max as int
+		if (params.offset) paginate.offset = params.offset as int
+		String hql = 'select u from User u where ' + query.where + ' order by ' + query.orderBy
+		executeQuery(hql, query.args, paginate)
 	}
 
-	static int countRegistered() {
-		User.where { guest == null || guest == false }.count()
+	static int countRegistered(Map params = [:]) {
+		Map query = registeredListQuery(params)
+		String hql = 'select count(u) from User u where ' + query.where
+		executeQuery(hql, query.args)[0] as int
+	}
+
+	private static Map registeredListQuery(Map params) {
+		String sort = params.sort in LIST_SORT_FIELDS ? params.sort : 'username'
+		String order = params.order == 'desc' ? 'desc' : 'asc'
+		Map args = [:]
+		String where = '(u.guest is null or u.guest = false)'
+		if (sort == 'username' && params.first) {
+			where += ' and u.username like :prefix'
+			args.prefix = params.first + '%'
+		}
+		String orderBy
+		if (sort in LIST_COUNTER_FIELDS) {
+			orderBy = "coalesce(u.${sort}, 0) ${order}, u.username asc"
+		} else if (sort == 'lastLogin') {
+			String nullRank = order == 'desc' ? '1' : '0'
+			String presentRank = order == 'desc' ? '0' : '1'
+			orderBy = "case when u.lastLogin is null then ${nullRank} else ${presentRank} end, u.lastLogin ${order}, u.username asc"
+		} else if (sort == 'username') {
+			orderBy = "u.username ${order}"
+		} else {
+			orderBy = "u.${sort} ${order}, u.username asc"
+		}
+		[where: where, orderBy: orderBy, args: args]
 	}
 
 	/** The shared guest accounts, Guest01 first */
@@ -295,11 +350,11 @@ class User implements Comparable<User>, HttpSessionBindingListener {
     }
 
 	void valueBound(HttpSessionBindingEvent event) {
-		Holders.grailsApplication.mainContext.authService.logonUser(this)
+		Holders.grailsApplication.mainContext.authentificationService.logonUser(this)
 	}
 	
 	void valueUnbound(HttpSessionBindingEvent event) {
-		Holders.grailsApplication.mainContext.authService.logoutUser(this)
+		Holders.grailsApplication.mainContext.authentificationService.logoutUser(this)
 	}
 
 }
