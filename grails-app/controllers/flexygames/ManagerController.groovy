@@ -714,15 +714,7 @@ class ManagerController {
 		composition.lastUpdate = new Date()
 		composition.lastUpdater = user 
 		
-		// Delete all existing items
-		/*composition.items.clear()
-		composition.items.each { 
-			composition.removeFromItems(it);
-			it.delete() 
-		}*/		
-		def items = CompositionItem.findAllByComposition(composition)
-		items.each{it.delete()}
-		//composition.removeFromItems(items)		
+		composition.discardItems()
 		composition.save(flush: true)
 		
 		// Recreate an item for each player 

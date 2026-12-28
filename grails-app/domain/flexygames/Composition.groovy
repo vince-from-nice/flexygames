@@ -51,6 +51,37 @@ class Composition implements Comparable<Composition> {
 	}
 
 	/**
+	 * Items still stored for this composition. Hibernate maps the list with items_idx, so a deleted
+	 * row that was not removed through the collection leaves a null in the hole.
+	 */
+	List<CompositionItem> presentItems() {
+		(items ?: []).findAll { it?.player }
+	}
+
+	/** Players currently drawn on the pitch: still eligible, and with a position inside the field. */
+	List<CompositionItem> placedItems() {
+		List<User> eligible = eligiblePlayers
+		presentItems().findAll { CompositionItem item ->
+			item.player in eligible && item.x > 0 && item.x < 1000 && item.y > 0 && item.y < 1000
+		}
+	}
+
+	/** Eligible players who are not currently drawn on the pitch. */
+	List<User> benchPlayers() {
+		List<User> placedPlayers = placedItems()*.player
+		eligiblePlayers.findAll { !(it in placedPlayers) }
+	}
+
+	/** Drops every item through the collection, so items_idx stays contiguous. */
+	void discardItems() {
+		presentItems().each { CompositionItem item ->
+			removeFromItems(item)
+			item.delete()
+		}
+		items?.removeAll { it == null }
+	}
+
+	/**
 	 * Lines of a team from the back to the front, by number of players per team. Only the 5 against 5 has a
 	 * goalkeeper; the other formats line everybody up on the field, so nobody is sent to the goal on sign-up.
 	 */

@@ -44,4 +44,24 @@ class CompositionSpec extends Specification implements DomainUnitTest<Compositio
         new CompositionItem(x: 400, y: 200, teamA: true).onTeamA
         !new CompositionItem(x: 400, y: 800, teamA: false).onTeamA
     }
+
+    void "a hole in the items list is skipped, and a player who is no longer eligible stays off the pitch"() {
+        given:
+        User anne = new User(username: 'anne')
+        User bruno = new User(username: 'bruno')
+        Session session = new Session()
+        session.participations = new TreeSet([
+                new Participation(player: anne, statusCode: Participation.Status.APPROVED.code, lastUpdate: new Date()),
+                new Participation(player: bruno, statusCode: Participation.Status.DECLINED.code, lastUpdate: new Date())
+        ])
+        CompositionItem onPitch = new CompositionItem(player: anne, x: 400, y: 700)
+        CompositionItem leftover = new CompositionItem(player: bruno, x: 400, y: 200)
+        Composition composition = new Composition(session: session, field: 1)
+        composition.items = [onPitch, null, leftover]
+
+        expect:
+        composition.presentItems() == [onPitch, leftover]
+        composition.placedItems() == [onPitch]
+        composition.benchPlayers() == []
+    }
 }

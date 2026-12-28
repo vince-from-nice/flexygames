@@ -72,10 +72,8 @@
 
 	<div class="fx-compo-list">
 		<g:each in="${sessionInstance.compositions}" var="composition">
-			<g:set var="eligiblePlayers" value="${composition.eligiblePlayers}" />
-			<g:set var="placed" value="${composition.items.findAll { it.player in eligiblePlayers && it.x > 0 && it.x < 1000 && it.y > 0 && it.y < 1000 }}" />
-			<g:set var="placedPlayers" value="${placed*.player}" />
-			<g:set var="bench" value="${eligiblePlayers.findAll { !(it in placedPlayers) }}" />
+			<g:set var="placed" value="${composition.placedItems()}" />
+			<g:set var="bench" value="${composition.benchPlayers()}" />
 			<article class="fx-compo" data-fx-compo id="compo-${composition.id}" data-single-team="${composition.singleTeam ? 'true' : 'false'}">
 				<g:form controller="manager" action="updateComposition" method="post" class="fx-compo-form">
 					<g:hiddenField name="id" value="${composition.id}" />
