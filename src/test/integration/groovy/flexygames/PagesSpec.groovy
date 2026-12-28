@@ -801,6 +801,28 @@ class PagesSpec extends Specification {
         page.select('.errors img').isEmpty()
     }
 
+    void "any signed-in player can turn push on and off for a browser, a visitor cannot"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        String body = '{"endpoint":"https://push.example.org/pages","keys":{"p256dh":"abc","auth":"abc"}}'
+        Closure<Integer> send = { HttpClient sender, String action ->
+            sender.send(HttpRequest.newBuilder(url("/push/${action}")).header('Content-Type', 'application/json')
+                    .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString()).statusCode()
+        }
+        Closure<List<String>> owners = {
+            PushSubscription.withNewTransaction { PushSubscription.findAllByEndpoint('https://push.example.org/pages')*.user*.username }
+        }
+
+        expect:
+        send(newClient(), 'subscribe') == 401
+        owners() == []
+        send(client, 'subscribe') == 204
+        owners() == ['user2']
+        send(client, 'unsubscribe') == 204
+        owners() == []
+    }
+
     void "a visitor cannot react, and a GET request changes nothing"() {
         given:
         Map ids = createSessionComment('user1', 'Who is in?')

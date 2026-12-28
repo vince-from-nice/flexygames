@@ -36,6 +36,11 @@ class ShiroSecurityInterceptor {
             return true
         }
 
+        // Any signed-in player can turn push on or off: PushController answers 401 to a visitor.
+        if (controllerName == 'push' && actionName in ['subscribe', 'unsubscribe']) {
+            return true
+        }
+
         // turman : no access control for some controllers.
         if (controllerName in ['authentification', 'player', 'playground', 'site', 'team', 'fileUpload']) {
             return true
