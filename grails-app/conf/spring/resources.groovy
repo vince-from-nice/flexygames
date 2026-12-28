@@ -27,6 +27,7 @@ beans = {
 		targetType = BigDecimal
 	}
 
+	// Old public URLs (/sessions, /teams, /playgrounds, /auth) still redirect to the renamed controllers.
 	legacyPublicUrlFilter(FilterRegistrationBean) {
 		filter = new LegacyPublicUrlFilter()
 		urlPatterns = ['/*']

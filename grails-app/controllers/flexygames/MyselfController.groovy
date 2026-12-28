@@ -34,16 +34,16 @@ class MyselfController {
 		def weeks = []
 		Integer yearParam = params.int('year')
 		Integer weekParam = params.int('week')
-		Map first = (yearParam && weekParam) ? IsoWeek.resolve(yearParam, weekParam) : IsoWeek.current()
+		Map first = (yearParam && weekParam) ? IsoWeekCalendar.resolve(yearParam, weekParam) : IsoWeekCalendar.current()
 		for (i in 0..<WEEKS_NBR) {
-			Map week = IsoWeek.plusWeeks(first.year as int, first.week as int, i)
-			Date start = IsoWeek.startOfDay(week.monday)
-			Date end = IsoWeek.startOfDay(week.monday.plusWeeks(1))
+			Map week = IsoWeekCalendar.plusWeeks(first.year as int, first.week as int, i)
+			Date start = IsoWeekCalendar.startOfDay(week.monday)
+			Date end = IsoWeekCalendar.startOfDay(week.monday.plusWeeks(1))
 			allSessions.add(user.getAllSubscribedSessions(start, end))
 			weeks.add(week)
 		}
-		Map previousWeek = IsoWeek.plusWeeks(first.year as int, first.week as int, -1)
-		Map nextWeek = IsoWeek.plusWeeks(first.year as int, first.week as int, 1)
+		Map previousWeek = IsoWeekCalendar.plusWeeks(first.year as int, first.week as int, -1)
+		Map nextWeek = IsoWeekCalendar.plusWeeks(first.year as int, first.week as int, 1)
 		render (view:"mySessions", model:[allSessions: allSessions, weeks: weeks, year: first.year, week: first.week,
 				previousWeek: previousWeek, nextWeek: nextWeek])
 	}
