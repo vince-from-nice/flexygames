@@ -11071,6 +11071,13 @@ body {
 	color: var(--gray-700);
 }
 
+.fx-player-msg a,
+.fx-player-note a {
+	color: var(--link);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
 .fx-player-part {
 	display: inline-flex;
 	align-items: center;

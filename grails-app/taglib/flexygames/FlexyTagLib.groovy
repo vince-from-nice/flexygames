@@ -9,7 +9,7 @@ class FlexyTagLib {
 	
 	static namespace = "flexy"
 	
-	static returnObjectForTags = ['humanDate', 'humanTimeDiff', 'number']
+	static returnObjectForTags = ['humanDate', 'humanTimeDiff', 'number', 'userLogPlain', 'userLogHtml']
 	
 	/**
 	* Print a date in a human way.
@@ -378,6 +378,24 @@ class FlexyTagLib {
 			out << "<button type=\"submit\" name=\"statusCode\" value=\"${code}\" class=\"fx-btn fx-btn--${kind}\">${message(code: 'participation.status.' + code).encodeAsHTML()}</button>"
 		}
 		out << "</form>"
+	}
+
+	/**
+	 * A participation note as plain text, for a title attribute.
+	 *
+	 * @attr text REQUIRED the stored userLog
+	 */
+	def userLogPlain = { attrs ->
+		UserLogView.plain(attrs.text as String)
+	}
+
+	/**
+	 * A participation note as safe HTML, with its links.
+	 *
+	 * @attr text REQUIRED the stored userLog
+	 */
+	def userLogHtml = { attrs ->
+		UserLogView.html(attrs.text as String)
 	}
 
 	/**

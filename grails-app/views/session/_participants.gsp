@@ -94,7 +94,8 @@
 							<g:if test="${p.userLog}">
 								<%-- A comment left by a manager says who wrote it --%>
 								<g:set var="byOther" value="${p.lastUpdater && p.lastUpdater != player.username ? message(code: 'fx.participants.commentBy', args: [p.lastUpdater]) + ' ' : ''}" />
-								<span class="fx-player-msg" title="${(byOther + p.userLog).encodeAsHTML()}">${byOther.encodeAsHTML()}« ${p.userLog.encodeAsHTML()} »</span>
+								<g:set var="userLogPlain" value="${flexy.userLogPlain(text: p.userLog)}" />
+								<span class="fx-player-msg" title="${(byOther + userLogPlain).encodeAsHTML()}">${byOther.encodeAsHTML()}« ${flexy.userLogHtml(text: p.userLog)} »</span>
 							</g:if>
 						</span>
 						<g:if test="${!isGuest}"><span class="fx-player-points fx-desk"><g:message code="fx.participants.points" args="[flexy.number(value: player.votingScoreCounter ?: 0)]" /></span></g:if>
@@ -153,7 +154,7 @@
 						</g:if>
 						<%-- The message left with the status, under the update line that already says who wrote it --%>
 						<g:if test="${p.userLog}">
-							<span class="fx-player-note" title="${p.userLog.encodeAsHTML()}">« ${p.userLog.encodeAsHTML()} »</span>
+							<span class="fx-player-note" title="${flexy.userLogPlain(text: p.userLog).encodeAsHTML()}">« ${flexy.userLogHtml(text: p.userLog)} »</span>
 						</g:if>
 					</span>
 					</span>
