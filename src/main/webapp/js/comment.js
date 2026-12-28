@@ -21,6 +21,49 @@
 		return loading;
 	}
 
+	// The players suggested after an @: those of the session first, then any player of the site from the second letter.
+	// The server reads the mentions from the text itself, so a name typed by hand works too.
+	function suggestPlayers(zone, typed) {
+		var start = typed.toLowerCase();
+		var choices = (zone.getAttribute('data-mention-players') || '').split(' ').filter(function (username) {
+			return username && username.toLowerCase().indexOf(start) === 0;
+		}).map(function (username) { return { id: '@' + username, name: '' }; });
+		var url = zone.getAttribute('data-mention-url');
+		var search = url && typed.length > 1
+			? fetch(url + '?q=' + encodeURIComponent(typed), { credentials: 'same-origin' }).then(function (response) {
+				return response.ok ? response.json() : [];
+			}).catch(function () { return []; })
+			: Promise.resolve([]);
+		return search.then(function (players) {
+			players.forEach(function (player) {
+				var id = '@' + player.username;
+				var name = [player.firstName, player.lastName].filter(Boolean).join(' ');
+				var known = choices.filter(function (choice) { return choice.id === id; })[0];
+				if (known) known.name = name; else choices.push({ id: id, name: name });
+			});
+			return choices.slice(0, 8);
+		});
+	}
+
+	// One suggested player: initials, @username, and the real name when there is one
+	function drawChoice(choice) {
+		function part(className, text) {
+			var element = document.createElement('span');
+			element.className = className;
+			element.textContent = text;
+			return element;
+		}
+		var row = part('mention-choice', '');
+		var initials = part('mention-choice-initials', choice.id.substring(1, 3));
+		initials.setAttribute('aria-hidden', 'true');
+		var text = part('mention-choice-text', '');
+		text.appendChild(part('mention-choice-username', choice.id));
+		if (choice.name) text.appendChild(part('mention-choice-name', choice.name));
+		row.appendChild(initials);
+		row.appendChild(text);
+		return row;
+	}
+
 	function enhance(textarea) {
 		var state = textarea.getAttribute('data-rich-editor');
 		if (state === 'loading' || state === 'ready') return;
@@ -32,10 +75,13 @@
 			return CK.ClassicEditor.create(textarea, {
 				licenseKey: 'GPL',
 				plugins: [CK.Essentials, CK.Paragraph, CK.Bold, CK.Italic, CK.Underline, CK.Link, CK.AutoLink, CK.List,
-					CK.BlockQuote],
+					CK.BlockQuote, CK.Mention],
 				toolbar: ['bold', 'italic', 'underline', '|', 'link', '|',
 					'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo'],
-				link: { defaultProtocol: 'https://' }
+				link: { defaultProtocol: 'https://' },
+				mention: {
+					feeds: [{ marker: '@', feed: function (typed) { return suggestPlayers(zone, typed); }, itemRenderer: drawChoice }]
+				}
 			});
 		}).then(function (editor) {
 			textarea.setAttribute('data-rich-editor', 'ready');

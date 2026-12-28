@@ -47,6 +47,8 @@ Concretly it is a web site developped with the Groovy language and with the Grai
 - **Rich-text editor:** the blog entries and the session comments use CKEditor 5 from jsDelivr.  
   Its address is `flexygames.ckeditor.*` in `application.groovy`.  
   `comment.js` loads it only when a player clicks in a comment box, and the plain box stays usable without it.
+- **Mentions:** `@username` in a session comment tells that player, by push when one of their browsers is subscribed, else by mail.
+  The mention is plain text in the comment: `ForumService` reads it when the comment is saved and turns it into a link when it is shown.
 - **Message files:** a running `bootRun` copies an edited `messages*.properties` file into `build/classes/groovy/main`,
   and that copy wins over the source file.  
   After editing a message file while the server is stopped, delete those copies before the next `bootRun`.

@@ -823,6 +823,25 @@ class PagesSpec extends Specification {
         owners() == []
     }
 
+    void "a mention is a link on the page, and the comment box knows where to search players"() {
+        given:
+        Map ids = createSessionComment('user1', '<p>Hi @user2</p>')
+        def client = newClient()
+        signIn(client, 'user3')
+
+        when:
+        def page = Jsoup.parse(get(client, "/session/show/${ids.session}").body())
+        def visitor = Jsoup.parse(get(newClient(), "/session/show/${ids.session}").body())
+
+        then:
+        page.selectFirst("#comment${ids.comment} a.mention").text() == '@user2'
+        page.selectFirst('#comments').attr('data-mention-url') == '/player/search'
+        !visitor.selectFirst('#comments').hasAttr('data-mention-url')
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
     void "a visitor cannot react, and a GET request changes nothing"() {
         given:
         Map ids = createSessionComment('user1', 'Who is in?')

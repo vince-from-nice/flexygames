@@ -83,6 +83,13 @@ class WebPushService implements DisposableBean {
         PushSubscription.findByEndpointAndUser(endpoint, user)?.delete(flush: true)
     }
 
+    /** The ids of the players, among these, who have at least one browser subscribed. */
+    Set<Long> subscribedIds(Collection users) {
+        List<Long> ids = (users ?: []).findAll { it?.id }.collect { it.id as Long }.unique()
+        if (!ids) return [] as Set
+        PushSubscription.executeQuery('select distinct s.user.id from PushSubscription s where s.user.id in (:ids)', [ids: ids]) as Set
+    }
+
     /**
      * @param url the absolute URL built by NotificationService
      * @param urgent asks the phone to show the notification sooner (a reminder, a cancellation)

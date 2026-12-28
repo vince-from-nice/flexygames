@@ -3060,6 +3060,103 @@ table.carpool-layout > tbody > tr > td {
 	height: auto;
 }
 
+.comment-text .mention {
+	padding: 1px 7px 2px;
+	border-radius: 999px;
+	background: var(--sky-100);
+	color: var(--link);
+	font-weight: 600;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.comment-text .mention:hover,
+.comment-text .mention:focus-visible {
+	background: var(--navy-700);
+	color: #fff;
+}
+
+/* The reader is the player mentioned */
+.comment-text .mention--me {
+	background: var(--amber-100);
+	box-shadow: inset 0 0 0 1px var(--amber-600);
+	color: var(--text-strong);
+}
+
+/* Mentions in the comment editor, and the players it suggests. The editor is white in every theme, so are these colors. */
+.comment-form .ck-content .mention {
+	padding: 1px 7px 2px;
+	border-radius: 999px;
+	background: #e8f3fd;
+	color: #1d3f87;
+	font-weight: 600;
+}
+
+.ck.ck-mentions .mention-choice {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 200px;
+	max-width: min(300px, 80vw);
+	padding: 7px 12px;
+	font-family: var(--font);
+	font-size: 0.95rem;
+	cursor: pointer;
+}
+
+.ck.ck-mentions .ck-mentions__item_focused .mention-choice {
+	background: #e8f3fd;
+}
+
+.ck.ck-mentions .ck-mentions__item_focused .mention-choice .mention-choice-initials {
+	background: #1d3f87;
+	color: #fff;
+}
+
+.ck.ck-mentions .mention-choice * {
+	cursor: pointer;
+}
+
+.ck.ck-mentions .mention-choice-initials {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: #e8f3fd;
+	color: #1d3f87;
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.ck.ck-mentions .mention-choice-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.3;
+}
+
+.ck.ck-mentions .mention-choice-text * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ck.ck-mentions .mention-choice-username {
+	color: #1b2333;
+	font-weight: 600;
+}
+
+.ck.ck-mentions .mention-choice-name {
+	color: #5b6475;
+	font-size: 0.8rem;
+}
+
 .comment-text p,
 .comment-text ul,
 .comment-text ol,

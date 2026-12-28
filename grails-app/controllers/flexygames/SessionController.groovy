@@ -166,7 +166,7 @@ class SessionController {
 
 		// Enhance texts of comments
 		session.comments.each { comment ->
-			forumService.enhanceText(comment)
+			forumService.enhanceText(comment, request.currentUser)
 		}
 
 		// Get the day of week (as int) for the Windy widget
