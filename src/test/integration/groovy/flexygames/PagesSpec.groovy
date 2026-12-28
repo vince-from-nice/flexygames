@@ -171,6 +171,32 @@ class PagesSpec extends Specification {
         }
     }
 
+    void "a logged-in player stays signed in after an administrator renames the account"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        Long userId = User.withNewTransaction { User.findByUsername('user2').id }
+
+        when:
+        User.withNewTransaction {
+            User user = User.get(userId)
+            user.username = 'user2renamed'
+            user.save(flush: true, failOnError: true)
+        }
+        def account = get(client, '/myself/myAccount')
+
+        then:
+        account.statusCode() == 200
+        account.body().contains('user2renamed')
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.get(userId)
+            user.username = 'user2'
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
     void "saving a profile trims spaces around the email address"() {
         given:
         def client = newClient()
