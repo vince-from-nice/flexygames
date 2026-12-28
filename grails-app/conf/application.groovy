@@ -77,6 +77,10 @@ flexygames.amnestyDaysNbr = 10
 flexygames.ckeditor.script = 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.umd.js'
 flexygames.ckeditor.stylesheet = 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.css'
 
+// Emoji picker of the reactions to a comment, loaded from jsDelivr
+flexygames.emojiPicker.library = 'https://cdn.jsdelivr.net/npm/emoji-picker-element@1.30.2'
+flexygames.emojiPicker.data = 'https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1.9.0'
+
 // Mailing
 flexygames.mailing.webmaster="webmaster@flexygames.net"
 flexygames.mailing.title.prefix='[FlexyGames] '

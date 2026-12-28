@@ -662,7 +662,7 @@ class PagesSpec extends Specification {
         Jsoup.parse(get(author, "/session/show/${ids.session}").body())
                 .selectFirst("#comment${ids.comment} form[action*=deleteComment]").attr('data-fx-confirm') != ''
         Jsoup.parse(get(other, "/session/show/${ids.session}").body())
-                .select("#comment${ids.comment} form").isEmpty()
+                .select("#comment${ids.comment} form[action*=deleteComment], #comment${ids.comment} form[action*=editComment]").isEmpty()
 
         cleanup:
         deleteSessionComments(ids.session)
@@ -723,6 +723,99 @@ class PagesSpec extends Specification {
         then:
         response.statusCode() == 405
         SessionComment.withNewTransaction { SessionComment.get(ids.comment) } != null
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a player reacts to a comment then takes the reaction back, and the page shows it to everyone"() {
+        given:
+        Map ids = createSessionComment('user1', 'Who is in?')
+        def client = newClient()
+        signIn(client, 'user2')
+        Closure<List> buttons = { HttpClient reader ->
+            Jsoup.parse(get(reader, "/session/show/${ids.session}").body()).select("#comment${ids.comment} .comment-reaction").toList()
+        }
+
+        when:
+        def response = post(client, '/session/react', [['id', ids.comment as String], ['emoji', '👍']])
+        def mine = buttons(client)
+        def visitor = buttons(newClient())
+
+        then:
+        response.statusCode() == 302
+        location(response).endsWith("/session/show/${ids.session}#comment${ids.comment}")
+        mine*.val() == ['👍']
+        mine[0].attr('aria-pressed') == 'true'
+        mine[0].text() == '👍 1'
+        visitor*.text() == ['👍 1']
+        visitor[0].hasAttr('disabled')
+
+        when:
+        post(client, '/session/react', [['id', ids.comment as String], ['emoji', '👍']])
+
+        then:
+        buttons(client).isEmpty()
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a script gets the reaction bar alone, and an error status for a wrong emoji"() {
+        given:
+        Map ids = createSessionComment('user1', 'Who is in?')
+        def client = newClient()
+        signIn(client, 'user2')
+
+        when:
+        def added = post(client, '/session/react', [['id', ids.comment as String], ['emoji', '⚽'], ['fragment', 'true']])
+        def refused = post(client, '/session/react', [['id', ids.comment as String], ['emoji', 'nope'], ['fragment', 'true']])
+        def missing = post(client, '/session/react', [['id', '<script>alert(1)</script>'], ['emoji', '⚽'], ['fragment', 'true']])
+
+        then:
+        added.statusCode() == 200
+        !added.body().contains('id="mainNav"')
+        Jsoup.parse(added.body()).select('.comment-reactions .comment-reaction').text() == '⚽ 1'
+        Jsoup.parse(added.body()).select('.comment-reaction-who li').text() == '⚽ user2'
+        refused.statusCode() == 400
+        refused.body() == 'Only an emoji can be used as a reaction.'
+        missing.statusCode() == 404
+        missing.headers().firstValue('Content-Type').get().startsWith('text/plain')
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "an unknown comment id is shown as text, never as HTML"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+
+        when:
+        def response = post(client, '/session/react', [['id', '<img src=x onerror=alert(1)>'], ['emoji', '⚽']])
+        def page = Jsoup.parse(get(client, '/session/list').body())
+
+        then:
+        response.statusCode() == 302
+        page.selectFirst('.errors').text().contains('<img src=x onerror=alert(1)>')
+        page.select('.errors img').isEmpty()
+    }
+
+    void "a visitor cannot react, and a GET request changes nothing"() {
+        given:
+        Map ids = createSessionComment('user1', 'Who is in?')
+        def client = newClient()
+        signIn(client, 'user2')
+
+        when:
+        def visitor = post(newClient(), '/session/react', [['id', ids.comment as String], ['emoji', '👍']])
+        def link = get(client, "/session/react/${ids.comment}?emoji=${URLEncoder.encode('👍', StandardCharsets.UTF_8)}")
+
+        then:
+        visitor.statusCode() == 302
+        location(visitor).contains('/authentification/')
+        link.statusCode() == 405
+        SessionCommentReaction.withNewTransaction { SessionCommentReaction.count() } == 0
 
         cleanup:
         deleteSessionComments(ids.session)

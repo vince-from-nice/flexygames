@@ -104,6 +104,8 @@ class UserCleanupService {
 		User.withSession { it.flush() }
 
 		Vote.executeUpdate('delete Vote v where v.user.id = :id or v.player.id = :id', [id: id])
+		SessionCommentReaction.executeUpdate('delete SessionCommentReaction r where r.user.id = :id or r.comment.id in ' +
+				'(select c.id from SessionComment c where c.user.id = :id)', [id: id])
 		SessionComment.executeUpdate('delete SessionComment c where c.user.id = :id', [id: id])
 		BlogComment.executeUpdate('delete BlogComment c where c.user.id = :id', [id: id])
 		Task.executeUpdate('delete Task t where t.user.id = :id', [id: id])

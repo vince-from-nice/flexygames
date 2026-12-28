@@ -27,6 +27,8 @@ class ForumService {
 	// A web address in a comment, without the punctuation that usually ends the sentence after it
 	static final Pattern URL_PATTERN = ~/https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]*[A-Za-z0-9\-_~\/#=&%]/
 
+	static final int MAX_REACTIONS_PER_PLAYER = 10
+
     def SessionComment postSessionComment(User user, Session session, String text, boolean html = false) throws Exception  {
 		def comment = new SessionComment(user: user, session: session, date: new Date(), text: text)
 		if (!text) throw new Exception(text('fx.error.emptyMessage'))
@@ -68,6 +70,27 @@ class ForumService {
 		comment.session.removeFromComments(comment)
 		comment.delete()
 		user.commentCounter = Math.max((user.commentCounter ?: 0) - 1, 0)
+	}
+
+	/**
+	 * Adds the player's reaction to a comment, or removes it when he already put that emoji.
+	 * @return true when the reaction is now there
+	 */
+	boolean toggleReaction(User user, SessionComment comment, String emoji) throws Exception {
+		def existing = SessionCommentReaction.findByCommentAndUserAndEmoji(comment, user, emoji)
+		if (existing) {
+			comment.removeFromReactions(existing)
+			existing.delete(flush: true)
+			return false
+		}
+		if (SessionCommentReaction.countByCommentAndUser(comment, user) >= MAX_REACTIONS_PER_PLAYER) {
+			throw new Exception(text('fx.error.tooManyReactions', MAX_REACTIONS_PER_PLAYER))
+		}
+		def reaction = new SessionCommentReaction(comment: comment, user: user, emoji: emoji)
+		if (!reaction.validate()) throw new Exception(text('fx.error.notAnEmoji'))
+		comment.addToReactions(reaction)
+		reaction.save(flush: true)
+		return true
 	}
 
 	/**

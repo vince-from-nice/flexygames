@@ -372,6 +372,29 @@ class SessionController {
 		redirect(action: "show", id: sessionId, fragment: "comments")
 	}
 
+	/** Adds or removes the player's emoji on a comment. With fragment, answers the reaction bar alone, for reaction.js. */
+	def react() {
+		if (!request.post) return methodNotAllowed()
+		def comment = SessionComment.get(params.id)
+		if (!comment) {
+			String notFound = message(code: 'default.not.found.message', args: [message(code: 'session.show.comments'), params.id])
+			if (params.fragment) return render(status: 404, contentType: 'text/plain', text: notFound)
+			flash.error = notFound
+			return redirect(action: "list")
+		}
+		Long sessionId = comment.session.id
+		Long commentId = comment.id
+		try {
+			forumService.toggleReaction(request.currentUser, comment, params.emoji)
+		} catch (Exception e) {
+			if (params.fragment) return render(status: 400, contentType: 'text/plain', text: e.message)
+			flash.error = e.message
+			return redirect(action: "show", id: sessionId, fragment: "comment" + commentId)
+		}
+		if (params.fragment) return render(template: 'reactions', model: [comment: comment])
+		redirect(action: "show", id: sessionId, fragment: "comment" + commentId)
+	}
+
 	// Writes the 405 body itself: an empty error status makes Tomcat dispatch to the error page,
 	// which runs the security check again without a database session.
 	private methodNotAllowed() {
