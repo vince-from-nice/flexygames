@@ -3449,6 +3449,29 @@ table.carpool-layout > tbody > tr > td {
 	margin: 0 auto 2px;
 }
 
+/* Under a finger the request follows it, instead of the page scrolling */
+.draggableCarpoolRequest {
+	touch-action: none;
+}
+
+.carpool-request-delete {
+	position: absolute;
+	top: 2px;
+	right: 2px;
+}
+
+.carpool-request-delete .fx-x {
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* A smaller touch area than the other delete buttons: the rest of the card is for dragging */
+.carpool-request-delete .fx-x::after {
+	inset: -4px;
+}
+
 .carpool-request-name {
 	font-size: x-small;
 	font-weight: 600;

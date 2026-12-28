@@ -9,6 +9,7 @@
 			integrity="sha384-hpTaGpPqJ0cCaECcQVGmZYO9M6sW/jl8AJLfeHkznL0ghbrQbMFk/kj4T5G6n92s"
 			crossorigin="anonymous"></script>
 	</g:if>
+	<script src="${resource(dir: 'js', file: 'carpool.js')}?v=${flexy.fileVersion(path: '/js/carpool.js')}" defer></script>
 	<script src="${resource(dir: 'js', file: 'ajax-forms.js')}?v=${flexy.fileVersion(path: '/js/ajax-forms.js')}" defer></script>
 </head>
 <body>
@@ -64,7 +65,7 @@
 				<div id="fx-comments" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="comments" /></div>
 			</div>
 			<%-- The carpool tables need the width of the main column --%>
-			<div id="fx-carpool" class="fx-anchor"><g:render template="carpool" /></div>
+			<div id="fx-carpool" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="carpool" /></div>
 		</div>
 
 		<g:render template="/common/backLinks" />
