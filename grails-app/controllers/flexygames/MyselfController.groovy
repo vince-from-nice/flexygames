@@ -99,6 +99,9 @@ class MyselfController {
 			if (!params.yearBirthDate) {
 				params.yearBirthDate = null
 			}
+			if (params.email != null) {
+				params.email = params.email.trim()
+			}
             user.properties = params
             user.save()
 			user.properties = params

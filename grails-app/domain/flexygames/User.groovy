@@ -104,6 +104,10 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 	// - following line is ok in UTF-8:
 	public static Pattern USERNAME_VALID_CHARS = Pattern.compile("[A-Za-zéÉèÈôÔçÇ0-9_\\-]+");
 
+	def beforeValidate() {
+		email = email?.trim()
+	}
+
 	static constraints = {
         username(nullable: false, blank: false, unique: true, minSize: 2,
 			validator: {val -> Matcher m = USERNAME_VALID_CHARS.matcher(val); m.matches()})

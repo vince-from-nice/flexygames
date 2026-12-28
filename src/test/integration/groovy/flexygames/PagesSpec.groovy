@@ -171,6 +171,31 @@ class PagesSpec extends Specification {
         }
     }
 
+    void "saving a profile trims spaces around the email address"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user3')
+        String previousEmail = User.withNewTransaction { User.findByUsername('user3').email }
+
+        when:
+        def page = Jsoup.parse(get(client, '/myself/editMyProfile').body())
+        def form = page.selectFirst('form')
+        def fields = form.formData().collect { [it.key(), it.value()] }
+        fields = fields.collect { it[0] == 'email' ? ['email', "  ${previousEmail}  "] : it }
+        def saved = post(client, '/myself/updateMyProfile', fields)
+
+        then:
+        saved.statusCode() == 302
+        User.withNewTransaction { User.findByUsername('user3').email } == previousEmail
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.findByUsername('user3')
+            user.email = previousEmail
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
     void "a player votes for a teammate who has not received any point yet"() {
         given:
         def client = newClient()
