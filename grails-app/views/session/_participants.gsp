@@ -10,7 +10,7 @@
      session, the last one before this one that was not canceled. Only once it has been played: if it is still to come, nothing is shown. --%>
 <g:set var="previousSession" value="${(!sessionIsManagedByCurrentUser || sessionInstance.group.social) ? null : sessionInstance.previousNonCanceledSessionInGroup}" />
 <g:if test="${previousSession && previousSession.date > new Date()}"><g:set var="previousSession" value="${null}" /></g:if>
-<g:set var="previousStatusById" value="${previousSession ? previousSession.participations.findAll { it.statusCode in ['APPROVED', 'APPROVED_EXTRA', 'DONE_GOOD', 'DONE_LATE', 'DONE_BAD', 'UNDONE'] }.collectEntries { [(it.player.id): it.statusCode] } : [:]}" />
+<g:set var="previousStatusById" value="${previousSession ? previousSession.participations.findAll { it.isApproved() || it.statusCode == 'UNDONE' }.collectEntries { [(it.player.id): it.statusCode] } : [:]}" />
 <g:set var="amnestyTime" value="${System.currentTimeMillis() - Integer.valueOf(grailsApplication.config.flexygames.amnestyDaysNbr) * 24L * 60 * 60 * 1000}" />
 
 <section id="fx-participants" class="fx-card" data-fx-participants data-fx-fold>

@@ -430,7 +430,7 @@ class SessionController {
 		} else {
 			flash.message = message(code: 'fx.flash.carpoolRequestSaved')
 			notificationService.notify(
-					users: session.approvedParticipants.findAll { it?.id != enquirer?.id },
+					users: session.availableParticipants.findAll { it?.id != enquirer?.id },
 					url: '/session/show/' + session.id + '#fx-carpool',
 					title: 'notification.carpool.title',
 					body: 'notification.carpool.body',

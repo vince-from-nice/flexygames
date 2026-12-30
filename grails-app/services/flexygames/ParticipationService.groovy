@@ -180,7 +180,7 @@ class ParticipationService {
 
 		// A player who is no longer accepted for a pitch leaves its compositions (Forfait, waiting list, other pitch...)
 		participation.session.compositions?.each { Composition composition ->
-			if (!(newStatus in Composition.eligibleStatusesFor(composition.field))) {
+			if (!(updatedUser in composition.eligiblePlayers)) {
 				CompositionItem item = composition.presentItems().find { it.player == updatedUser }
 				if (item) {
 					composition.removeFromItems(item)

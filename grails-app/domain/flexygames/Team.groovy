@@ -147,7 +147,7 @@ class Team implements Comparable {
 	int countAllEffectiveParticipations() {
 		if (sessionGroups.size() == 0) return 0
 		def q = Participation.where {
-			(session.group in sessionGroups) && (statusCode == Participation.Status.DONE_GOOD.code || statusCode == Participation.Status.DONE_BAD.code)
+			(session.group in sessionGroups) && (statusCode in Participation.EFFECTIVE_CODES)
 		}
 		return q.count()
 	}
@@ -156,7 +156,7 @@ class Team implements Comparable {
 		int result
 		if (sessionGroups.size() == 0) return 0
 		def q = Participation.where {
-			(session.group in sessionGroups) && (statusCode == Participation.Status.DONE_GOOD.code() || statusCode == Participation.Status.DONE_BAD.code())
+			(session.group in sessionGroups) && (statusCode in Participation.EFFECTIVE_CODES)
 		}
 		def allEffectiveParticipations = q.list()
 		Set<Session> allEffectiveSessions = new HashSet<>()

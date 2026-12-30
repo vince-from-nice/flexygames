@@ -237,11 +237,9 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 					result << p
 				}
 			}
-			// sessions in the future 
+			// sessions in the future
 			else {
-				if (p.statusCode == Participation.Status.REQUESTED.code() || p.statusCode == Participation.Status.AVAILABLE.code() ||
-					p.statusCode == Participation.Status.APPROVED.code() || p.statusCode == Participation.Status.APPROVED_EXTRA.code() ||
-						p.statusCode == Participation.Status.WAITING_LIST.code()) {
+				if (p.statusCode == Participation.Status.REQUESTED.code() || p.isAvailable()) {
 					result << p
 				}
 			}

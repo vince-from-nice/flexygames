@@ -100,11 +100,7 @@ class UserStatsService {
         if (!user) {
             return
         }
-        user.participationCounter = Participation.countByPlayerAndStatusCodeInList(user, [
-                Participation.Status.DONE_GOOD.code,
-                Participation.Status.DONE_LATE.code,
-                Participation.Status.DONE_BAD.code
-        ])
+        user.participationCounter = Participation.countByPlayerAndStatusCodeInList(user, Participation.EFFECTIVE_CODES)
         user.absenceCounter = countParticipationsByStatus(user, Participation.Status.UNDONE.code())
         user.gateCrashCounter = countParticipationsByStatus(user, Participation.Status.DONE_BAD.code())
         user.delayCounter = countParticipationsByStatus(user, Participation.Status.DONE_LATE.code())

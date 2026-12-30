@@ -50,7 +50,12 @@ class Participation implements Comparable<Participation> {
 	
 	static belongsTo = [player: User, session: Session]
 
-	static transients = ['effective', 'wins', 'defeats', 'draws', 'votingScore', 'actionScore']
+	static transients = ['effective', 'approved', 'available', 'wins', 'defeats', 'draws', 'votingScore', 'actionScore']
+
+	/** Present, late or gatecrash: the player took part. */
+	static final List<String> EFFECTIVE_CODES = [
+			Status.DONE_GOOD.code, Status.DONE_LATE.code, Status.DONE_BAD.code
+	].asImmutable()
 
 	static constraints = {
 		player(unique:'session')
@@ -73,15 +78,28 @@ class Participation implements Comparable<Participation> {
 	// Business methods
 	///////////////////////////////////////////////////////////////////////////
 	
-	/** The player's name in this session: a guest shows the first name he was brought with, else his account */
-	String playerName() {
-		return guestName ?: player.toString()
+	boolean isEffective() {
+		return statusCode in EFFECTIVE_CODES
 	}
 
-	boolean isEffective () {
-		return statusCode == Participation.Status.DONE_GOOD.code ||
-				statusCode == Participation.Status.DONE_LATE.code ||
-				statusCode == Participation.Status.DONE_BAD.code
+	boolean isApproved() {
+		return isApproved(true)
+	}
+
+	boolean isApproved(boolean withExtraField) {
+		return isEffective() ||
+				statusCode == Status.APPROVED.code ||
+				(withExtraField && statusCode == Status.APPROVED_EXTRA.code)
+	}
+
+	boolean isAvailable() {
+		return isApproved() ||
+				statusCode == Status.AVAILABLE.code ||
+				statusCode == Status.WAITING_LIST.code
+	}
+
+	String playerName() {
+		return guestName ?: player.toString()
 	}
 
 	List<SessionRound> getWins() {
@@ -182,7 +200,7 @@ class Participation implements Comparable<Participation> {
 	
 	static int getAllEffectiveCount () {
 		def q = Participation.where {
-			statusCode == Status.DONE_GOOD.code || statusCode == Status.DONE_LATE.code || statusCode == Status.DONE_BAD.code
+			statusCode in EFFECTIVE_CODES
 		}
 		return q.count()
 	}

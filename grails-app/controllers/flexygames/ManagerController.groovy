@@ -311,13 +311,7 @@ class ManagerController {
 		sessionInstance.cancelationDate = new Date()
 		sessionInstance.cancelationLog = params.cancelationLog
 		sessionInstance.cancelationUser = user
-		def players = []
-		sessionInstance.participations.each { p ->
-			// Notify every non declined participant
-			if (p.statusCode != Participation.Status.DECLINED) {
-				players << p.player
-			}
-		}
+		def players = sessionInstance.availableParticipants
 		notificationService.notify(
 				users: players,
 				url: '/session/show/' + sessionInstance.id,
@@ -526,8 +520,9 @@ class ManagerController {
 		}
 		try {
 			boolean atLeastOnePlayerUpdated = false
-			session.participations.each{ participation ->
-				if (participation.statusCode == Participation.Status.APPROVED.code) {
+			session.participations.each { participation ->
+				// Still accepted, not yet reported: approvedParticipants also contains players already marked present.
+				if (!participation.isEffective() && participation.player in session.approvedParticipants) {
 					participationService.updateParticipation(user, participation, Participation.Status.DONE_GOOD.code, params.userLog)
 					atLeastOnePlayerUpdated = true
 				}
@@ -569,12 +564,9 @@ class ManagerController {
 				players << it.player
 			}
 		} else if (params.recipients == "AVAILABLE_PARTICIPANTS") {
-			session.participations.each { p ->
-				if (p.statusCode == Participation.Status.AVAILABLE.code ||
-						p.statusCode == Participation.Status.APPROVED.code || p.statusCode == Participation.Status.APPROVED_EXTRA.code) {
-					addresses << p.player.email
-					players << p.player
-				}
+			session.approvedParticipants.each { player ->
+				addresses << player.email
+				players << player
 			}
 		} else if (params.recipients == "ONE_PARTICIPANT") {
 			def player = User.get(params.recipientId)
@@ -1003,7 +995,7 @@ class ManagerController {
 			def players = team.members
 			def totalByPlayer = [:]
 			for (Session s : sessions) {
-				def participants = s.getParticipantsEligibleForAttendanceSheet()
+				def participants = s.effectiveParticipants
 				for (User player : players) {
 					def playerValues = data[player.name]
 					if (!playerValues) {

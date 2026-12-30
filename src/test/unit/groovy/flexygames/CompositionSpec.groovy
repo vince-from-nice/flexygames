@@ -64,4 +64,22 @@ class CompositionSpec extends Specification implements DomainUnitTest<Compositio
         composition.placedItems() == [onPitch]
         composition.benchPlayers() == []
     }
+
+    void "each pitch keeps the players accepted on it, plus those who already played"() {
+        given:
+        Date now = new Date()
+        User main = new User(username: 'main')
+        User extra = new User(username: 'extra')
+        User present = new User(username: 'present')
+        Session session = new Session()
+        session.participations = [
+                new Participation(player: main, statusCode: Participation.Status.APPROVED.code, lastUpdate: now),
+                new Participation(player: extra, statusCode: Participation.Status.APPROVED_EXTRA.code, lastUpdate: now),
+                new Participation(player: present, statusCode: Participation.Status.DONE_LATE.code, lastUpdate: now)
+        ] as TreeSet
+
+        expect:
+        Composition.eligiblePlayersFor(session, 1)*.username == ['main', 'present']
+        Composition.eligiblePlayersFor(session, 2)*.username == ['extra', 'present']
+    }
 }

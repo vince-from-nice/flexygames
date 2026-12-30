@@ -3,12 +3,12 @@
      Positions are stored per mille of the pitch width and height (0 to 1000); a player without a position in
      that range, such as one of the compositions made with the former editor, waits on the bench. --%>
 <%-- A 2nd pitch when players are accepted on it; it is proposed once the main pitch has its composition --%>
-<g:set var="hasSecondPitch" value="${sessionInstance.participations.any { it.statusCode == flexygames.Participation.Status.APPROVED_EXTRA.code }}" />
+<g:set var="hasSecondPitch" value="${sessionInstance.approvedParticipants.size() != sessionInstance.getApprovedParticipants(false).size()}" />
 <g:set var="secondPitchExpected" value="${hasSecondPitch && sessionInstance.compositions.any { (it.field ?: 1) == 1 } && !sessionInstance.compositions.any { it.field == 2 }}" />
 <%-- Default format: half of the players accepted on that pitch (or of the group's maximum).
      An official match (competition group) lines up one team, so the format follows the whole pool.
      Volleyball defaults to 4 against 4; other sports stay between 5 and 11. --%>
-<g:set var="acceptedOnPitch" value="${sessionInstance.participations.count { it.statusCode in flexygames.Composition.eligibleStatusesFor(secondPitchExpected ? 2 : 1) }}" />
+<g:set var="acceptedOnPitch" value="${flexygames.Composition.eligiblePlayersFor(sessionInstance, secondPitchExpected ? 2 : 1).size()}" />
 <g:set var="isVolley" value="${sessionInstance.type?.name == 'Volleyball'}" />
 <g:set var="defaultSingleTeam" value="${sessionInstance.group?.competition == true}" />
 <g:set var="pool" value="${acceptedOnPitch >= 10 ? acceptedOnPitch : (sessionInstance.group.defaultMaxPlayerNbr ?: 10)}" />

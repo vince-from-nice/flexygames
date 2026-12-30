@@ -126,10 +126,6 @@ class FlexyTagLib {
 		return prefix + ' ' + value + ' ' + suffix
 	}
 
-	/** Statuses that take one of the session's places. */
-	static final List<String> ACCEPTED_CODES = [Status.APPROVED.code, Status.APPROVED_EXTRA.code,
-			Status.DONE_GOOD.code, Status.DONE_LATE.code, Status.DONE_BAD.code]
-
 	/**
 	 * Short "time ago", for the small message bubbles: "il y a 10 min", "il y a 2 h", "il y a 3 j",
 	 * then the day ("le 14/12"), and the year as well once the date is more than a year old ("le 14/12/2024").
@@ -204,10 +200,10 @@ class FlexyTagLib {
 	def gauge = { attrs ->
 		Session s = attrs.session
 		boolean compact = attrs.compact as boolean
-		int acc = 0, pen = 0, wl = 0
+		int acc = (s.approvedParticipants ?: []).size()
+		int pen = 0, wl = 0
 		s.participations.each { p ->
-			if (p.statusCode in ACCEPTED_CODES) acc++
-			else if (p.statusCode == Status.AVAILABLE.code) pen++
+			if (p.statusCode == Status.AVAILABLE.code) pen++
 			else if (p.statusCode == Status.WAITING_LIST.code) wl++
 		}
 		boolean past = s.date < new Date()

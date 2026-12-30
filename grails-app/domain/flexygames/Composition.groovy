@@ -38,16 +38,19 @@ class Composition implements Comparable<Composition> {
 		singleTeam nullable: true
     }
 
-	/** Statuses of the players who may be in a composition of the given pitch: accepted ones, then the ones who came. */
-	static List<String> eligibleStatusesFor(Integer field) {
-		List<String> done = [Participation.Status.DONE_GOOD.code, Participation.Status.DONE_LATE.code, Participation.Status.DONE_BAD.code]
-		return (field == 2 ? [Participation.Status.APPROVED_EXTRA.code] : [Participation.Status.APPROVED.code]) + done
+	/** Players who may be in a composition of the given pitch, by name. */
+	static List<User> eligiblePlayersFor(Session session, Integer field) {
+		if (!session) return []
+		if ((field ?: 1) == 2) {
+			List<User> extraOnly = session.approvedParticipants - session.getApprovedParticipants(false)
+			return (session.effectiveParticipants + extraOnly).unique().sort { it.username.toLowerCase() }
+		}
+		return session.getApprovedParticipants(false).sort { it.username.toLowerCase() }
 	}
 
 	/** Players who may be in this composition, by name. */
 	List<User> getEligiblePlayers() {
-		List<String> statuses = eligibleStatusesFor(field)
-		return session.participations.findAll { it.statusCode in statuses }*.player.sort { it.username.toLowerCase() }
+		return eligiblePlayersFor(session, field)
 	}
 
 	/**
