@@ -18,6 +18,8 @@ class ManagerController {
 
 	def participationService
 
+	def userStatsService
+
 	/*********************************************************************************************
 	 * Session basic management
 	 *********************************************************************************************/
@@ -344,25 +346,7 @@ class ManagerController {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "session", action: "show", params: [id: sessionInstance.id])
 		}
-		// Decrement participation and posts counters for participants
-		for (User player : sessionInstance.getEffectiveParticipants()) {
-			player.participationCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.UNDONE.code)) {
-			player.absenceCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.DONE_LATE.code)) {
-			player.delayCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.DONE_BAD.code)) {
-			player.gateCrashCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.WAITING_LIST.code)) {
-			player.waitingListCounter -= 1
-		}
-		for (SessionComment comment : sessionInstance.comments) {
-			comment.user.commentCounter -= 1
-		}
+		userStatsService.decrementCountersForDeletedSession(sessionInstance)
 		try {
 			sessionInstance.delete()
 			flash.message = message(code: 'default.deleted.message', args: [

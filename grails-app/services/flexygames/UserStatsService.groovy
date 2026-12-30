@@ -162,6 +162,43 @@ class UserStatsService {
         }
     }
 
+    /**
+     * Reverses the denormalized counters that this session contributed.
+     * Call this before the session is deleted, while participations and comments are still loaded.
+     */
+    void decrementCountersForDeletedSession(Session session) {
+        if (!session) {
+            return
+        }
+        session.participations?.each { Participation participation ->
+            User player = participation.player
+            if (!player) {
+                return
+            }
+            if (participation.isEffective()) {
+                player.participationCounter = (player.participationCounter ?: 0) - 1
+            }
+            if (participation.statusCode == Participation.Status.UNDONE.code) {
+                player.absenceCounter = (player.absenceCounter ?: 0) - 1
+            }
+            if (participation.statusCode == Participation.Status.DONE_LATE.code) {
+                player.delayCounter = (player.delayCounter ?: 0) - 1
+            }
+            if (participation.statusCode == Participation.Status.DONE_BAD.code) {
+                player.gateCrashCounter = (player.gateCrashCounter ?: 0) - 1
+            }
+            if (participation.statusCode == Participation.Status.WAITING_LIST.code) {
+                player.waitingListCounter = (player.waitingListCounter ?: 0) - 1
+            }
+        }
+        session.comments?.each { SessionComment comment ->
+            User author = comment.user
+            if (author) {
+                author.commentCounter = (author.commentCounter ?: 0) - 1
+            }
+        }
+    }
+
     def countRequestedCarpools(User player) {
         return CarpoolRequest.countByEnquirer(player)
     }
