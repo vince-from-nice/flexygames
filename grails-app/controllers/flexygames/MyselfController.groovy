@@ -65,10 +65,6 @@ class MyselfController {
 	@Transactional
 	def updateNotifications() {
 		User user = request.currentUser
-		if (!user) {
-			redirect(action: 'myAccount')
-			return
-		}
 		// An unchecked box is absent from the request, and params.boolean returns null for that.
 		user.notifyByEmail = params.boolean('notifyByEmail') == true
 		user.notifyByPush = params.boolean('notifyByPush') == true
@@ -83,69 +79,59 @@ class MyselfController {
 	@Transactional
 	def updateMyProfile() {
 		User user = request.currentUser
-		if (user) {
-			if (params.version) {
-				def version = params.version.toLong()
-				if (user.version > version) {
-					user.errors.rejectValue("version", "default.optimistic.locking.failure", [
-						message(code: 'player.label', default: 'Player')]
-					as Object[], "Another user has updated this Player while you were editing")
-					render(view: "editMyProfile", model: [playerInstance: user])
-					return
-				}
-			}
-			String previousLanguage = user.language
-			// An empty choice means the player left the year unspecified.
-			if (!params.yearBirthDate) {
-				params.yearBirthDate = null
-			}
-			if (params.email != null) {
-				params.email = params.email.trim()
-			}
-            user.properties = params
-            user.save()
-			user.properties = params
-			if (!params.yearBirthDate) {
-				user.yearBirthDate = null
-			}
-			if (!(params.language in User.SUPPORTED_LANGUAGES)) {
-				user.language = previousLanguage in User.SUPPORTED_LANGUAGES ? previousLanguage : null
-			}
-			user.clearErrors()
-			if (!user.hasErrors() && user.save()) {
-				if (user.language in User.SUPPORTED_LANGUAGES) {
-					session.language = user.language
-				}
-				flash.message = "${message(code: 'default.updated.message', args: [message(code: 'player.label', default: 'Player'), user.username])}"
-				redirect(action: "myAccount")
-			}
-			else {
+		if (params.version) {
+			def version = params.version.toLong()
+			if (user.version > version) {
+				user.errors.rejectValue("version", "default.optimistic.locking.failure", [
+					message(code: 'player.label', default: 'Player')]
+				as Object[], "Another user has updated this Player while you were editing")
 				render(view: "editMyProfile", model: [playerInstance: user])
+				return
 			}
 		}
-		else {
-			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player'), user.username])}"
+		String previousLanguage = user.language
+		// An empty choice means the player left the year unspecified.
+		if (!params.yearBirthDate) {
+			params.yearBirthDate = null
+		}
+		if (params.email != null) {
+			params.email = params.email.trim()
+		}
+		user.properties = params
+		user.save()
+		user.properties = params
+		if (!params.yearBirthDate) {
+			user.yearBirthDate = null
+		}
+		if (!(params.language in User.SUPPORTED_LANGUAGES)) {
+			user.language = previousLanguage in User.SUPPORTED_LANGUAGES ? previousLanguage : null
+		}
+		user.clearErrors()
+		if (!user.hasErrors() && user.save()) {
+			if (user.language in User.SUPPORTED_LANGUAGES) {
+				session.language = user.language
+			}
+			flash.message = "${message(code: 'default.updated.message', args: [message(code: 'player.label', default: 'Player'), user.username])}"
 			redirect(action: "myAccount")
+		}
+		else {
+			render(view: "editMyProfile", model: [playerInstance: user])
 		}
 	}
 
 	@Transactional
 	def changeMyPassord() {
 		User user = request.currentUser
-		if (user) {
-			def oldPasswordHash = new Sha512Hash(params.oldPassword).toHex()
-			if (user.passwordHash != oldPasswordHash) {
-				flash.message = message(code: 'fx.flash.wrongOldPassword')
-			} else {
-				user.passwordHash = new Sha512Hash(params.newPassword).toHex()
-				if (user.save()) {
-					flash.message = message(code: 'fx.flash.passwordSaved')
-				} else {
-					flash.message = message(code: 'fx.flash.passwordNotSaved', args: [user.errors])
-				}
-			}
+		def oldPasswordHash = new Sha512Hash(params.oldPassword).toHex()
+		if (user.passwordHash != oldPasswordHash) {
+			flash.message = message(code: 'fx.flash.wrongOldPassword')
 		} else {
-			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player'), params.username])}"
+			user.passwordHash = new Sha512Hash(params.newPassword).toHex()
+			if (user.save()) {
+				flash.message = message(code: 'fx.flash.passwordSaved')
+			} else {
+				flash.message = message(code: 'fx.flash.passwordNotSaved', args: [user.errors])
+			}
 		}
 		redirect(action: "myAccount")
 	}
@@ -154,10 +140,7 @@ class MyselfController {
 	def joinTeam() {
 		User user = request.currentUser
 		def team = Team.get(params.id)
-		if (!user) {
-			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player')])}"
-			redirect(action: "list")
-		} else if (!team) {
+		if (!team) {
 			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'team.label', default: 'Team')])}"
 			redirect(action: "myAccount")
 		} else if (user.allSubscribedTeams.contains(team)) {
@@ -178,10 +161,7 @@ class MyselfController {
 	def updateMembership() {
 		User user = request.currentUser
 		def ms = Membership.get(params.id)
-		if (!user) {
-			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player')])}"
-			redirect(action: "list")
-		} else if (!ms) {
+		if (!ms) {
 			flash.message = message(code: 'fx.flash.noMembership')
 			redirect(action: "myAccount")
 		} else {
@@ -199,10 +179,6 @@ class MyselfController {
 		//User user = request.currentUser
 		User user = request.currentUser
 		def ms = Membership.get(params.id)
-		if (!user) {
-			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player')])}"
-			return redirect(action: "list")
-		}
 		if (!ms) {
 			flash.message = message(code: 'fx.flash.noMembership')
 			return redirect(action: "myAccount")
@@ -222,10 +198,7 @@ class MyselfController {
 	def addSkill() {
 		User user = request.currentUser
 		GameSkill skill = GameSkill.get(params.id)
-		if (!user) {
-			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player')])}"
-			redirect(action: "list")
-		} else if (!skill) {
+		if (!skill) {
 			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'gameSkill.label', default: 'GameSkill')])}"
 			redirect(action: "myAccount")
 		} else if (user.skills.contains(skill)) {
@@ -243,10 +216,7 @@ class MyselfController {
 	def removeSkill() {
 		User user = request.currentUser
 		GameSkill skill = GameSkill.get(params.id)
-		if (!user) {
-			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'player.label', default: 'Player')])}"
-			redirect(action: "list")
-		} else if (!skill) {
+		if (!skill) {
 			flash.message = "${message(code: 'default.not.found.message', args: [message(code: 'gameSkill.label', default: 'GameSkill')])}"
 			redirect(action: "myAccount")
 		} else if (!user.skills.contains(skill)) {
