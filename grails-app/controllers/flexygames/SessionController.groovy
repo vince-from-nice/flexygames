@@ -127,35 +127,8 @@ class SessionController {
 		relatedSeatIndexes += ']'
 		relatedPickupTimes += ']'
 
-		// Prepare data about votes of participants (move it to the Vote domain class) ?
-		def currentVotes = null
-		def participantsByScore = []
-		def votingPlayers = session.approvedParticipants
-		if (votingPlayers.size() > 0) {
-			// Fetch all relevant votes in one query
-			def allVotes = Vote.findAllBySessionAndPlayerInList(session, votingPlayers)
-			votingPlayers.each { player ->
-				int score = 0
-				//def votes = Vote.findAllBySessionAndPlayer(session, player)
-				def votes = allVotes.grep { it.player == player }
-				votes.each { vote -> score += vote.score }
-				player.scoreInCurrentSession = score
-				participantsByScore << player
-				participantsByScore.sort { it.scoreInCurrentSession }
-			}
-			if (currentUser) {
-				currentVotes = [:]
-				def votes = allVotes.grep { it.user == currentUser }
-				votes.each { vote ->
-					if (vote.score == 3) currentVotes.put('firstPositive', vote.player)
-					else if (vote.score == 2) currentVotes.put('secondPositive', vote.player)
-					else if (vote.score == 1) currentVotes.put('thirdPositive', vote.player)
-					else if (vote.score == -3) currentVotes.put('firstNegative', vote.player)
-					else if (vote.score == -2) currentVotes.put('secondNegative', vote.player)
-					else if (vote.score == -1) currentVotes.put('thirdNegative', vote.player)
-				}
-			}
-		}
+		// Prepare data about votes
+		Map voteData = votingService.prepareSessionVotes(session, currentUser)
 
 		// Prepare data about tasks
 		def tasksByTypeCode = [:]
@@ -173,7 +146,7 @@ class SessionController {
 		//def dayOfTheWeek = java.text.SimpleDateFormat('E').format(session.date)
 
 		render(view: 'show',
-				model: [sessionInstance          : session, participantsByScore: participantsByScore.reverse(), currentVotes: currentVotes,
+				model: [sessionInstance          : session, participantsByScore: voteData.participantsByScore, currentVotes: voteData.currentVotes,
 						approvedCarpoolRequestIds: approvedCarpoolRequestIds, relatedCarpoolProposalIds: relatedCarpoolProposalIds,
 						relatedSeatIndexes       : relatedSeatIndexes, relatedPickupTimes: relatedPickupTimes, tasksByTypeCode: tasksByTypeCode])
 	}
