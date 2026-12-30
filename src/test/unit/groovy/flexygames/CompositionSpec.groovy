@@ -5,9 +5,11 @@ import spock.lang.Specification
 
 class CompositionSpec extends Specification implements DomainUnitTest<Composition> {
 
+    LineupService lineupService = new LineupService()
+
     void "4 against 4 places two lines of two on each half"() {
         when:
-        List<List<Integer>> spots = Composition.spotsFor(4)
+        List<List<Integer>> spots = LineupService.spotsFor(4)
 
         then:
         spots.size() == 8
@@ -18,9 +20,9 @@ class CompositionSpec extends Specification implements DomainUnitTest<Compositio
 
     void "an official match keeps only the spots of team A"() {
         expect:
-        new Composition(playersPerTeam: 4, singleTeam: true).spots.every { it[2] == 0 }
-        new Composition(playersPerTeam: 4, singleTeam: true).spots.size() == 4
-        new Composition(playersPerTeam: 4, singleTeam: false).spots.size() == 8
+        lineupService.spots(new Composition(playersPerTeam: 4, singleTeam: true)).every { it[2] == 0 }
+        lineupService.spots(new Composition(playersPerTeam: 4, singleTeam: true)).size() == 4
+        lineupService.spots(new Composition(playersPerTeam: 4, singleTeam: false)).size() == 8
     }
 
     void "the sub-team follows the spot, and an official match is always team A"() {
@@ -30,11 +32,11 @@ class CompositionSpec extends Specification implements DomainUnitTest<Compositio
         Composition free = new Composition(singleTeam: false)
 
         expect:
-        training.teamAFor(333, 870)
-        !training.teamAFor(667, 130)
-        match.teamAFor(667, 130)
-        free.teamAFor(400, 500)
-        !free.teamAFor(400, 499)
+        lineupService.teamAFor(training, 333, 870)
+        !lineupService.teamAFor(training, 667, 130)
+        lineupService.teamAFor(match, 667, 130)
+        lineupService.teamAFor(free, 400, 500)
+        !lineupService.teamAFor(free, 400, 499)
     }
 
     void "a player saved before sub-teams stays with the half he stands on"() {
@@ -60,9 +62,9 @@ class CompositionSpec extends Specification implements DomainUnitTest<Compositio
         composition.items = [onPitch, null, leftover]
 
         expect:
-        composition.presentItems() == [onPitch, leftover]
-        composition.placedItems() == [onPitch]
-        composition.benchPlayers() == []
+        lineupService.presentItems(composition) == [onPitch, leftover]
+        lineupService.placedItems(composition) == [onPitch]
+        lineupService.benchPlayers(composition) == []
     }
 
     void "each pitch keeps the players accepted on it, plus those who already played"() {
@@ -79,7 +81,7 @@ class CompositionSpec extends Specification implements DomainUnitTest<Compositio
         ] as TreeSet
 
         expect:
-        Composition.eligiblePlayersFor(session, 1)*.username == ['main', 'present']
-        Composition.eligiblePlayersFor(session, 2)*.username == ['extra', 'present']
+        lineupService.eligiblePlayersFor(session, 1)*.username == ['main', 'present']
+        lineupService.eligiblePlayersFor(session, 2)*.username == ['extra', 'present']
     }
 }

@@ -8,7 +8,7 @@
 <%-- Default format: half of the players accepted on that pitch (or of the group's maximum).
      An official match (competition group) lines up one team, so the format follows the whole pool.
      Volleyball defaults to 4 against 4; other sports stay between 5 and 11. --%>
-<g:set var="acceptedOnPitch" value="${flexygames.Composition.eligiblePlayersFor(sessionInstance, secondPitchExpected ? 2 : 1).size()}" />
+<g:set var="acceptedOnPitch" value="${eligibleCountByField[secondPitchExpected ? 2 : 1]}" />
 <g:set var="isVolley" value="${sessionInstance.type?.name == 'Volleyball'}" />
 <g:set var="defaultSingleTeam" value="${sessionInstance.group?.competition == true}" />
 <g:set var="pool" value="${acceptedOnPitch >= 10 ? acceptedOnPitch : (sessionInstance.group.defaultMaxPlayerNbr ?: 10)}" />
@@ -72,8 +72,8 @@
 
 	<div class="fx-compo-list">
 		<g:each in="${sessionInstance.compositions}" var="composition">
-			<g:set var="placed" value="${composition.placedItems()}" />
-			<g:set var="bench" value="${composition.benchPlayers()}" />
+			<g:set var="placed" value="${lineups[composition.id].placed}" />
+			<g:set var="bench" value="${lineups[composition.id].bench}" />
 			<article class="fx-compo" data-fx-compo id="compo-${composition.id}" data-single-team="${composition.singleTeam ? 'true' : 'false'}">
 				<g:form controller="manager" action="updateComposition" method="post" class="fx-compo-form">
 					<g:hiddenField name="id" value="${composition.id}" />
@@ -131,7 +131,7 @@
 								</g:else>
 							</g>
 						</svg>
-						<g:each in="${composition.spots}" var="spot">
+						<g:each in="${lineups[composition.id].spots}" var="spot">
 							<span class="fx-spot fx-spot--team${spot[2]}" data-x="${spot[0]}" data-y="${spot[1]}" data-team="${spot[2]}" style="left: ${spot[0] / 10}%; top: ${spot[1] / 10}%;" title="${message(code: 'fx.compo.spot')}"></span>
 						</g:each>
 						<g:each in="${placed}" var="item">

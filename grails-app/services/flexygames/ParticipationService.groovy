@@ -19,6 +19,8 @@ class ParticipationService {
 
 	def userStatsService
 
+	def lineupService
+
 	def joinSession(User user, Session session) throws Exception {
 		// Check if the session is not in the past
 		if (session.date < new Date()) {
@@ -179,15 +181,7 @@ class ParticipationService {
 		}
 
 		// A player who is no longer accepted for a pitch leaves its compositions (Forfait, waiting list, other pitch...)
-		participation.session.compositions?.each { Composition composition ->
-			if (!(updatedUser in composition.eligiblePlayers)) {
-				CompositionItem item = composition.presentItems().find { it.player == updatedUser }
-				if (item) {
-					composition.removeFromItems(item)
-					item.delete()
-				}
-			}
-		}
+		lineupService.dropIneligiblePlayer(participation.session, updatedUser)
 
 				log.debug "Ok participation and user has been updated after a status change"
 	}

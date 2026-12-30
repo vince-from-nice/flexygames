@@ -14,6 +14,8 @@ class SessionController {
 
 	def carpoolingService
 
+	def lineupService
+
 	def forumService
 	
 	def oldForecastService
@@ -105,6 +107,9 @@ class SessionController {
 		// Prepare data about carpooling
 		Map carpoolData = carpoolingService.prepareSessionCarpool(session)
 
+		// Prepare data about line-ups
+		Map lineupData = lineupService.prepareSessionLineups(session)
+
 		// Prepare data about votes
 		Map voteData = votingService.prepareSessionVotes(session, currentUser)
 
@@ -127,7 +132,8 @@ class SessionController {
 				model: [sessionInstance          : session, participantsByScore: voteData.participantsByScore, currentVotes: voteData.currentVotes,
 						approvedCarpoolRequestIds: carpoolData.approvedCarpoolRequestIds, relatedCarpoolProposalIds: carpoolData.relatedCarpoolProposalIds,
 						relatedSeatIndexes       : carpoolData.relatedSeatIndexes, relatedPickupTimes: carpoolData.relatedPickupTimes,
-						pendingCarpoolRequestCount: carpoolData.pendingRequestCount, tasksByTypeCode: tasksByTypeCode])
+						pendingCarpoolRequestCount: carpoolData.pendingRequestCount, tasksByTypeCode: tasksByTypeCode,
+						lineups: lineupData.lineups, eligibleCountByField: lineupData.eligibleCountByField])
 	}
 
 	// TODO remake the grails file uploader plugin

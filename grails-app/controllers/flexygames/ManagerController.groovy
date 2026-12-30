@@ -20,6 +20,8 @@ class ManagerController {
 
 	def userStatsService
 
+	def lineupService
+
 	/*********************************************************************************************
 	 * Session basic management
 	 *********************************************************************************************/
@@ -652,17 +654,10 @@ class ManagerController {
 		if (playersPerTeam) description += " · " + message(code: 'fx.compo.format', args: [playersPerTeam])
 		if (singleTeam) description += " · " + message(code: 'fx.compo.singleTeamShort')
 		if (field == 2) description += " · " + message(code: 'fx.compo.field2')
-		Composition composition = new Composition(session: session,
-				description: description,
-				lastUpdate: new Date(),
-				lastUpdater: user,
-				field: field,
-				playersPerTeam: playersPerTeam,
-				singleTeam: singleTeam)
 		// The spots start empty, unless the manager asked to place the accepted players of that pitch at once
-		if (params.autoPlace) composition.placeEligiblePlayers()
-		session.addToCompositions(composition)
-		if (session.save(flush: true)) {
+		Composition composition = lineupService.addLineup(session, user, playersPerTeam, singleTeam, field, description,
+				params.autoPlace as boolean)
+		if (composition.id) {
 			flash.message = message(code: 'fx.flash.compositionAdded')
 			// The manager lands on the new composition, already open for editing
 			return redirect(uri: "/session/show/" + session.id + "#edit-compo-" + composition.id)
@@ -683,40 +678,11 @@ class ManagerController {
 			return redirect(controller: "session", action: "show", params: [id: composition.session])
 		}
 		
-		// Update the composition
-		composition.description = params["description"]
-		composition.teamAName = compositionTeamName(params.teamAName)
-		composition.teamBName = compositionTeamName(params.teamBName)
-		composition.lastUpdate = new Date()
-		composition.lastUpdater = user 
-		
-		composition.discardItems()
-		composition.save(flush: true)
-		
-		// Recreate an item for each player 
-		def jsonSlurper = new JsonSlurper()
-		def compoData = jsonSlurper.parseText(params["data"])
-		def players = compoData['players']
 		// Positions are per mille of the pitch; the players left on the bench are not sent
-		List<User> eligiblePlayers = composition.eligiblePlayers
-		players.each { player ->
-			User placedPlayer = User.get(player['id'] as Long)
-			// Only the players accepted for the composition's pitch may be on it
-			if (!placedPlayer || !(placedPlayer in eligiblePlayers)) return
-			CompositionItem item = new CompositionItem(player: placedPlayer, composition: composition)
-			item.x = Math.max(1, Math.min(999, player['x'] as int))
-			item.y = Math.max(1, Math.min(999, player['y'] as int))
-			item.teamA = composition.teamAFor(item.x, item.y)
-			composition.addToItems(item)
-		}		
-		if (composition.save()) {
+		def players = new JsonSlurper().parseText(params["data"])['players']
+		if (lineupService.updateLineup(composition, user, params["description"], compositionTeamName(params.teamAName),
+				compositionTeamName(params.teamBName), players)) {
 			flash.message = message(code: 'fx.flash.compositionUpdated')
-			notificationService.notify(
-					users: composition.session.approvedParticipants.findAll { it?.id != user.id },
-					url: '/session/show/' + composition.session.id + '#compo-' + composition.id,
-					title: 'notification.composition.title',
-					body: 'notification.composition.body',
-					bodyArgs: [user: user.username, sessionName: composition.session.toString()])
 		} else {
 			flash.error = message(code: 'fx.flash.compositionNotUpdated')
 		}
@@ -735,8 +701,7 @@ class ManagerController {
 			return redirect(controller: "session", action: "show", params: [id: composition.session])
 		}
 		Session session = composition.session
-		session.removeFromCompositions(composition)
-		composition.delete()
+		lineupService.deleteLineup(composition)
 		flash.message = message(code: 'fx.flash.compositionDeleted')
 		redirect(uri: "/session/show/" + session.id + "#fx-compositions")
 	}

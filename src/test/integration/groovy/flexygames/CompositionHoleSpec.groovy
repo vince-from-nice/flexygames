@@ -10,6 +10,8 @@ import java.net.http.HttpResponse
 @Integration
 class CompositionHoleSpec extends Specification {
 
+    LineupService lineupService
+
     void "a session page still renders when a composition list has a hole in items_idx"() {
         given:
         Map ids = createCompositionWithHole()
@@ -59,12 +61,12 @@ class CompositionHoleSpec extends Specification {
         }
     }
 
-    private static void deleteComposition(Long compositionId) {
+    private void deleteComposition(Long compositionId) {
         Composition.withNewTransaction {
             Composition composition = Composition.get(compositionId)
             if (!composition) return
             composition.session.removeFromCompositions(composition)
-            composition.discardItems()
+            lineupService.discardItems(composition)
             composition.delete(flush: true)
         }
     }
