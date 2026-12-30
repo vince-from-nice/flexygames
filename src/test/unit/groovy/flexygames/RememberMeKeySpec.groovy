@@ -6,18 +6,18 @@ import java.nio.charset.StandardCharsets
 import java.security.InvalidKeyException
 import java.util.Base64
 
-class RememberMeServiceSpec extends Specification {
+class RememberMeKeySpec extends Specification {
 
     void "an ASCII key of 16, 24 or 32 characters is accepted"() {
         expect:
-        RememberMeService.asciiKey('1234567890123456').length == 16
-        RememberMeService.asciiKey('123456789012345678901234').length == 24
-        RememberMeService.asciiKey('local-dev-only-key-not-for-prod!').length == 32
+        RememberMeKey.asciiKey('1234567890123456').length == 16
+        RememberMeKey.asciiKey('123456789012345678901234').length == 24
+        RememberMeKey.asciiKey('local-dev-only-key-not-for-prod!').length == 32
     }
 
     void "a key of the wrong length is refused"() {
         when:
-        RememberMeService.asciiKey('too-short')
+        RememberMeKey.asciiKey('too-short')
 
         then:
         thrown(InvalidKeyException)
@@ -28,13 +28,13 @@ class RememberMeServiceSpec extends Specification {
         byte[] key = 'local-dev-only-key-not-for-prod!'.getBytes(StandardCharsets.US_ASCII)
 
         expect:
-        RememberMeService.decodeStoredKey(RememberMeService.encodeStoredKey(key)) == key
-        RememberMeService.decodeStoredKey(Base64.encoder.encodeToString(key)) == key
+        RememberMeKey.decodeStoredKey(RememberMeKey.encodeStoredKey(key)) == key
+        RememberMeKey.decodeStoredKey(Base64.encoder.encodeToString(key)) == key
     }
 
     void "a stored value that is not a cipher key is refused"() {
         when:
-        RememberMeService.decodeStoredKey('not-a-key')
+        RememberMeKey.decodeStoredKey('not-a-key')
 
         then:
         thrown(InvalidKeyException)
