@@ -207,10 +207,6 @@ class Session implements Comparable {
 		}
 	}
 
-	int getNumberOfNonApprovedCarpoolRequest() {
-		return this.carpoolRequests.grep({!it.driver}).size()
-	}
-
 	/**
 	 * The line-up created first. A new scoresheet copies its players and its team names.
 	 * compositions is a SortedSet ordered by description, so the first created one is the smallest id.
