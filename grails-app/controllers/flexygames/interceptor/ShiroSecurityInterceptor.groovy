@@ -43,9 +43,7 @@ class ShiroSecurityInterceptor {
 
         // turman : no access control for some controllers AND actions.
         if ((controllerName == 'session' && actionName == 'list') ||
-                (controllerName == 'session' && actionName == 'show') ||
-                (controllerName == 'session' && actionName == 'forecast') ||
-                (controllerName == 'fileUploader' && actionName == 'show')) {
+                (controllerName == 'session' && actionName == 'show')) {
             return true
         }
 

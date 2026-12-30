@@ -49,55 +49,6 @@ class VotingService {
 		}
 	}
 
-    def voteOld(User voter, User player, Session session, String voteString) throws Exception  {
-		if (voter == player) {
-			throw new Exception(text('fx.error.voteForYourself'))
-		}
-		
-		def allowed = session.approvedParticipants
-		if (!allowed.contains(voter)) {
-			throw new Exception(text('fx.error.voteNotParticipant'))
-		}
-		if (player && !allowed.contains(player)) {
-			throw new Exception(text('fx.error.voteNotEligible'))
-		}
-
-		def newScore = 0
-		if (voteString == "firstPositive") {
-			newScore = 3;
-		} else  if (voteString == "secondPositive") {
-			newScore = 2;
-		} else  if (voteString == "thirdPositive") {
-			newScore = 1;
-		} else  if (voteString == "firstNegative") {
-			newScore = -3;
-		} else  if (voteString == "secondNegative") {
-			newScore = -2;
-		} else  if (voteString == "thirdNegative") {
-			newScore = -1;
-		}
-
-		def vote = null
-		def existingVotes = Vote.findAllBySessionAndUser(session, voter)
-		existingVotes.each { v ->
-			if (v.score == newScore) {
-				vote = v
-			}
-		}
-		if (vote) {
-			if (vote.player == player) {
-				throw new Exception(text('fx.error.alreadyVoted'))
-			}
-			vote.setPlayer(player)
-		} else {
-			vote = new Vote(session: session, user: voter, player: player, score: newScore)
-		}
-
-		if (!vote.save()) {
-			throw new Exception("error on saving : " + vote.errors)
-		}
-    }
-
 	// A message for the player, in the language of the current request
 	private String text(String code, Object... args) {
 		messageSource.getMessage(code, args, LocaleContextHolder.locale)

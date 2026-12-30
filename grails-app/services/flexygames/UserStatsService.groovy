@@ -204,16 +204,6 @@ class UserStatsService {
         return q.count()
     }
 
-    def getActionsBySessionRound(User player, SessionRound sr) {
-        def result = []
-        player.actions.each { action ->
-            if (action.sessionRound.id == sr.id) {
-                result << action
-            }
-        }
-        return result
-    }
-
     def getActionsBySessionGroup(User player, SessionGroup group) {
         def result = []
         player.actions.each { action ->
@@ -314,30 +304,6 @@ class UserStatsService {
         return result
     }
 
-    List<SessionRound> getWins(User player) {
-        def result = []
-        player.participations.each { p ->
-            result += p.wins
-        }
-        return result
-    }
-
-    List<SessionRound> getDraws(User player) {
-        def result = []
-        player.participations.each { p ->
-            result += p.draws
-        }
-        return result
-    }
-
-    List<SessionRound> getDefeats(User player) {
-        def result = []
-        player.participations.each { p ->
-            result += p.defeats
-        }
-        return result
-    }
-
     List<SessionRound> getWinsByTeam(User player, team) {
         def result = []
         player.participations.each { p ->
@@ -384,14 +350,6 @@ class UserStatsService {
             if (group.id == p.session.group.id) result += p.defeats
         }
         return result
-    }
-
-    def getVotingScore(User player) {
-        int score = 0
-        player.receivedVotes.each { v ->
-            score += v.score
-        }
-        return score
     }
 
     def getVotingScoreByTeam(User player, team) {

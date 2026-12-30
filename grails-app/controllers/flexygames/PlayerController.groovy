@@ -44,15 +44,6 @@ class PlayerController {
 		[playerInstanceList: users, playerInstanceTotal: total]
 	}
 
-	def jsonList() {
-		def users = User.listRegistered(sort: 'username', order: 'asc')
-		def json = []
-		users.each { u ->
-			json << [id: u.id, username: u.username]
-		}
-		render  json as JSON
-	}
-
 	/** Suggestions for the player pickers: login, first name or last name. */
 	def search() {
 		def users = User.searchRegistered(params.q)

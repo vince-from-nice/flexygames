@@ -152,31 +152,6 @@ class Participation implements Comparable<Participation> {
 		}
 		return result
 	}
-	
-	// Score depending win/defeat (useless)
-	def getResultScore() {
-		int score = 0
-		for (SessionRound round : session.rounds) {
-			def winningTeam
-			if (round.playersForTeamA.contains(player)) {
-				winningTeam = SessionRound.Result.WON_BY_TEAM_A
-			} else if (round.playersForTeamB.contains(player)) {
-				winningTeam = SessionRound.Result.WON_BY_TEAM_B
-			}
-			if (winningTeam ) {
-				def r = round.getResult()
-				if (r == winningTeam) {
-					 score += 1
-				} /*else {
-					// gestion des matchs nuls
-					if (r == SessionRound.Result.DRAW) {
-						score += 1
-					}
-				}*/
-			}
-		}
-		return score
-	}
 
 	// Score depending action number
 	def getActionScore() {

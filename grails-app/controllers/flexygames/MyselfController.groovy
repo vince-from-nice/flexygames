@@ -47,11 +47,6 @@ class MyselfController {
 		render (view:"mySessions", model:[allSessions: allSessions, weeks: weeks, year: first.year, week: first.week,
 				previousWeek: previousWeek, nextWeek: nextWeek])
 	}
-
-	def myProfile() {
-		User user = request.currentUser
-		redirect (controller:"player", action:"show", id: user.id)
-	}
 	
 	def myStats() {
 		User user = request.currentUser

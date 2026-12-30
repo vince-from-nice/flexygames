@@ -93,10 +93,10 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		receivedVotes lazy: true, batchSize: 50
 	}
 
-	static transients = [ 'authentificationService', 'name',
+	static transients = [ 'name',
 						  'scoreInCurrentSession', 'membershipInCurrentSession', 'teamsInCurrentSession',
-						  'allSubscribedTeams', 'allSubscribedSessionGroups', 'allSessions',
-						  'rounds', 'actionScore', 'effectiveParticipations' ]
+						  'allSubscribedTeams', 'allSubscribedSessionGroups',
+						  'effectiveParticipations' ]
 
 	// Be careful with the character encoding:
 	// - following line is ok in ANSI or ISO-8859
