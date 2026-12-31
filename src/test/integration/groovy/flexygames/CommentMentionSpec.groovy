@@ -63,15 +63,16 @@ class CommentMentionSpec extends Specification {
         pushes*.to == [['user3'] as Set]
     }
 
-    void "a watcher who is mentioned is told once, the other watchers as before"() {
+    void "the watchers and the mentioned players get one notification together, each player once"() {
         given:
         ['user2', 'user3'].each { new SessionWatcher(user: player(it), session: session()).save(failOnError: true, flush: true) }
 
         when:
-        post('@user2 bring the ball')
+        post('@user2 and @user4 bring the ball')
 
         then:
-        mails*.to as Set == [[player('user2').email] as Set, [player('user3').email] as Set] as Set
+        mails*.to == [['user2', 'user3', 'user4'].collect { player(it).email } as Set]
+        pushes*.to == [['user2', 'user3', 'user4'] as Set]
     }
 
     void "the author, a guest and an unknown name are never told"() {
@@ -85,6 +86,7 @@ class CommentMentionSpec extends Specification {
 
     void "editing a comment tells only the players added to it"() {
         given:
+        new SessionWatcher(user: player('user4'), session: session()).save(failOnError: true, flush: true)
         SessionComment comment = post('@user2')
         mails.clear()
 

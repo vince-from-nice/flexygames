@@ -40,20 +40,8 @@ class ForumService {
 		comment.text = cleanText(comment.text, html)
 		if (comment.save()) {
 			user.commentCounter = (user.commentCounter ?: 0) + 1
-			def mentioned = notifyMentioned(comment)
-			// Notify the other players watching that session, by mail and by push
-			def watchers = SessionWatcher.findAllBySession(session)*.user.findAll { it && it.id != user.id && !(it.id in mentioned*.id) }
-			if (watchers) {
-				notificationService.notify(
-						users: watchers,
-						url: '/session/show/' + session.id,
-						title: 'notification.comment.title',
-						titleArgs: [user: user.username],
-						body: 'notification.comment.body',
-						bodyArgs: [user: user.username, sessionName: session.toString()],
-						bodyForMail: 'notification.comment.mailBody',
-						bodyForMailArgs: [user: user.username, sessionName: session.toString(), comment: comment.text])
-			}
+			// Notify the players watching that session and those mentioned in the comment
+			notifyComment(comment, SessionWatcher.findAllBySession(session)*.user + mentionedUsers(comment.text).take(MAX_MENTIONS_PER_COMMENT))
 		} else {
 			throw new Exception(errorText(comment.errors))
 		}
@@ -63,13 +51,14 @@ class ForumService {
 	SessionComment editSessionComment(User user, SessionComment comment, String newText, boolean html = false) throws Exception {
 		if (!comment.isEditableBy(user)) throw new Exception(text('fx.error.notCommentAuthor'))
 		if (!newText) throw new Exception(text('fx.error.emptyMessage'))
-		def alreadyTold = playersNamed(mentionedNames(comment.text)).values()
+		def alreadyMentioned = mentionedUsers(comment.text)*.id
 		comment.text = cleanText(newText, html)
 		comment.lastEdit = new Date()
 		if (!comment.save()) {
 			throw new Exception(errorText(comment.errors))
 		}
-		notifyMentioned(comment, alreadyTold)
+		// Notify only the players added by the edit
+		notifyComment(comment, mentionedUsers(comment.text).findAll { !(it.id in alreadyMentioned) }.take(MAX_MENTIONS_PER_COMMENT))
 		return comment
 	}
 
@@ -149,7 +138,7 @@ class ForumService {
 	/** Prepares the comment for display: addresses and mentions become links, and a mention of the reader stands out. */
 	def enhanceText(SessionComment comment, User reader = null) {
 		String html = linkify(comment.text)
-		Map<String, User> players = playersNamed(mentionedNames(html))
+		Map<String, User> players = findUsersByUsername(mentionedNames(html))
 		comment.enhancedText = players ? replaceInText(html, MENTION_PATTERN) { Matcher mention ->
 			User player = players[mention.group(1)]
 			if (!player) return null
@@ -176,7 +165,7 @@ class ForumService {
 	}
 
 	/** The registered players behind these names, by name as typed. Upper and lower case are the same unless two players differ by it. */
-	private static Map<String, User> playersNamed(List<String> names) {
+	private static Map<String, User> findUsersByUsername(List<String> names) {
 		if (!names) return [:]
 		List<User> found = User.executeQuery('select u from User u where lower(u.username) in (:names) and (u.guest is null or u.guest = false)',
 				[names: names*.toLowerCase().unique()])
@@ -185,23 +174,26 @@ class ForumService {
 		}.findAll { it.value }
 	}
 
-	/** Tells the players named in a comment, except its author and those already told, by mail and by push. */
-	private Set<User> notifyMentioned(SessionComment comment, Collection<User> alreadyTold = []) {
-		Collection<User> mentioned = playersNamed(mentionedNames(comment.text)).values().toList().unique { it.id }
-				.findAll { it.id != comment.user.id && !(it.id in alreadyTold*.id) }.take(MAX_MENTIONS_PER_COMMENT)
-		if (mentioned) {
-			Map names = [user: comment.user.username, sessionName: comment.session.toString()]
-			notificationService.notify(
-					users: mentioned,
-					url: '/session/show/' + comment.session.id + '#comment' + comment.id,
-					title: 'notification.mention.title',
-					titleArgs: names,
-					body: 'notification.mention.body',
-					bodyArgs: names,
-					bodyForMail: 'notification.mention.mailBody',
-					bodyForMailArgs: names + [comment: comment.text])
-		}
-		mentioned as Set
+	/** The registered players mentioned in a text, once each. */
+	private static List<User> mentionedUsers(String html) {
+		findUsersByUsername(mentionedNames(html)).values().toList().unique { it.id }
+	}
+
+	/** Notifies these players of a comment, by mail and by push, once each and never its author. */
+	private void notifyComment(SessionComment comment, Collection<User> users) {
+		Collection<User> recipients = users.findAll { it && it.id != comment.user.id }.unique { it.id }
+		if (!recipients) return
+		String author = comment.user.username
+		String sessionName = comment.session.toString()
+		notificationService.notify(
+				users: recipients,
+				url: '/session/show/' + comment.session.id + '#comment' + comment.id,
+				title: 'notification.comment.title',
+				titleArgs: [user: author],
+				body: 'notification.comment.body',
+				bodyArgs: [user: author, sessionName: sessionName],
+				bodyForMail: 'notification.comment.mailBody',
+				bodyForMailArgs: [user: author, sessionName: sessionName, comment: comment.text])
 	}
 
 	/** Replaces each match in the text of the HTML, outside links, by the node of the closure. Null leaves the match as it is. */
