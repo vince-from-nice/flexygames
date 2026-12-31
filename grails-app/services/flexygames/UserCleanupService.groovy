@@ -111,7 +111,10 @@ class UserCleanupService {
 		Task.executeUpdate('delete Task t where t.user.id = :id', [id: id])
 		SessionWatcher.executeUpdate('delete SessionWatcher w where w.user.id = :id', [id: id])
 		PushSubscription.executeUpdate('delete PushSubscription p where p.user.id = :id', [id: id])
-		CompositionItem.executeUpdate('delete CompositionItem i where i.player.id = :id', [id: id])
+		CompositionItem.findAllByPlayer(User.get(id)).each { CompositionItem item ->
+			item.composition.removeFromItems(item)
+			item.delete(failOnError: true)
+		}
 		CarpoolRequest.executeUpdate('delete CarpoolRequest r where r.enquirer.id = :id', [id: id])
 
 		CarpoolProposal.findAllByDriver(User.get(id)).each { CarpoolProposal proposal ->

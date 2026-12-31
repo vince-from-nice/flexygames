@@ -18,6 +18,10 @@ class ManagerController {
 
 	def participationService
 
+	def userStatsService
+
+	def lineupService
+
 	/*********************************************************************************************
 	 * Session basic management
 	 *********************************************************************************************/
@@ -309,13 +313,7 @@ class ManagerController {
 		sessionInstance.cancelationDate = new Date()
 		sessionInstance.cancelationLog = params.cancelationLog
 		sessionInstance.cancelationUser = user
-		def players = []
-		sessionInstance.participations.each { p ->
-			// Notify every non declined participant
-			if (p.statusCode != Participation.Status.DECLINED) {
-				players << p.player
-			}
-		}
+		def players = sessionInstance.availableParticipants
 		notificationService.notify(
 				users: players,
 				url: '/session/show/' + sessionInstance.id,
@@ -344,25 +342,7 @@ class ManagerController {
 			flash.error = message(code: 'fx.flash.notManagerOfSession')
 			return redirect(controller: "session", action: "show", params: [id: sessionInstance.id])
 		}
-		// Decrement participation and posts counters for participants
-		for (User player : sessionInstance.getEffectiveParticipants()) {
-			player.participationCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.UNDONE.code)) {
-			player.absenceCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.DONE_LATE.code)) {
-			player.delayCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.DONE_BAD.code)) {
-			player.gateCrashCounter -= 1
-		}
-		for (User player : sessionInstance.getParticipantsByStatus(Participation.Status.WAITING_LIST.code)) {
-			player.waitingListCounter -= 1
-		}
-		for (SessionComment comment : sessionInstance.comments) {
-			comment.user.commentCounter -= 1
-		}
+		userStatsService.decrementCountersForDeletedSession(sessionInstance)
 		try {
 			sessionInstance.delete()
 			flash.message = message(code: 'default.deleted.message', args: [
@@ -542,8 +522,9 @@ class ManagerController {
 		}
 		try {
 			boolean atLeastOnePlayerUpdated = false
-			session.participations.each{ participation ->
-				if (participation.statusCode == Participation.Status.APPROVED.code) {
+			session.participations.each { participation ->
+				// Still accepted, not yet reported: approvedParticipants also contains players already marked present.
+				if (!participation.isEffective() && participation.player in session.approvedParticipants) {
 					participationService.updateParticipation(user, participation, Participation.Status.DONE_GOOD.code, params.userLog)
 					atLeastOnePlayerUpdated = true
 				}
@@ -585,12 +566,9 @@ class ManagerController {
 				players << it.player
 			}
 		} else if (params.recipients == "AVAILABLE_PARTICIPANTS") {
-			session.participations.each { p ->
-				if (p.statusCode == Participation.Status.AVAILABLE.code ||
-						p.statusCode == Participation.Status.APPROVED.code || p.statusCode == Participation.Status.APPROVED_EXTRA.code) {
-					addresses << p.player.email
-					players << p.player
-				}
+			session.approvedParticipants.each { player ->
+				addresses << player.email
+				players << player
 			}
 		} else if (params.recipients == "ONE_PARTICIPANT") {
 			def player = User.get(params.recipientId)
@@ -676,17 +654,10 @@ class ManagerController {
 		if (playersPerTeam) description += " · " + message(code: 'fx.compo.format', args: [playersPerTeam])
 		if (singleTeam) description += " · " + message(code: 'fx.compo.singleTeamShort')
 		if (field == 2) description += " · " + message(code: 'fx.compo.field2')
-		Composition composition = new Composition(session: session,
-				description: description,
-				lastUpdate: new Date(),
-				lastUpdater: user,
-				field: field,
-				playersPerTeam: playersPerTeam,
-				singleTeam: singleTeam)
 		// The spots start empty, unless the manager asked to place the accepted players of that pitch at once
-		if (params.autoPlace) composition.placeEligiblePlayers()
-		session.addToCompositions(composition)
-		if (session.save(flush: true)) {
+		Composition composition = lineupService.addLineup(session, user, playersPerTeam, singleTeam, field, description,
+				params.autoPlace as boolean)
+		if (composition.id) {
 			flash.message = message(code: 'fx.flash.compositionAdded')
 			// The manager lands on the new composition, already open for editing
 			return redirect(uri: "/session/show/" + session.id + "#edit-compo-" + composition.id)
@@ -707,48 +678,11 @@ class ManagerController {
 			return redirect(controller: "session", action: "show", params: [id: composition.session])
 		}
 		
-		// Update the composition
-		composition.description = params["description"]
-		composition.teamAName = compositionTeamName(params.teamAName)
-		composition.teamBName = compositionTeamName(params.teamBName)
-		composition.lastUpdate = new Date()
-		composition.lastUpdater = user 
-		
-		// Delete all existing items
-		/*composition.items.clear()
-		composition.items.each { 
-			composition.removeFromItems(it);
-			it.delete() 
-		}*/		
-		def items = CompositionItem.findAllByComposition(composition)
-		items.each{it.delete()}
-		//composition.removeFromItems(items)		
-		composition.save(flush: true)
-		
-		// Recreate an item for each player 
-		def jsonSlurper = new JsonSlurper()
-		def compoData = jsonSlurper.parseText(params["data"])
-		def players = compoData['players']
 		// Positions are per mille of the pitch; the players left on the bench are not sent
-		List<User> eligiblePlayers = composition.eligiblePlayers
-		players.each { player ->
-			User placedPlayer = User.get(player['id'] as Long)
-			// Only the players accepted for the composition's pitch may be on it
-			if (!placedPlayer || !(placedPlayer in eligiblePlayers)) return
-			CompositionItem item = new CompositionItem(player: placedPlayer, composition: composition)
-			item.x = Math.max(1, Math.min(999, player['x'] as int))
-			item.y = Math.max(1, Math.min(999, player['y'] as int))
-			item.teamA = composition.teamAFor(item.x, item.y)
-			composition.addToItems(item)
-		}		
-		if (composition.save()) {
+		def players = new JsonSlurper().parseText(params["data"])['players']
+		if (lineupService.updateLineup(composition, user, params["description"], compositionTeamName(params.teamAName),
+				compositionTeamName(params.teamBName), players)) {
 			flash.message = message(code: 'fx.flash.compositionUpdated')
-			notificationService.notify(
-					users: composition.session.approvedParticipants.findAll { it?.id != user.id },
-					url: '/session/show/' + composition.session.id + '#compo-' + composition.id,
-					title: 'notification.composition.title',
-					body: 'notification.composition.body',
-					bodyArgs: [user: user.username, sessionName: composition.session.toString()])
 		} else {
 			flash.error = message(code: 'fx.flash.compositionNotUpdated')
 		}
@@ -767,8 +701,7 @@ class ManagerController {
 			return redirect(controller: "session", action: "show", params: [id: composition.session])
 		}
 		Session session = composition.session
-		session.removeFromCompositions(composition)
-		composition.delete()
+		lineupService.deleteLineup(composition)
 		flash.message = message(code: 'fx.flash.compositionDeleted')
 		redirect(uri: "/session/show/" + session.id + "#fx-compositions")
 	}
@@ -1027,7 +960,7 @@ class ManagerController {
 			def players = team.members
 			def totalByPlayer = [:]
 			for (Session s : sessions) {
-				def participants = s.getParticipantsEligibleForAttendanceSheet()
+				def participants = s.effectiveParticipants
 				for (User player : players) {
 					def playerValues = data[player.name]
 					if (!playerValues) {

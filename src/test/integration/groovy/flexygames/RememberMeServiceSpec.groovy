@@ -12,27 +12,27 @@ import java.net.http.HttpResponse
 @Integration
 class RememberMeServiceSpec extends Specification {
 
-    RememberMeService rememberMeService
+    AuthentificationService authentificationService
     CookieRememberMeManager shiroRememberMeManager
 
     void "the remember-me cipher key is stored and reused"() {
         given:
         byte[] applied = shiroRememberMeManager.cipherKey
         String stored = Setting.withNewTransaction {
-            Setting.findByName(RememberMeService.SETTING_NAME)?.value
+            Setting.findByName(RememberMeKey.SETTING_NAME)?.value
         }
 
         expect:
         applied.length in [16, 24, 32]
         stored
-        RememberMeService.decodeStoredKey(stored) == applied
+        RememberMeKey.decodeStoredKey(stored) == applied
 
         when:
-        rememberMeService.applyKey()
+        authentificationService.applyRememberMeKey()
 
         then:
         shiroRememberMeManager.cipherKey == applied
-        Setting.withNewTransaction { Setting.findByName(RememberMeService.SETTING_NAME).value } == stored
+        Setting.withNewTransaction { Setting.findByName(RememberMeKey.SETTING_NAME).value } == stored
     }
 
     void "signing in with remember me opens a private page from the cookie alone"() {

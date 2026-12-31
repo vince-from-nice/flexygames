@@ -6,12 +6,12 @@ import groovy.util.logging.Slf4j
 class BootStrap {
 
     def guestPlayerService
-    def rememberMeService
+    def authentificationService
 
     def init = { servletContext ->
         log.info "***** FlexyGames: ApplicationBootStrap.init() started..."
         Locale.setDefault(new Locale("en"))
-        rememberMeService.applyKey()
+        authentificationService.applyRememberMeKey()
         // GORM writes collections (roles, permissions, memberships) only when a transaction commits.
         Role.withTransaction {
             if (!Role.findByName("Administrator")) {

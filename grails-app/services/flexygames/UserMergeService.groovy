@@ -269,6 +269,7 @@ class UserMergeService {
 		CompositionItem.findAllByPlayer(absorb).each { CompositionItem item ->
 			CompositionItem existing = CompositionItem.findByCompositionAndPlayer(item.composition, keep)
 			if (existing) {
+				item.composition.removeFromItems(item)
 				item.delete(failOnError: true)
 			} else {
 				item.player = keep
@@ -449,7 +450,10 @@ class UserMergeService {
 		Task.executeUpdate('delete Task t where t.user.id = :id', [id: absorbId])
 		SessionWatcher.executeUpdate('delete SessionWatcher w where w.user.id = :id', [id: absorbId])
 		PushSubscription.executeUpdate('delete PushSubscription p where p.user.id = :id', [id: absorbId])
-		CompositionItem.executeUpdate('delete CompositionItem i where i.player.id = :id', [id: absorbId])
+		CompositionItem.findAllByPlayer(User.get(absorbId)).each { CompositionItem item ->
+			item.composition.removeFromItems(item)
+			item.delete(failOnError: true)
+		}
 		CarpoolRequest.executeUpdate('delete CarpoolRequest r where r.enquirer.id = :id', [id: absorbId])
 		Participation.executeUpdate('delete Participation p where p.player.id = :id', [id: absorbId])
 		Membership.findAllByUser(User.get(absorbId)).each { Membership membership ->

@@ -39,7 +39,7 @@ class Team implements Comparable {
 		//defaultSessionGroup join:'fetch'
 	}
 
-	static transients = ['members', 'managers', 'sessions', 'allParticipationCount', 'allEffectiveParticipationCount', 'sessionFactory']
+	static transients = ['members', 'managers', 'sessions']
 
 	static constraints = {
 		name(blank: true, unique: true)
@@ -95,15 +95,6 @@ class Team implements Comparable {
 		return Session.findAllByGroupInList(sessionGroups)
 	}
 
-	List<Session> getSessions(params) {
-		return Session.findAllByGroupInList(sessionGroups, [sort:params.sort, order:params.order, max:params.max, offset:params.offset])
-	}
-
-	def getBlogEntriesForAllMembers(params) {
-		def members = this.getMembers();
-		BlogEntry.findAllByUserInList(members, params)
-	}
-
 	def getBlogEntries(params, sticky) {
 		//BlogEntry.findAllByTeamAndSticky(this, sticky, params)
 		if (sticky) {
@@ -134,20 +125,10 @@ class Team implements Comparable {
 		return getSessionGroups(mode == 'competition')
 	}
 
-	int countAllParticipations() {
-		if (sessionGroups.size() == 0) {
-			return 0
-		}
-		def q = Participation.where {
-			session.group in sessionGroups
-		}
-		return q.count()
-	}
-	
 	int countAllEffectiveParticipations() {
 		if (sessionGroups.size() == 0) return 0
 		def q = Participation.where {
-			(session.group in sessionGroups) && (statusCode == Participation.Status.DONE_GOOD.code || statusCode == Participation.Status.DONE_BAD.code)
+			(session.group in sessionGroups) && (statusCode in Participation.EFFECTIVE_CODES)
 		}
 		return q.count()
 	}
@@ -156,7 +137,7 @@ class Team implements Comparable {
 		int result
 		if (sessionGroups.size() == 0) return 0
 		def q = Participation.where {
-			(session.group in sessionGroups) && (statusCode == Participation.Status.DONE_GOOD.code() || statusCode == Participation.Status.DONE_BAD.code())
+			(session.group in sessionGroups) && (statusCode in Participation.EFFECTIVE_CODES)
 		}
 		def allEffectiveParticipations = q.list()
 		Set<Session> allEffectiveSessions = new HashSet<>()
@@ -164,14 +145,6 @@ class Team implements Comparable {
 			allEffectiveSessions << part.session
 		}
 		return allEffectiveSessions.size()
-	}
-	
-	SessionGroup getSessionGroupByDefault() {
-		if (defaultSessionGroup) {
-			return defaultSessionGroup
-		}
-		if (sessionGroups && sessionGroups.size() > 0) { return sessionGroups.last() }
-		else return null
 	}
 
 	Session getNextSession(boolean competition) {

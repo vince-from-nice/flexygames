@@ -11,7 +11,7 @@ import java.time.temporal.WeekFields
  * the last days of December can already be week 1 of the next year while Calendar.YEAR
  * is still the current year, and the page then jumps back to the first week of January.
  */
-class IsoWeek {
+class IsoWeekCalendar {
 
 	static final ZoneId ZONE = ZoneId.of('Europe/Paris')
 	private static final WeekFields ISO = WeekFields.ISO

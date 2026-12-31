@@ -150,7 +150,7 @@
 					</td>
 					<td style="width: 50%">
 						<g:if test="${sessionInstance.carpoolRequests.size() > 0}" >
-							<g:message code="session.show.carpool.carpoolRequestsNbr" args="[sessionInstance.getNumberOfNonApprovedCarpoolRequest(), sessionInstance.carpoolRequests.size()]"/>:
+							<g:message code="session.show.carpool.carpoolRequestsNbr" args="[pendingCarpoolRequestCount, sessionInstance.carpoolRequests.size()]"/>:
 							<g:each in="${sessionInstance.carpoolRequests}" var="r">
 								<g:link controller="players">
 									${r.enquirer.username}
@@ -214,7 +214,7 @@
 					<td style="width: 50%">
 						<g:if test="${sessionInstance.carpoolRequests.size() > 0}" >
 							<g:message code="session.show.carpool.carpoolRequestsNbr"
-									   args="[sessionInstance.getNumberOfNonApprovedCarpoolRequest(), sessionInstance.carpoolRequests.size()]"/> :
+									   args="[pendingCarpoolRequestCount, sessionInstance.carpoolRequests.size()]"/> :
 							<br>
 							<br>
 							<div class="carpoolRequestDropZone">

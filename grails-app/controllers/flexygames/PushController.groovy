@@ -23,10 +23,6 @@ class PushController {
     }
 
     def subscribe() {
-        if (!request.currentUser) {
-            render(status: 401, contentType: 'application/json', text: '{"error":"login"}')
-            return
-        }
         def body = request.JSON
         def keys = body?.get('keys')
         String endpoint = body?.get('endpoint')?.toString()
@@ -45,10 +41,6 @@ class PushController {
     }
 
     def unsubscribe() {
-        if (!request.currentUser) {
-            render(status: 401, contentType: 'application/json', text: '{"error":"login"}')
-            return
-        }
         String endpoint = request.JSON?.get('endpoint')?.toString()
         webPushService.unsubscribe(request.currentUser, endpoint)
         log.info("Push unsubscribe for ${request.currentUser.username}: ${endpoint}")

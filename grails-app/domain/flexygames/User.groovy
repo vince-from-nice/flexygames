@@ -93,16 +93,20 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 		receivedVotes lazy: true, batchSize: 50
 	}
 
-	static transients = [ 'authentificationService', 'name',
+	static transients = [ 'name',
 						  'scoreInCurrentSession', 'membershipInCurrentSession', 'teamsInCurrentSession',
-						  'allSubscribedTeams', 'allSubscribedSessionGroups', 'allSessions',
-						  'rounds', 'actionScore', 'effectiveParticipations' ]
+						  'allSubscribedTeams', 'allSubscribedSessionGroups',
+						  'effectiveParticipations' ]
 
 	// Be careful with the character encoding:
 	// - following line is ok in ANSI or ISO-8859
 	//public static Pattern USERNAME_VALID_CHARS = Pattern.compile("[A-Za-z��������0-9_\\-]+");
 	// - following line is ok in UTF-8:
 	public static Pattern USERNAME_VALID_CHARS = Pattern.compile("[A-Za-zéÉèÈôÔçÇ0-9_\\-]+");
+
+	def beforeValidate() {
+		email = email?.trim()
+	}
 
 	static constraints = {
         username(nullable: false, blank: false, unique: true, minSize: 2,
@@ -233,11 +237,9 @@ class User implements Comparable<User>, HttpSessionBindingListener {
 					result << p
 				}
 			}
-			// sessions in the future 
+			// sessions in the future
 			else {
-				if (p.statusCode == Participation.Status.REQUESTED.code() || p.statusCode == Participation.Status.AVAILABLE.code() ||
-					p.statusCode == Participation.Status.APPROVED.code() || p.statusCode == Participation.Status.APPROVED_EXTRA.code() ||
-						p.statusCode == Participation.Status.WAITING_LIST.code()) {
+				if (p.statusCode == Participation.Status.REQUESTED.code() || p.isAvailable()) {
 					result << p
 				}
 			}

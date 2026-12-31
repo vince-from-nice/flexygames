@@ -128,6 +128,100 @@ class PagesSpec extends Specification {
         }
     }
 
+    void "the admin user form keeps raw counters above 999 and does not wipe them on save"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Map before = User.withNewTransaction {
+            User user = User.findByUsername('user1')
+            [id: user.id, participation: user.participationCounter, comments: user.commentCounter]
+        }
+        User.withNewTransaction {
+            User user = User.get(before.id)
+            user.participationCounter = 1240
+            user.commentCounter = 3610
+            user.save(flush: true, failOnError: true)
+        }
+
+        when:
+        def page = Jsoup.parse(get(client, "/admin/user/edit/${before.id}").body())
+        def participation = page.selectFirst('input[name=participationCounter]')
+        def comments = page.selectFirst('input[name=commentCounter]')
+        def form = page.selectFirst('form:has(select[name=roles])')
+        def fields = form.formData().collect { [it.key(), it.value()] }
+        def response = post(client, form.attr('action'), fields)
+
+        then:
+        participation.attr('value') == '1240'
+        comments.attr('value') == '3610'
+        response.statusCode() == 302
+        User.withNewTransaction {
+            User user = User.get(before.id)
+            assert user.participationCounter == 1240
+            assert user.commentCounter == 3610
+            true
+        }
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.get(before.id)
+            user.participationCounter = before.participation
+            user.commentCounter = before.comments
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
+    void "a logged-in player stays signed in after an administrator renames the account"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        Long userId = User.withNewTransaction { User.findByUsername('user2').id }
+
+        when:
+        User.withNewTransaction {
+            User user = User.get(userId)
+            user.username = 'user2renamed'
+            user.save(flush: true, failOnError: true)
+        }
+        def account = get(client, '/myself/myAccount')
+
+        then:
+        account.statusCode() == 200
+        account.body().contains('user2renamed')
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.get(userId)
+            user.username = 'user2'
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
+    void "saving a profile trims spaces around the email address"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user3')
+        String previousEmail = User.withNewTransaction { User.findByUsername('user3').email }
+
+        when:
+        def page = Jsoup.parse(get(client, '/myself/editMyProfile').body())
+        def form = page.selectFirst('form')
+        def fields = form.formData().collect { [it.key(), it.value()] }
+        fields = fields.collect { it[0] == 'email' ? ['email', "  ${previousEmail}  "] : it }
+        def saved = post(client, '/myself/updateMyProfile', fields)
+
+        then:
+        saved.statusCode() == 302
+        User.withNewTransaction { User.findByUsername('user3').email } == previousEmail
+
+        cleanup:
+        User.withNewTransaction {
+            User user = User.findByUsername('user3')
+            user.email = previousEmail
+            user.save(flush: true, failOnError: true)
+        }
+    }
+
     void "a player votes for a teammate who has not received any point yet"() {
         given:
         def client = newClient()
@@ -462,6 +556,62 @@ class PagesSpec extends Specification {
         expect:
         assets.size() >= 5
         assets.findAll { get(client, it).statusCode() != 200 } == []
+    }
+
+    void "the admin playground form saves latitude and longitude written with a #separator in #lang"() {
+        given:
+        def client = newClient()
+        signIn(client, 'turman')
+        Map before = Playground.withNewTransaction {
+            Playground playground = Playground.list(max: 1, sort: 'id').first()
+            [id: playground.id, latitude: playground.latitude, longitude: playground.longitude]
+        }
+        String previousLanguage = User.withNewTransaction { User.findByUsername('turman').language }
+
+        when:
+        get(client, "/site/language?lang=${lang}")
+        def page = Jsoup.parse(get(client, "/admin/playground/edit/${before.id}").body())
+        def form = page.selectFirst('form:has(input[name=latitude])')
+        def fields = form.formData().collect { [it.key(), it.value()] }
+        fields = fields.collect {
+            if (it[0] == 'latitude') {
+                ['latitude', latitude]
+            } else if (it[0] == 'longitude') {
+                ['longitude', longitude]
+            } else {
+                it
+            }
+        }
+        def response = post(client, form.attr('action'), fields)
+
+        then:
+        response.statusCode() == 302
+        Playground.withNewTransaction {
+            Playground playground = Playground.get(before.id)
+            assert playground.latitude == 48.2222f
+            assert playground.longitude == 2.3333f
+            true
+        }
+
+        cleanup:
+        Playground.withNewTransaction {
+            Playground playground = Playground.get(before.id)
+            playground.latitude = before.latitude
+            playground.longitude = before.longitude
+            playground.save(flush: true, failOnError: true)
+        }
+        User.withNewTransaction {
+            User user = User.findByUsername('turman')
+            user.language = previousLanguage
+            user.save(flush: true, failOnError: true)
+        }
+
+        where:
+        lang | separator | latitude  | longitude
+        'fr' | 'comma'   | '48,2222' | '2,3333'
+        'fr' | 'point'   | '48.2222' | '2.3333'
+        'en' | 'comma'   | '48,2222' | '2,3333'
+        'en' | 'point'   | '48.2222' | '2.3333'
     }
 
     void "a playground without position is left off the map and its page says so"() {
