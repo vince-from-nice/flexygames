@@ -12842,3 +12842,32 @@ a.tooltip:hover span {
 	opacity: 1;
 }
 
+/* Zones sent without reloading the page (ajax-forms.js): dimmed while the server answers, the new item lit briefly */
+[data-fx-ajax][aria-busy="true"] {
+	opacity: 0.6;
+	transition: opacity 0.2s;
+}
+
+.fx-ajax-message {
+	margin-bottom: 12px;
+}
+
+.fx-ajax-added {
+	animation: fx-ajax-added 2s ease-out;
+}
+
+@keyframes fx-ajax-added {
+	from {
+		background: color-mix(in srgb, var(--link) 15%, transparent);
+	}
+
+	to {
+		background: transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fx-ajax-added {
+		animation: none;
+	}
+}
