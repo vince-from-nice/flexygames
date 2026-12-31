@@ -3086,12 +3086,12 @@ table.carpool-layout > tbody > tr > td {
 	color: var(--text-strong);
 }
 
-/* Mentions in the comment editor, and the players it suggests. The editor is white in every theme, so are these colors. */
+/* Mentions in the comment editor, and the players it suggests. */
 .comment-form .ck-content .mention {
 	padding: 1px 7px 2px;
 	border-radius: 999px;
-	background: #e8f3fd;
-	color: #1d3f87;
+	background: var(--sky-100);
+	color: var(--link);
 	font-weight: 600;
 }
 
@@ -3108,12 +3108,12 @@ table.carpool-layout > tbody > tr > td {
 }
 
 .ck.ck-mentions .ck-mentions__item_focused .mention-choice {
-	background: #e8f3fd;
+	background: var(--sky-100);
 }
 
 .ck.ck-mentions .ck-mentions__item_focused .mention-choice .mention-choice-initials {
-	background: #1d3f87;
-	color: #fff;
+	background: var(--navy-700);
+	color: var(--white);
 }
 
 .ck.ck-mentions .mention-choice * {
@@ -3127,8 +3127,8 @@ table.carpool-layout > tbody > tr > td {
 	width: 30px;
 	height: 30px;
 	border-radius: 50%;
-	background: #e8f3fd;
-	color: #1d3f87;
+	background: var(--sky-100);
+	color: var(--link);
 	font-size: 0.75rem;
 	font-weight: 700;
 	text-transform: uppercase;
@@ -3148,12 +3148,12 @@ table.carpool-layout > tbody > tr > td {
 }
 
 .ck.ck-mentions .mention-choice-username {
-	color: #1b2333;
+	color: var(--gray-900);
 	font-weight: 600;
 }
 
 .ck.ck-mentions .mention-choice-name {
-	color: #5b6475;
+	color: var(--gray-700);
 	font-size: 0.8rem;
 }
 
@@ -3186,6 +3186,37 @@ table.carpool-layout > tbody > tr > td {
 
 .comment-form .ck-editor__editable {
 	min-height: 96px;
+}
+
+/* CKEditor has only light colors: in the dark theme its base colors follow the site's, so the club themes work too.
+   Its toolbar, menus and link box all derive from these. */
+@media screen {
+	:root[data-theme="dark"] {
+		--ck-color-base-background: var(--surface);
+		--ck-color-base-foreground: var(--surface-alt);
+		--ck-color-base-text: var(--gray-900);
+		--ck-color-base-text-light: var(--gray-700);
+		--ck-color-text-placeholder: var(--gray-500);
+		--ck-color-base-border: var(--gray-300);
+		--ck-color-base-border-light: var(--gray-200);
+		--ck-color-base-hover: var(--gray-100);
+		--ck-color-base-hover-strong: var(--gray-200);
+		--ck-color-base-selected: var(--sky-100);
+		--ck-color-base-selected-hover: var(--gray-200);
+		--ck-color-base-active: var(--link);
+		--ck-color-base-active-focus: var(--link-hover);
+		--ck-color-base-focus: var(--link);
+		--ck-color-base-focus-shadow: color-mix(in srgb, var(--link) 25%, transparent);
+		--ck-color-base-action: var(--navy-700);
+		--ck-color-base-action-hover: var(--navy-900);
+		--ck-color-interactive-primary-text: var(--white);
+		--ck-color-interactive-disabled-surface: var(--gray-100);
+		--ck-color-base-error: var(--red-700);
+		--ck-color-base-error-shadow: var(--red-100);
+		--ck-color-link-default: var(--link);
+		--ck-content-font-color: var(--gray-900);
+		--ck-content-block-quote-border-color: var(--gray-300);
+	}
 }
 
 .comment-actions {
