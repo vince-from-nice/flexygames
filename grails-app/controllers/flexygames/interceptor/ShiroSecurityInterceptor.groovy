@@ -36,15 +36,6 @@ class ShiroSecurityInterceptor {
             return true
         }
 
-        // Any signed-in player can turn push on or off. These are script calls, so a visitor gets a 401, not the login page.
-        if (controllerName == 'push' && actionName in ['subscribe', 'unsubscribe']) {
-            if (SecurityUtils.subject.principal) {
-                return true
-            }
-            render(status: 401, contentType: 'application/json', text: '{"error":"login"}')
-            return false
-        }
-
         // turman : no access control for some controllers.
         if (controllerName in ['authentification', 'player', 'playground', 'site', 'team', 'fileUpload']) {
             return true

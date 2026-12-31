@@ -994,7 +994,7 @@ class PagesSpec extends Specification {
         }
 
         expect:
-        send(newClient(), 'subscribe') == 401
+        send(newClient(), 'subscribe') == 302
         owners() == []
         send(client, 'subscribe') == 204
         owners() == ['user2']
