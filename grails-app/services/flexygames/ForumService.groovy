@@ -138,9 +138,10 @@ class ForumService {
 	/** Prepares the comment for display: addresses and mentions become links, and a mention of the reader stands out. */
 	def enhanceText(SessionComment comment, User reader = null) {
 		String html = linkify(comment.text)
-		Map<String, User> players = findUsersByUsername(getMentionedNames(html))
+		List<User> players = getMentionedUsers(html)
 		comment.enhancedText = players ? replaceInText(html, MENTION_PATTERN) { Matcher mention ->
-			User player = players[mention.group(1)]
+			String name = mention.group(1)
+			User player = players.find { it.username == name } ?: players.find { it.username.equalsIgnoreCase(name) }
 			if (!player) return null
 			Element link = new Element('a').attr('href', '/player/show/' + player.id).addClass('mention').text(mention.group())
 			player.id == reader?.id ? link.addClass('mention--me') : link
@@ -164,19 +165,15 @@ class ForumService {
 		names.unique()
 	}
 
-	/** The registered players behind these names, by name as typed. Upper and lower case are the same unless two players differ by it. */
-	private static Map<String, User> findUsersByUsername(List<String> names) {
-		if (!names) return [:]
+	/** The registered players mentioned in a text, once each. Upper and lower case are the same unless two players differ by it. */
+	private static List<User> getMentionedUsers(String html) {
+		List<String> names = getMentionedNames(html)
+		if (!names) return []
 		List<User> found = User.executeQuery('select u from User u where lower(u.username) in (:names) and (u.guest is null or u.guest = false)',
 				[names: names*.toLowerCase().unique()])
-		names.collectEntries { String name ->
-			[(name): found.find { it.username == name } ?: found.find { it.username.equalsIgnoreCase(name) }]
-		}.findAll { it.value }
-	}
-
-	/** The registered players mentioned in a text, once each. */
-	private static List<User> getMentionedUsers(String html) {
-		findUsersByUsername(getMentionedNames(html)).values().toList().unique { it.id }
+		names.collect { String name ->
+			found.find { it.username == name } ?: found.find { it.username.equalsIgnoreCase(name) }
+		}.findAll().unique { it.id }
 	}
 
 	/** Notifies these players of a comment, by mail and by push, once each and never its author. */
