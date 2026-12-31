@@ -18,20 +18,14 @@ class NotificationService {
     MessageSource messageSource
 
     /**
-     * @param event users, url, title, titleArgs, body, bodyArgs, bodyForMail, bodyForMailArgs, urgent, mailOnlyWithoutPush
+     * @param event users, url, title, titleArgs, body, bodyArgs, bodyForMail, bodyForMailArgs, urgent
      *              An argument value [message: 'some.code'] is translated in the recipient's language.
-     *              With mailOnlyWithoutPush, a player reached by push is not mailed.
      * @return how many players are mailed
      */
     int notify(Map event) {
         Collection users = event.users ?: []
         Collection mailed = users.findAll { it?.email && it.notifyByEmail != false }
         Collection pushed = users.findAll { it && it.notifyByPush != false }
-        if (event.mailOnlyWithoutPush) {
-            Set<Long> subscribed = webPushService.subscribedIds(pushed)
-            pushed = pushed.findAll { it.id in subscribed }
-            mailed = mailed - pushed
-        }
         String url = absolute(event.url as String)
         boolean urgent = event.urgent ? true : false
         mailed.groupBy { localeOf(it) }.each { Locale locale, Collection group ->

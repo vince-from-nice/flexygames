@@ -58,32 +58,6 @@ class NotificationServiceSpec extends Specification {
         pushed == [[users: ['mailWatcher', 'pushWatcher'], title: 'fr:notification.comment.title:author', body: 'fr:notification.comment.body:author:Match', url: 'http://localhost/session/show/4', urgent: false]]
     }
 
-    void "with mailOnlyWithoutPush, a mail replaces the push of a player who has no working push"() {
-        given:
-        def mailed = []
-        def pushed = []
-        NotificationService service = service(mailed, pushed, [1L, 3L])
-        User subscribed = new User(username: 'subscribed', email: 'subscribed@flexygames.test')
-        subscribed.id = 1L
-        User neverSubscribed = new User(username: 'never', email: 'never@flexygames.test')
-        neverSubscribed.id = 2L
-        User pushOff = new User(username: 'off', email: 'off@flexygames.test', notifyByPush: false)
-        pushOff.id = 3L
-
-        when:
-        int count = service.notify(
-                users: [subscribed, neverSubscribed, pushOff],
-                url: '/session/show/4',
-                title: 'notification.title',
-                body: 'notification.body',
-                mailOnlyWithoutPush: true)
-
-        then:
-        count == 2
-        mailed*.addresses == [['never@flexygames.test', 'off@flexygames.test']]
-        pushed*.users == [['subscribed']]
-    }
-
     void "each language receives its own mail and push"() {
         given:
         def mailed = []
@@ -111,7 +85,7 @@ class NotificationServiceSpec extends Specification {
         pushed.find { it.users == ['sam'] }.title == 'en:notification.status.title:en:participation.status.APPROVED'
     }
 
-    private NotificationService service(List mailed, List pushed, List subscribedIds = []) {
+    private NotificationService service(List mailed, List pushed) {
         NotificationService service = new NotificationService()
         service.grailsApplication = [config: [grails: [serverURL: 'http://localhost']]]
         Map patterns = [
@@ -138,7 +112,6 @@ class NotificationServiceSpec extends Specification {
             mailed << [addresses: addresses, title: title, body: body, language: locale?.language]
         }]
         service.webPushService = [
-                subscribedIds: { users -> subscribedIds as Set },
                 notifyUsers: { users, title, body, url, urgent = false ->
                     pushed << [users: users*.username, title: title, body: body, url: url, urgent: urgent]
                 }

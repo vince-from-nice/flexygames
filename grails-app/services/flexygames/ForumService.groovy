@@ -185,7 +185,7 @@ class ForumService {
 		}.findAll { it.value }
 	}
 
-	/** Tells the players named in a comment, except its author and those already told, by push or else by mail. */
+	/** Tells the players named in a comment, except its author and those already told, by mail and by push. */
 	private Set<User> notifyMentioned(SessionComment comment, Collection<User> alreadyTold = []) {
 		Collection<User> mentioned = playersNamed(mentionedNames(comment.text)).values().toList().unique { it.id }
 				.findAll { it.id != comment.user.id && !(it.id in alreadyTold*.id) }.take(MAX_MENTIONS_PER_COMMENT)
@@ -199,8 +199,7 @@ class ForumService {
 					body: 'notification.mention.body',
 					bodyArgs: names,
 					bodyForMail: 'notification.mention.mailBody',
-					bodyForMailArgs: names + [comment: comment.text],
-					mailOnlyWithoutPush: true)
+					bodyForMailArgs: names + [comment: comment.text])
 		}
 		mentioned as Set
 	}

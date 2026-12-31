@@ -26,8 +26,7 @@ class CommentMentionSpec extends Specification {
             mails << [to: addresses as Set, title: title, body: body]
         }]
         notificationService.webPushService = [
-                notifyUsers   : { users, title, body, url, urgent = false -> pushes << [to: users*.username as Set, title: title, url: url] },
-                subscribedIds : { users -> webPushService.subscribedIds(users) }
+                notifyUsers: { users, title, body, url, urgent = false -> pushes << [to: users*.username as Set, title: title, url: url] }
         ]
         SessionWatcher.list()*.delete(flush: true)
     }
@@ -37,43 +36,31 @@ class CommentMentionSpec extends Specification {
         notificationService.webPushService = webPushService
     }
 
-    void "a mentioned player with push on gets a push and no mail"() {
-        given:
-        subscribe('user2')
-
+    void "a mentioned player gets a mail with the comment and a push that opens it"() {
         when:
         SessionComment comment = post('Hello @user2, are you in?')
 
         then:
-        mails.isEmpty()
+        mails*.to == [[player('user2').email] as Set]
+        mails[0].body.contains('Hello @user2, are you in?')
         pushes*.to == [['user2'] as Set]
         pushes[0].title.contains('user1')
         pushes[0].url.endsWith("/session/show/${comment.session.id}#comment${comment.id}")
     }
 
-    void "a mentioned player without any push subscription gets a mail with the comment"() {
-        when:
-        post('Hello @user2, are you in?')
-
-        then:
-        mails*.to == [[player('user2').email] as Set]
-        mails[0].body.contains('Hello @user2, are you in?')
-    }
-
-    void "a subscribed player who turned push off gets a mail, and one who turned both off gets nothing"() {
+    void "a mentioned player who turned mail or push off does not get it"() {
         given:
-        subscribe('user2')
-        subscribe('user3')
         player('user2').notifyByPush = false
-        player('user3').notifyByPush = false
         player('user3').notifyByEmail = false
+        player('user4').notifyByPush = false
+        player('user4').notifyByEmail = false
 
         when:
-        post('@user2 @user3')
+        post('@user2 @user3 @user4')
 
         then:
         mails*.to == [[player('user2').email] as Set]
-        pushes.isEmpty()
+        pushes*.to == [['user3'] as Set]
     }
 
     void "a watcher who is mentioned is told once, the other watchers as before"() {
@@ -147,11 +134,6 @@ class CommentMentionSpec extends Specification {
         SessionComment comment = forumService.postSessionComment(player('user1'), session(), text)
         SessionComment.withSession { it.flush() }
         comment
-    }
-
-    private static void subscribe(String username) {
-        new PushSubscription(user: player(username), endpoint: "https://push.example.org/${username}", p256dh: 'key', auth: 'auth')
-                .save(failOnError: true, flush: true)
     }
 
     private static User user(String username) {
