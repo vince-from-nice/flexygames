@@ -54,6 +54,25 @@ class UserMergeServiceSpec extends Specification {
         User.get(keep.id).commentCounter >= 1
     }
 
+    void "reactions move to the kept account, once when both chose the same emoji"() {
+        given:
+        User keep = user('mergeKeepReact')
+        User absorb = user('mergeAbsorbReact')
+        SessionComment comment = new SessionComment(user: absorb, session: Session.list(max: 1)[0], date: new Date(), text: 'React')
+                .save(failOnError: true, flush: true)
+        [[keep, '👍'], [absorb, '👍'], [absorb, '⚽']].each { User player, String emoji ->
+            new CommentReaction(comment: comment, user: player, emoji: emoji).save(failOnError: true, flush: true)
+        }
+
+        when:
+        userMergeService.merge(keep, absorb, User.findByUsername('turman'))
+
+        then:
+        CommentReaction.list()*.user*.username.unique() == ['mergeKeepReact']
+        CommentReaction.list()*.emoji as Set == ['👍', '⚽'] as Set
+        CommentReaction.count() == 2
+    }
+
     void "when both played the same session the kept account keeps its own stronger status"() {
         given:
         User keep = user('mergeKeepStrong')

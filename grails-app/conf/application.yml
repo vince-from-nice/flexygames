@@ -146,6 +146,12 @@ flexygames:
     ckeditor:
         script: 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.umd.js'
         stylesheet: 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.css'
+        # Texts of the editor for a page in French; the editor itself is in English
+        frenchTexts: 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/translations/fr.umd.js'
+    # Emoji picker of the reactions to a comment, loaded from jsDelivr
+    emojiPicker:
+        library: 'https://cdn.jsdelivr.net/npm/emoji-picker-element@1.30.2'
+        data: 'https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1.9.0'
     mailing:
         webmaster: webmaster@flexygames.net
         title:

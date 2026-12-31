@@ -28,6 +28,7 @@ Concretly it is a web site developped with the Groovy language and with the Grai
   Each script says what it changes, can run more than once, and ends with its rollback.
 - **2026-12, guest players:** `db/2026-12-guest-players.sql` adds `uzer.guest`, `participation.invited_by_id` and `participation.guest_name`.  
   There are 5 shared guest accounts, `Guest01` to `Guest05`. Production already has `Guest01` and `Guest02`: the script marks them as guests, and the app creates the 3 missing ones itself at its first start.
+- **2026-12, comment reactions:** `db/2026-12-comment-reactions.sql` adds the table `comment_reaction`.
 
 ## Front end
 
@@ -39,12 +40,16 @@ Concretly it is a web site developped with the Groovy language and with the Grai
   `user` for avatars, `team` for team logos, and `misc` for the footer badges.
 - **Scripts:** `common.js` runs on every page (theme sheets, status dialogs, player search, playground maps).
   `session.js` runs on a session page (weather, compositions, scoresheets, participants).
-  OpenLayers, interact.js and CKEditor come from a CDN; the project stores no external library.
+  `reaction.js` runs on a session page (emoji reactions of the comments).
+  OpenLayers, interact.js, CKEditor and the emoji picker come from a CDN; the project stores no external library.
 - **Shared blocks:** `FlexyTagLib` (`flexy:gauge`, `flexy:statusChip`, `flexy:statusActions`) draws the places gauge and the
   Disponible / Forfait buttons used by the home page, the session list and the session page.
 - **Rich-text editor:** the blog entries and the session comments use CKEditor 5 from jsDelivr.  
   Its address is `flexygames.ckeditor.*` in `application.yml`.  
-  `comment.js` loads it only when a player clicks in a comment box, and the plain box stays usable without it.
+  `comment.js` loads it only when a player clicks in a comment box, and the plain box stays usable without it.  
+  A page in French also loads the French texts of the editor.
+- **Mentions:** `@username` in a session comment notifies that player of the comment, like a player who watches the session.
+  The mention is plain text in the comment: `ForumService` reads it when the comment is saved and turns it into a link when it is shown.
 - **Message files:** a running `bootRun` copies an edited `messages*.properties` file into `build/classes/groovy/main`,
   and that copy wins over the source file.  
   After editing a message file while the server is stopped, delete those copies before the next `bootRun`.

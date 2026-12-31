@@ -34,6 +34,7 @@ class SampleData {
         def playerRole = new Role(name: "Player")
         playerRole.addToPermissions("session:*")
         playerRole.addToPermissions("myself:*")
+        playerRole.addToPermissions("push:*")
 		playerRole.addToPermissions("manager:*")
 		playerRole.addToPermissions("fileUploader:*")
         playerRole.save()

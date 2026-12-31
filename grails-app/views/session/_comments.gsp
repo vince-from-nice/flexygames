@@ -1,6 +1,21 @@
 <div class="sessionZone" id="comments" data-ckeditor-script="${grailsApplication.config.flexygames.ckeditor.script}"
-		data-ckeditor-stylesheet="${grailsApplication.config.flexygames.ckeditor.stylesheet}">
-	<script src="${resource(dir: 'js', file: 'comment.js')}" defer></script>
+		data-ckeditor-stylesheet="${grailsApplication.config.flexygames.ckeditor.stylesheet}"
+		<g:if test="${org.springframework.context.i18n.LocaleContextHolder.locale.language == 'fr'}">data-ckeditor-translation="${grailsApplication.config.flexygames.ckeditor.frenchTexts}"</g:if>
+		<g:if test="${request.currentUser}">data-mention-url="${createLink(controller: 'player', action: 'search')}"
+		data-mention-players="${sessionInstance.participations*.player.findAll { !it.guest && it.id != request.currentUser.id }*.username.unique().join(' ').encodeAsHTML()}"</g:if>>
+	<script src="${resource(dir: 'js', file: 'comment.js')}?v=${flexy.fileVersion(path: '/js/comment.js')}" defer></script>
+	<script src="${resource(dir: 'js', file: 'reaction.js')}?v=${flexy.fileVersion(path: '/js/reaction.js')}" defer></script>
+	<g:if test="${request.currentUser}">
+		<dialog id="fxEmojiDialog" class="fx-emoji-dialog" aria-label="${message(code: 'session.show.comments.react').encodeAsHTML()}"
+				data-library="${grailsApplication.config.flexygames.emojiPicker.library}" data-emojis="${grailsApplication.config.flexygames.emojiPicker.data}"
+				data-error="${message(code: 'session.show.comments.react.error').encodeAsHTML()}">
+			<div class="fx-emoji-dialog-content">
+				<button type="button" class="fx-emoji-dialog-close" data-fx-emoji-close="" aria-label="${message(code: 'session.show.comments.react.close').encodeAsHTML()}">&times;</button>
+				<div data-fx-emoji-host=""></div>
+				<p data-fx-emoji-failure="" role="alert" hidden><g:message code="session.show.comments.react.unavailable" /></p>
+			</div>
+		</dialog>
+	</g:if>
 	<div class="sessionZoneHeader" onclick="toggleDisplay('commentsSummaryZone'); toggleDisplay('commentsDetailedZone'); return false">
 		<h2>
 			<g:message code="session.show.comments" />
@@ -58,6 +73,7 @@
 									</g:if>
 								</p>
 								<div class="comment-text">${c.enhancedText}</div>
+								<g:render template="reactions" model="[comment: c]" />
 								<g:if test="${c.isEditableBy(request.currentUser)}">
 									<div class="comment-actions">
 										<button type="button" class="comment-edit-toggle" aria-controls="commentEdit${c.id}"

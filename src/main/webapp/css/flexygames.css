@@ -3060,6 +3060,103 @@ table.carpool-layout > tbody > tr > td {
 	height: auto;
 }
 
+.comment-text .mention {
+	padding: 1px 7px 2px;
+	border-radius: 999px;
+	background: var(--sky-100);
+	color: var(--link);
+	font-weight: 600;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.comment-text .mention:hover,
+.comment-text .mention:focus-visible {
+	background: var(--navy-700);
+	color: #fff;
+}
+
+/* The reader is the player mentioned */
+.comment-text .mention--me {
+	background: var(--amber-100);
+	box-shadow: inset 0 0 0 1px var(--amber-600);
+	color: var(--text-strong);
+}
+
+/* Mentions in the comment editor, and the players it suggests. */
+.comment-form .ck-content .mention {
+	padding: 1px 7px 2px;
+	border-radius: 999px;
+	background: var(--sky-100);
+	color: var(--link);
+	font-weight: 600;
+}
+
+.ck.ck-mentions .mention-choice {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 200px;
+	max-width: min(300px, 80vw);
+	padding: 7px 12px;
+	font-family: var(--font);
+	font-size: 0.95rem;
+	cursor: pointer;
+}
+
+.ck.ck-mentions .ck-mentions__item_focused .mention-choice {
+	background: var(--sky-100);
+}
+
+.ck.ck-mentions .ck-mentions__item_focused .mention-choice .mention-choice-initials {
+	background: var(--navy-700);
+	color: var(--white);
+}
+
+.ck.ck-mentions .mention-choice * {
+	cursor: pointer;
+}
+
+.ck.ck-mentions .mention-choice-initials {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: var(--sky-100);
+	color: var(--link);
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.ck.ck-mentions .mention-choice-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.3;
+}
+
+.ck.ck-mentions .mention-choice-text * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ck.ck-mentions .mention-choice-username {
+	color: var(--gray-900);
+	font-weight: 600;
+}
+
+.ck.ck-mentions .mention-choice-name {
+	color: var(--gray-700);
+	font-size: 0.8rem;
+}
+
 .comment-text p,
 .comment-text ul,
 .comment-text ol,
@@ -3091,6 +3188,37 @@ table.carpool-layout > tbody > tr > td {
 	min-height: 96px;
 }
 
+/* CKEditor has only light colors: in the dark theme its base colors follow the site's, so the club themes work too.
+   Its toolbar, menus and link box all derive from these. */
+@media screen {
+	:root[data-theme="dark"] {
+		--ck-color-base-background: var(--surface);
+		--ck-color-base-foreground: var(--surface-alt);
+		--ck-color-base-text: var(--gray-900);
+		--ck-color-base-text-light: var(--gray-700);
+		--ck-color-text-placeholder: var(--gray-500);
+		--ck-color-base-border: var(--gray-300);
+		--ck-color-base-border-light: var(--gray-200);
+		--ck-color-base-hover: var(--gray-100);
+		--ck-color-base-hover-strong: var(--gray-200);
+		--ck-color-base-selected: var(--sky-100);
+		--ck-color-base-selected-hover: var(--gray-200);
+		--ck-color-base-active: var(--link);
+		--ck-color-base-active-focus: var(--link-hover);
+		--ck-color-base-focus: var(--link);
+		--ck-color-base-focus-shadow: color-mix(in srgb, var(--link) 25%, transparent);
+		--ck-color-base-action: var(--navy-700);
+		--ck-color-base-action-hover: var(--navy-900);
+		--ck-color-interactive-primary-text: var(--white);
+		--ck-color-interactive-disabled-surface: var(--gray-100);
+		--ck-color-base-error: var(--red-700);
+		--ck-color-base-error-shadow: var(--red-100);
+		--ck-color-link-default: var(--link);
+		--ck-content-font-color: var(--gray-900);
+		--ck-content-block-quote-border-color: var(--gray-300);
+	}
+}
+
 .comment-actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -3120,6 +3248,201 @@ table.carpool-layout > tbody > tr > td {
 
 .comment-delete {
 	margin: 0;
+}
+
+/* Emoji reactions of a comment */
+
+.comment-reactions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 8px 0 0;
+}
+
+.comment-reaction,
+.comment-reaction-add {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-width: 44px;
+	min-height: 34px;
+	margin: 0;
+	padding: 2px 10px;
+	border: 1px solid var(--gray-300);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--gray-700);
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.comment-reaction-emoji {
+	font-size: 1.1rem;
+	line-height: 1;
+}
+
+button.comment-reaction:hover,
+.comment-reaction-add:hover {
+	border-color: var(--navy-500);
+}
+
+.comment-reaction[aria-pressed="true"] {
+	border-color: var(--navy-500);
+	background: var(--sky-100);
+	color: var(--text-strong);
+}
+
+span.comment-reaction {
+	cursor: default;
+}
+
+.comment-reaction-add[hidden] {
+	display: none;
+}
+
+.comment-reactions[aria-busy="true"] {
+	opacity: 0.6;
+}
+
+.comment-reaction-item {
+	position: relative;
+	display: inline-flex;
+}
+
+/* The players behind an emoji: on hover or keyboard focus, and on a touch screen when reaction.js opens it.
+   reaction.js sets --shift to keep the bubble inside the window. */
+.comment-reaction-names {
+	position: absolute;
+	z-index: 20;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	display: none;
+	width: max-content;
+	max-width: 220px;
+	padding: 8px 12px;
+	border-radius: 10px;
+	background: #14213d;
+	color: #fff;
+	font-size: 0.85rem;
+	font-weight: 600;
+	line-height: 1.35;
+	text-align: center;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+	transform: translateX(calc(-50% + var(--shift, 0px)));
+}
+
+.comment-reaction-names-emoji {
+	display: block;
+	font-size: 1.8rem;
+	line-height: 1.3;
+}
+
+.comment-reaction-item.is-open .comment-reaction-names {
+	display: block;
+}
+
+@media (hover: hover) {
+	.comment-reaction-item:hover .comment-reaction-names,
+	.comment-reaction:focus-visible + .comment-reaction-names {
+		display: block;
+	}
+}
+
+.comment-reaction-error {
+	flex-basis: 100%;
+	margin: 0;
+	color: var(--red-700);
+	font-size: 0.85rem;
+}
+
+.fx-emoji-dialog {
+	position: fixed;
+	width: 360px;
+	max-width: calc(100vw - 16px);
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--gray-200);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--gray-900);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+}
+
+.fx-emoji-dialog::backdrop {
+	background: transparent;
+}
+
+.fx-emoji-dialog-content {
+	display: flex;
+	flex-direction: column;
+	min-height: 440px;
+}
+
+.fx-emoji-dialog-content p {
+	margin: 0;
+	padding: 12px 16px;
+}
+
+.fx-emoji-dialog-close {
+	align-self: flex-end;
+	width: 44px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--gray-700);
+	font-size: 1.5rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.fx-emoji-dialog emoji-picker {
+	width: 100%;
+	height: 400px;
+	--background: var(--surface);
+	--border-size: 0;
+	--input-font-color: var(--gray-900);
+	--input-font-size: 1rem;
+	--indicator-color: var(--navy-500);
+}
+
+@media (max-width: 759px) {
+	.comment-reaction,
+	.comment-reaction-add {
+		min-height: 44px;
+	}
+
+	.fx-emoji-dialog {
+		inset: auto 0 0 0;
+		width: 100%;
+		max-width: none;
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+		border: 0;
+		border-radius: 20px 20px 0 0;
+	}
+
+	.fx-emoji-dialog::backdrop {
+		background: rgba(10, 20, 45, 0.5);
+	}
+
+	.fx-emoji-dialog-content {
+		min-height: min(460px, 70vh);
+	}
+
+	.fx-emoji-dialog emoji-picker {
+		height: min(420px, calc(70vh - 40px));
+		--emoji-size: 1.65rem;
+	}
 }
 
 /* Session votes */

@@ -57,6 +57,18 @@ class ForumServiceSpec extends Specification implements ServiceUnitTest<ForumSer
         'No address here'                           | 'No address here'
     }
 
+    void "the names after an @ are read from the text, not from an address or a link"() {
+        expect:
+        ForumService.getMentionedNames(text) == names
+
+        where:
+        text                                                  | names
+        '@user1, @Zoé-2 and (@max_)!'                         | ['user1', 'Zoé-2', 'max_']
+        '<p><span>@user1</span></p><p>@user1</p>'             | ['user1']
+        'me@user1.org or https://example.org/@user1 or @'     | []
+        '<a href="https://example.org">@user1</a>'            | []
+    }
+
     void "a link written in the editor is kept as it is"() {
         given:
         String text = '<p><a href="https://osm.org/go">the map</a> and <a href="https://a.org">https://a.org</a></p>'

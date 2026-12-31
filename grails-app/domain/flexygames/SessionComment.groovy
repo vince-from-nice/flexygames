@@ -9,6 +9,8 @@ class SessionComment implements Comparable<SessionComment> {
     
     static belongsTo = [user: User, session: Session]
 
+    static hasMany = [reactions: CommentReaction]
+
     static transients = ['enhancedText']
     
     static constraints = {
@@ -19,8 +21,17 @@ class SessionComment implements Comparable<SessionComment> {
         text(blank:false, maxSize:10000)
     }
 
+    static mapping = {
+        reactions lazy: true, batchSize: 50
+    }
+
     boolean isEditableBy(User someone) {
         someone != null && someone.id == user.id
+    }
+
+    /** The players behind each emoji, both in the order they came. */
+    Map<String, List<User>> groupPlayersByEmoji() {
+        (reactions ?: []).sort(false) { it.id }.groupBy { it.emoji }.collectEntries { emoji, list -> [(emoji): list*.user] }
     }
 
     @Override

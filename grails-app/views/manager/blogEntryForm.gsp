@@ -3,6 +3,9 @@
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<link rel="stylesheet" href="${grailsApplication.config.flexygames.ckeditor.stylesheet}" />
 	<script src="${grailsApplication.config.flexygames.ckeditor.script}"></script>
+	<g:if test="${org.springframework.context.i18n.LocaleContextHolder.locale.language == 'fr'}">
+		<script src="${grailsApplication.config.flexygames.ckeditor.frenchTexts}"></script>
+	</g:if>
 </head>
 <body>
 	<div class="card form-card form-wide">
@@ -26,6 +29,7 @@
 					BlockQuote, Alignment, Image, ImageInsertViaUrl, AutoImage, Table, TableToolbar, GeneralHtmlSupport } = CKEDITOR;
 				ClassicEditor.create(document.querySelector('#body'), {
 					licenseKey: 'GPL',
+					language: document.documentElement.lang,
 					plugins: [Essentials, Paragraph, Heading, Bold, Italic, Underline, Link, AutoLink, List, BlockQuote,
 						Alignment, Image, ImageInsertViaUrl, AutoImage, Table, TableToolbar, GeneralHtmlSupport],
 					toolbar: ['undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'underline', '|', 'link', 'insertImage',

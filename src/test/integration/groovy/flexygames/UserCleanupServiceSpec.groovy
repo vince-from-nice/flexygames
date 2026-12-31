@@ -121,6 +121,27 @@ class UserCleanupServiceSpec extends Specification {
         grog.id
     }
 
+    void "deletion removes the reactions of the account and the reactions to its comments"() {
+        given:
+        User inactive = oldUser('inactiveReact')
+        User active = User.findByUsername('user1')
+        Session session = Session.list(max: 1)[0]
+        SessionComment own = new SessionComment(user: inactive, session: session, date: new Date(), text: 'Mine')
+                .save(failOnError: true, flush: true)
+        SessionComment other = new SessionComment(user: active, session: session, date: new Date(), text: 'Not mine')
+                .save(failOnError: true, flush: true)
+        new CommentReaction(comment: own, user: active, emoji: '👍').save(failOnError: true, flush: true)
+        new CommentReaction(comment: other, user: inactive, emoji: '👍').save(failOnError: true, flush: true)
+        new CommentReaction(comment: other, user: active, emoji: '⚽').save(failOnError: true, flush: true)
+
+        when:
+        userCleanupService.deleteInactiveUsers(12, User.findByUsername('turman'))
+
+        then:
+        User.findByUsername('inactiveReact') == null
+        CommentReaction.list()*.emoji == ['⚽']
+    }
+
     private User oldUser(String username, boolean manager = false) {
         user(username, yearsAgo(3), manager)
     }

@@ -558,6 +558,35 @@ class PagesSpec extends Specification {
         assets.findAll { get(client, it).statusCode() != 200 } == []
     }
 
+    void "the text editor of the comments and of the blog has its #lang texts"() {
+        given:
+        Map ids = createSessionComment('turman', '<p>Mine</p>')
+        def client = newClient()
+        signIn(client, 'turman')
+        String previousLanguage = User.withNewTransaction { User.findByUsername('turman').language }
+        Long teamId = Team.withNewTransaction { Team.list(max: 1)[0].id }
+
+        when:
+        get(client, "/site/language?lang=${lang}")
+        def sessionPage = Jsoup.parse(get(client, "/session/show/${ids.session}").body())
+        def blogPage = Jsoup.parse(get(client, "/manager/editBlogEntry?teamId=${teamId}").body())
+
+        then:
+        sessionPage.selectFirst('html').attr('lang') == lang
+        sessionPage.select('[data-ckeditor-translation$=/translations/fr.umd.js]').size() == translations
+        blogPage.selectFirst('textarea#body') != null
+        blogPage.select('script[src$=/translations/fr.umd.js]').size() == translations
+
+        cleanup:
+        User.withNewTransaction { User.findByUsername('turman').language = previousLanguage }
+        deleteSessionComments(ids.session)
+
+        where:
+        lang | translations
+        'fr' | 1
+        'en' | 0
+    }
+
     void "the admin playground form saves latitude and longitude written with a #separator in #lang"() {
         given:
         def client = newClient()
@@ -812,7 +841,7 @@ class PagesSpec extends Specification {
         Jsoup.parse(get(author, "/session/show/${ids.session}").body())
                 .selectFirst("#comment${ids.comment} form[action*=deleteComment]").attr('data-fx-confirm') != ''
         Jsoup.parse(get(other, "/session/show/${ids.session}").body())
-                .select("#comment${ids.comment} form").isEmpty()
+                .select("#comment${ids.comment} form[action*=deleteComment], #comment${ids.comment} form[action*=editComment]").isEmpty()
 
         cleanup:
         deleteSessionComments(ids.session)
@@ -873,6 +902,140 @@ class PagesSpec extends Specification {
         then:
         response.statusCode() == 405
         SessionComment.withNewTransaction { SessionComment.get(ids.comment) } != null
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a player reacts to a comment then takes the reaction back, and the page shows it to everyone"() {
+        given:
+        Map ids = createSessionComment('user1', 'Who is in?')
+        def client = newClient()
+        signIn(client, 'user2')
+        Closure<List> buttons = { HttpClient reader ->
+            Jsoup.parse(get(reader, "/session/show/${ids.session}").body()).select("#comment${ids.comment} .comment-reaction").toList()
+        }
+
+        when:
+        def response = post(client, '/session/react', [['id', ids.comment as String], ['emoji', '👍']])
+        def mine = buttons(client)
+        def visitor = buttons(newClient())
+
+        then:
+        response.statusCode() == 302
+        location(response).endsWith("/session/show/${ids.session}#comment${ids.comment}")
+        mine*.val() == ['👍']
+        mine[0].attr('aria-pressed') == 'true'
+        mine[0].text() == '👍 1'
+        visitor*.text() == ['👍 1']
+        visitor[0].tagName() == 'span'
+
+        when:
+        post(client, '/session/react', [['id', ids.comment as String], ['emoji', '👍']])
+
+        then:
+        buttons(client).isEmpty()
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a script gets the reaction bar alone, and an error status for a wrong emoji"() {
+        given:
+        Map ids = createSessionComment('user1', 'Who is in?')
+        def client = newClient()
+        signIn(client, 'user2')
+
+        when:
+        def added = post(client, '/session/react', [['id', ids.comment as String], ['emoji', '⚽'], ['fragment', 'true']])
+        def refused = post(client, '/session/react', [['id', ids.comment as String], ['emoji', 'nope'], ['fragment', 'true']])
+        def missing = post(client, '/session/react', [['id', '<script>alert(1)</script>'], ['emoji', '⚽'], ['fragment', 'true']])
+
+        then:
+        added.statusCode() == 200
+        !added.body().contains('id="mainNav"')
+        Jsoup.parse(added.body()).select('.comment-reactions .comment-reaction').text() == '⚽ 1'
+        Jsoup.parse(added.body()).select('.comment-reaction-names').text() == '⚽ user2'
+        refused.statusCode() == 400
+        refused.body() == 'Only an emoji can be used as a reaction.'
+        missing.statusCode() == 404
+        missing.headers().firstValue('Content-Type').get().startsWith('text/plain')
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "an unknown comment id is shown as text, never as HTML"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+
+        when:
+        def response = post(client, '/session/react', [['id', '<img src=x onerror=alert(1)>'], ['emoji', '⚽']])
+        def page = Jsoup.parse(get(client, '/session/list').body())
+
+        then:
+        response.statusCode() == 302
+        page.selectFirst('.errors').text().contains('<img src=x onerror=alert(1)>')
+        page.select('.errors img').isEmpty()
+    }
+
+    void "any signed-in player can turn push on and off for a browser, a visitor cannot"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user2')
+        String body = '{"endpoint":"https://push.example.org/pages","keys":{"p256dh":"abc","auth":"abc"}}'
+        Closure<Integer> send = { HttpClient sender, String action ->
+            sender.send(HttpRequest.newBuilder(url("/push/${action}")).header('Content-Type', 'application/json')
+                    .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString()).statusCode()
+        }
+        Closure<List<String>> owners = {
+            PushSubscription.withNewTransaction { PushSubscription.findAllByEndpoint('https://push.example.org/pages')*.user*.username }
+        }
+
+        expect:
+        send(newClient(), 'subscribe') == 302
+        owners() == []
+        send(client, 'subscribe') == 204
+        owners() == ['user2']
+        send(client, 'unsubscribe') == 204
+        owners() == []
+    }
+
+    void "a mention is a link on the page, and the comment box knows where to search players"() {
+        given:
+        Map ids = createSessionComment('user1', '<p>Hi @user2</p>')
+        def client = newClient()
+        signIn(client, 'user3')
+
+        when:
+        def page = Jsoup.parse(get(client, "/session/show/${ids.session}").body())
+        def visitor = Jsoup.parse(get(newClient(), "/session/show/${ids.session}").body())
+
+        then:
+        page.selectFirst("#comment${ids.comment} a.mention").text() == '@user2'
+        page.selectFirst('#comments').attr('data-mention-url') == '/player/search'
+        !visitor.selectFirst('#comments').hasAttr('data-mention-url')
+
+        cleanup:
+        deleteSessionComments(ids.session)
+    }
+
+    void "a visitor cannot react, and a GET request changes nothing"() {
+        given:
+        Map ids = createSessionComment('user1', 'Who is in?')
+        def client = newClient()
+        signIn(client, 'user2')
+
+        when:
+        def visitor = post(newClient(), '/session/react', [['id', ids.comment as String], ['emoji', '👍']])
+        def link = get(client, "/session/react/${ids.comment}?emoji=${URLEncoder.encode('👍', StandardCharsets.UTF_8)}")
+
+        then:
+        visitor.statusCode() == 302
+        location(visitor).contains('/authentification/')
+        link.statusCode() == 405
+        CommentReaction.withNewTransaction { CommentReaction.count() } == 0
 
         cleanup:
         deleteSessionComments(ids.session)

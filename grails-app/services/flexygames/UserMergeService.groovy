@@ -282,6 +282,12 @@ class UserMergeService {
 		Long absorbId = absorb.id
 		SessionComment.executeUpdate('update SessionComment c set c.user = :keep where c.user.id = :absorbId',
 				[keep: keep, absorbId: absorbId])
+		// One reaction is left where both players put the same emoji on a comment
+		CommentReaction.executeUpdate('delete CommentReaction r where r.user.id = :absorbId and exists ' +
+				'(select k.id from CommentReaction k where k.user.id = :keepId and k.comment.id = r.comment.id and k.emoji = r.emoji)',
+				[keepId: keep.id, absorbId: absorbId])
+		CommentReaction.executeUpdate('update CommentReaction r set r.user = :keep where r.user.id = :absorbId',
+				[keep: keep, absorbId: absorbId])
 		BlogComment.executeUpdate('update BlogComment c set c.user = :keep where c.user.id = :absorbId',
 				[keep: keep, absorbId: absorbId])
 		BlogEntry.executeUpdate('update BlogEntry b set b.user = :keep where b.user.id = :absorbId',
