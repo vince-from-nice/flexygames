@@ -10,9 +10,11 @@ class SessionController {
 
 	def guestPlayerService
 
-	def notificationService
-
 	def votingService
+
+	def carpoolingService
+
+	def lineupService
 
 	def forumService
 	
@@ -102,35 +104,11 @@ class SessionController {
 			}
 		}
 
-		// Prepare data about votes of participants (move it to the Vote domain class) ?
-		def currentVotes = null
-		def participantsByScore = []
-		def votingPlayers = session.approvedParticipants
-		if (votingPlayers.size() > 0) {
-			// Fetch all relevant votes in one query
-			def allVotes = Vote.findAllBySessionAndPlayerInList(session, votingPlayers)
-			votingPlayers.each { player ->
-				int score = 0
-				//def votes = Vote.findAllBySessionAndPlayer(session, player)
-				def votes = allVotes.grep { it.player == player }
-				votes.each { vote -> score += vote.score }
-				player.scoreInCurrentSession = score
-				participantsByScore << player
-				participantsByScore.sort { it.scoreInCurrentSession }
-			}
-			if (currentUser) {
-				currentVotes = [:]
-				def votes = allVotes.grep { it.user == currentUser }
-				votes.each { vote ->
-					if (vote.score == 3) currentVotes.put('firstPositive', vote.player)
-					else if (vote.score == 2) currentVotes.put('secondPositive', vote.player)
-					else if (vote.score == 1) currentVotes.put('thirdPositive', vote.player)
-					else if (vote.score == -3) currentVotes.put('firstNegative', vote.player)
-					else if (vote.score == -2) currentVotes.put('secondNegative', vote.player)
-					else if (vote.score == -1) currentVotes.put('thirdNegative', vote.player)
-				}
-			}
-		}
+		// Prepare data about line-ups
+		Map lineupData = lineupService.prepareSessionLineups(session)
+
+		// Prepare data about votes
+		Map voteData = votingService.prepareSessionVotes(session, currentUser)
 
 		// Prepare data about tasks
 		def tasksByTypeCode = [:]
@@ -148,8 +126,9 @@ class SessionController {
 		//def dayOfTheWeek = java.text.SimpleDateFormat('E').format(session.date)
 
 		render(view: 'show',
-				model: [sessionInstance          : session, participantsByScore: participantsByScore.reverse(), currentVotes: currentVotes,
-						tasksByTypeCode: tasksByTypeCode])
+				model: [sessionInstance          : session, participantsByScore: voteData.participantsByScore, currentVotes: voteData.currentVotes,
+						pendingCarpoolRequestCount: carpoolingService.countPendingRequests(session), tasksByTypeCode: tasksByTypeCode,
+						lineups: lineupData.lineups, eligibleCountByField: lineupData.eligibleCountByField])
 	}
 
 	// TODO remake the grails file uploader plugin
@@ -380,9 +359,9 @@ class SessionController {
 			flash.error = "${message(code: 'default.not.found.message', args: [message(code: 'session', default: 'Session'), params.id])}"
 			return redirect(action: "list")
 		}
-		CarpoolProposal proposal = new CarpoolProposal(session: session, driver: request.currentUser, freePlaceNbr: params.freePlaceNbr,
-				carDescription: params.carDescription, rdvDescription: params.rdvDescription)
-		if (!proposal.save()) {
+		CarpoolProposal proposal = carpoolingService.addProposal(session, request.currentUser, params.freePlaceNbr,
+				params.carDescription, params.rdvDescription)
+		if (proposal.hasErrors()) {
 			flash.error = message(code: 'fx.flash.carpoolProposalNotSaved') + proposal.errors
 		} else {
 			flash.message = message(code: 'fx.flash.carpoolProposalSaved')
@@ -398,17 +377,11 @@ class SessionController {
 			return redirect(action: "list")
 		}
 		User enquirer = request.currentUser
-		CarpoolRequest ride = new CarpoolRequest(session: session, enquirer: enquirer, pickupLocation: params.pickupLocation, pickupTimeRange: params.pickupTimeRange)
-		if (!ride.save()) {
+		CarpoolRequest ride = carpoolingService.addRequest(session, enquirer, params.pickupLocation, params.pickupTimeRange)
+		if (ride.hasErrors()) {
 			flash.error = message(code: 'fx.flash.carpoolRequestNotSaved') + ride.errors
 		} else {
 			flash.message = message(code: 'fx.flash.carpoolRequestSaved')
-			notificationService.notify(
-					users: session.approvedParticipants.findAll { it?.id != enquirer?.id },
-					url: '/session/show/' + session.id + '#fx-carpool',
-					title: 'notification.carpool.title',
-					body: 'notification.carpool.body',
-					bodyArgs: [user: enquirer.username, sessionName: session.toString()])
 		}
 		redirect(action: "show", id: session.id)
 	}
@@ -416,13 +389,11 @@ class SessionController {
 	@Transactional
 	def removeCarpoolProposal() {
 		def proposal = CarpoolProposal.get(params.id)
-		if (proposal.driver != request.currentUser && !proposal.session.isManagedBy(request.currentUser.username)) {
+		if (!carpoolingService.canManageProposal(proposal, request.currentUser)) {
 			flash.error = message(code: 'fx.flash.carpoolProposalRemoveDenied')
 			return redirect(action: "show", id: proposal.session.id)
 		}
-		proposal.approvedRequests.toArray().each{proposal.removeFromApprovedRequests(it)}
-        proposal.save()
-		proposal.delete()
+		carpoolingService.removeProposal(proposal)
 		flash.message = message(code: 'fx.flash.carpoolProposalRemoved')
 		redirect(action: "show", id: proposal.session.id)
 	}
@@ -430,13 +401,11 @@ class SessionController {
 	@Transactional
     def cancelAllCarpoolAcceptances() {
         def proposal = CarpoolProposal.get(params.id)
-        if (proposal.driver != request.currentUser && !proposal.session.isManagedBy(request.currentUser.username)) {
+        if (!carpoolingService.canManageProposal(proposal, request.currentUser)) {
             flash.error = message(code: 'fx.flash.carpoolProposalResetDenied')
             return redirect(action: "show", id: proposal.session.id)
         }
-		proposal.approvedRequests.each{it.pickupTime = ''}
-		proposal.approvedRequests.toArray().each{proposal.removeFromApprovedRequests(it)}
-        proposal.save()
+		carpoolingService.cancelAcceptances(proposal)
         flash.message = message(code: 'fx.flash.carpoolProposalReset')
         redirect(action: "show", id: proposal.session.id)
     }
@@ -444,11 +413,11 @@ class SessionController {
 	@Transactional
 	def removeCarpoolRequest() {
 		def cpr = CarpoolRequest.get(params.id)
-		if (cpr.enquirer != request.currentUser && !cpr.session.isManagedBy(request.currentUser.username)) {
+		if (!carpoolingService.canManageRequest(cpr, request.currentUser)) {
 			flash.error = message(code: 'fx.flash.carpoolRequestRemoveDenied')
 			return redirect(action: "show", id: cpr.session.id)
 		}
-		cpr.delete()
+		carpoolingService.removeRequest(cpr)
 		flash.message = message(code: 'fx.flash.carpoolRequestRemoved')
 		redirect(action: "show", id: cpr.session.id)
 	}
@@ -460,13 +429,10 @@ class SessionController {
 			flash.error = message(code: 'fx.flash.carpoolRequestAcceptDenied')
 			return redirect(action: "list")
 		}
-		CarpoolProposal proposal = CarpoolProposal.findBySessionAndDriver(ride.session, request.currentUser)
-		if (ride.driver || !proposal?.hasFreePlace()) {
-			flash.error = message(code: 'fx.flash.carpoolRequestAcceptDenied')
-		} else {
-			proposal.addToApprovedRequests(ride)
-			proposal.save()
+		if (carpoolingService.acceptRequest(ride, request.currentUser)) {
 			flash.message = message(code: 'fx.flash.carpoolRequestAccepted', args: [ride.enquirer.username])
+		} else {
+			flash.error = message(code: 'fx.flash.carpoolRequestAcceptDenied')
 		}
 		redirect(action: "show", id: ride.session.id)
 	}
@@ -474,21 +440,11 @@ class SessionController {
 	@Transactional
 	def updateCarpoolProposal() {
 		CarpoolProposal proposal = CarpoolProposal.get(params.id)
-		if (proposal.driver != request.currentUser && !proposal.session.isManagedBy(request.currentUser.username)) {
+		if (!carpoolingService.canManageProposal(proposal, request.currentUser)) {
 			flash.error = message(code: 'fx.flash.carpoolProposalUpdateDenied')
 			return redirect(action: "show", id: proposal.session.id)
 		}
-		proposal.approvedRequests.clear()
-		def approvedRequestIds = params.approvedRequestIds.split(',')
-		def seatIndexes = params.seatIndexes.split(',')
-		for (int i = 0; i < approvedRequestIds.length; i++) {
-			CarpoolRequest request = CarpoolRequest.get(approvedRequestIds[i])
-			if (request) {
-				request.pickupTime = params['pickupTimeForProposal' + params.id + "Seat" + (seatIndexes[i])]
-				proposal.addToApprovedRequests(request)
-			}
-		}
-		if (proposal.save()) {
+		if (carpoolingService.updateProposal(proposal, params.approvedRequestIds.split(','), params.seatIndexes.split(','), params)) {
 			flash.message = message(code: 'fx.flash.carpoolProposalUpdated')
 		} else {
 			flash.error = message(code: 'fx.flash.carpoolProposalNotUpdated') + proposal.errors

@@ -62,7 +62,7 @@ class TeamStatsService {
                         value = userStatsService.getVotingScoreByTeam(player, team)
                     }
                 } else if (criteria.equals('statuses.present')) {
-                    def statusCodes = [Participation.Status.DONE_GOOD.code, Participation.Status.DONE_BAD.code, Participation.Status.DONE_LATE.code]
+                    def statusCodes = Participation.EFFECTIVE_CODES
                     if (sessionGroup) {
                         value = userStatsService.getParticipationsByStatusAndSessionGroup(player, statusCodes, sessionGroup).size()
                     } else {

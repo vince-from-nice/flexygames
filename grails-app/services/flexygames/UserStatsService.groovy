@@ -100,11 +100,7 @@ class UserStatsService {
         if (!user) {
             return
         }
-        user.participationCounter = Participation.countByPlayerAndStatusCodeInList(user, [
-                Participation.Status.DONE_GOOD.code,
-                Participation.Status.DONE_LATE.code,
-                Participation.Status.DONE_BAD.code
-        ])
+        user.participationCounter = Participation.countByPlayerAndStatusCodeInList(user, Participation.EFFECTIVE_CODES)
         user.absenceCounter = countParticipationsByStatus(user, Participation.Status.UNDONE.code())
         user.gateCrashCounter = countParticipationsByStatus(user, Participation.Status.DONE_BAD.code())
         user.delayCounter = countParticipationsByStatus(user, Participation.Status.DONE_LATE.code())
@@ -162,6 +158,43 @@ class UserStatsService {
         }
     }
 
+    /**
+     * Reverses the denormalized counters that this session contributed.
+     * Call this before the session is deleted, while participations and comments are still loaded.
+     */
+    void decrementCountersForDeletedSession(Session session) {
+        if (!session) {
+            return
+        }
+        session.participations?.each { Participation participation ->
+            User player = participation.player
+            if (!player) {
+                return
+            }
+            if (participation.isEffective()) {
+                player.participationCounter = (player.participationCounter ?: 0) - 1
+            }
+            if (participation.statusCode == Participation.Status.UNDONE.code) {
+                player.absenceCounter = (player.absenceCounter ?: 0) - 1
+            }
+            if (participation.statusCode == Participation.Status.DONE_LATE.code) {
+                player.delayCounter = (player.delayCounter ?: 0) - 1
+            }
+            if (participation.statusCode == Participation.Status.DONE_BAD.code) {
+                player.gateCrashCounter = (player.gateCrashCounter ?: 0) - 1
+            }
+            if (participation.statusCode == Participation.Status.WAITING_LIST.code) {
+                player.waitingListCounter = (player.waitingListCounter ?: 0) - 1
+            }
+        }
+        session.comments?.each { SessionComment comment ->
+            User author = comment.user
+            if (author) {
+                author.commentCounter = (author.commentCounter ?: 0) - 1
+            }
+        }
+    }
+
     def countRequestedCarpools(User player) {
         return CarpoolRequest.countByEnquirer(player)
     }
@@ -169,16 +202,6 @@ class UserStatsService {
     def countApprovedCarpools(User player) {
         def q = CarpoolRequest.where { driver.driver == player }
         return q.count()
-    }
-
-    def getActionsBySessionRound(User player, SessionRound sr) {
-        def result = []
-        player.actions.each { action ->
-            if (action.sessionRound.id == sr.id) {
-                result << action
-            }
-        }
-        return result
     }
 
     def getActionsBySessionGroup(User player, SessionGroup group) {
@@ -281,30 +304,6 @@ class UserStatsService {
         return result
     }
 
-    List<SessionRound> getWins(User player) {
-        def result = []
-        player.participations.each { p ->
-            result += p.wins
-        }
-        return result
-    }
-
-    List<SessionRound> getDraws(User player) {
-        def result = []
-        player.participations.each { p ->
-            result += p.draws
-        }
-        return result
-    }
-
-    List<SessionRound> getDefeats(User player) {
-        def result = []
-        player.participations.each { p ->
-            result += p.defeats
-        }
-        return result
-    }
-
     List<SessionRound> getWinsByTeam(User player, team) {
         def result = []
         player.participations.each { p ->
@@ -351,14 +350,6 @@ class UserStatsService {
             if (group.id == p.session.group.id) result += p.defeats
         }
         return result
-    }
-
-    def getVotingScore(User player) {
-        int score = 0
-        player.receivedVotes.each { v ->
-            score += v.score
-        }
-        return score
     }
 
     def getVotingScoreByTeam(User player, team) {

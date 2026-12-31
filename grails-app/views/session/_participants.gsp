@@ -10,7 +10,7 @@
      session, the last one before this one that was not canceled. Only once it has been played: if it is still to come, nothing is shown. --%>
 <g:set var="previousSession" value="${(!sessionIsManagedByCurrentUser || sessionInstance.group.social) ? null : sessionInstance.previousNonCanceledSessionInGroup}" />
 <g:if test="${previousSession && previousSession.date > new Date()}"><g:set var="previousSession" value="${null}" /></g:if>
-<g:set var="previousStatusById" value="${previousSession ? previousSession.participations.findAll { it.statusCode in ['APPROVED', 'APPROVED_EXTRA', 'DONE_GOOD', 'DONE_LATE', 'DONE_BAD', 'UNDONE'] }.collectEntries { [(it.player.id): it.statusCode] } : [:]}" />
+<g:set var="previousStatusById" value="${previousSession ? previousSession.participations.findAll { it.isApproved() || it.statusCode == 'UNDONE' }.collectEntries { [(it.player.id): it.statusCode] } : [:]}" />
 <g:set var="amnestyTime" value="${System.currentTimeMillis() - Integer.valueOf(grailsApplication.config.flexygames.amnestyDaysNbr) * 24L * 60 * 60 * 1000}" />
 
 <section id="fx-participants" class="fx-card" data-fx-participants data-fx-fold>
@@ -94,7 +94,8 @@
 							<g:if test="${p.userLog}">
 								<%-- A comment left by a manager says who wrote it --%>
 								<g:set var="byOther" value="${p.lastUpdater && p.lastUpdater != player.username ? message(code: 'fx.participants.commentBy', args: [p.lastUpdater]) + ' ' : ''}" />
-								<span class="fx-player-msg" title="${(byOther + p.userLog).encodeAsHTML()}">${byOther.encodeAsHTML()}« ${p.userLog.encodeAsHTML()} »</span>
+								<g:set var="userLogPlain" value="${flexy.userLogPlain(text: p.userLog)}" />
+								<span class="fx-player-msg" title="${(byOther + userLogPlain).encodeAsHTML()}">${byOther.encodeAsHTML()}« ${flexy.userLogHtml(text: p.userLog)} »</span>
 							</g:if>
 						</span>
 						<g:if test="${!isGuest}"><span class="fx-player-points fx-desk"><g:message code="fx.participants.points" args="[flexy.number(value: player.votingScoreCounter ?: 0)]" /></span></g:if>
@@ -153,7 +154,7 @@
 						</g:if>
 						<%-- The message left with the status, under the update line that already says who wrote it --%>
 						<g:if test="${p.userLog}">
-							<span class="fx-player-note" title="${p.userLog.encodeAsHTML()}">« ${p.userLog.encodeAsHTML()} »</span>
+							<span class="fx-player-note" title="${flexy.userLogPlain(text: p.userLog).encodeAsHTML()}">« ${flexy.userLogHtml(text: p.userLog)} »</span>
 						</g:if>
 					</span>
 					</span>

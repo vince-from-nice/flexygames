@@ -16,8 +16,8 @@ class MySessionsSpec extends Specification {
         given:
         def client = newClient()
         signIn(client, 'turman')
-        Map current = IsoWeek.current()
-        Map second = IsoWeek.plusWeeks(current.year as int, current.week as int, 1)
+        Map current = IsoWeekCalendar.current()
+        Map second = IsoWeekCalendar.plusWeeks(current.year as int, current.week as int, 1)
 
         when:
         def response = get(client, '/myself/mySessions')

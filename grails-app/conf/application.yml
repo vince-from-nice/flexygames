@@ -3,6 +3,35 @@ grails:
     profile: web
     codegen:
         defaultPackage: flexygames
+    mail:
+        default:
+            from: webmaster@flexygames.net
+    plugin:
+        fields:
+            # Fields renders numbers as <input type="number">, which rejects grouped values such as "1 240".
+            localizeNumbers: false
+    mime:
+        types:
+            all: '*/*'
+            form: application/x-www-form-urlencoded
+            html:
+              - text/html
+              - application/xhtml+xml
+            json:
+              - application/json
+              - text/json
+            multipartForm: multipart/form-data
+    views:
+        layout:
+            default: main
+        gsp:
+            htmlcodec: xml
+            codecs:
+                expression: none # HTML in messages is intentional
+    exceptionresolver:
+        # Grails 7 otherwise reprints the unfiltered stack of every cause on the StackTrace logger.
+        logFullStackTrace: false
+        logFullStackTraceOnFilter: false
 info:
     app:
         name: '@info.app.name@'
@@ -15,9 +44,19 @@ spring:
         template:
             check-template-location: false
 
-# Access control is done by the Grails interceptors, so the Shiro filter lets every request through.
 security:
     shiro:
+        authc:
+            # Shiro defaults this to true, which makes accessControl() require a password login
+            # in the current HTTP session. After "Se souvenir de moi", a later visit restores the
+            # user from the cookie, but Shiro still treats that visit as remembered, not logged in.
+            # false lets that remembered user open private pages without typing the password again.
+            required: false
+        rememberMe:
+            # Optional override (16, 24 or 32 ASCII characters) of the key stored in Setting.
+            # Needed when the database does not survive a restart, such as Docker Compose with in-memory H2.
+            cipherKey: '${FLEXYGAMES_REMEMBER_ME_KEY:}'
+        # Access control is done by the Grails interceptors, so the Shiro filter lets every request through.
         filter:
             loginUrl: /authentification/login
             unauthorizedUrl: /authentification/unauthorized
@@ -30,85 +69,43 @@ security:
             action: unauthorized
 
 ---
-grails:
-    mime:
-        disable:
-            accept:
-                header:
-                    userAgents:
-                        - Gecko
-                        - WebKit
-                        - Presto
-                        - Trident
-        types:
-            all: '*/*'
-            atom: application/atom+xml
-            css: text/css
-            csv: text/csv
-            form: application/x-www-form-urlencoded
-            html:
-              - text/html
-              - application/xhtml+xml
-            js: text/javascript
-            json:
-              - application/json
-              - text/json
-            multipartForm: multipart/form-data
-            pdf: application/pdf
-            rss: application/rss+xml
-            text: text/plain
-            hal:
-              - application/hal+json
-              - application/hal+xml
-            xml:
-              - text/xml
-              - application/xml
-    urlmapping:
-        cache:
-            maxsize: 1000
-    controllers:
-        defaultScope: singleton
-    converters:
-        encoding: UTF-8
-    views:
-        default:
-            codec: html
-        layout:
-            default: main
-        gsp:
-            encoding: UTF-8
-            htmlcodec: xml
-            codecs:
-                expression: none # change html to none because I don't want to update all the messages including HTML
-                scriptlets: html
-                taglib: none
-                staticparts: none
-
----
-hibernate:
-    cache:
-        queries: false
-        use_second_level_cache: false
-        use_query_cache: false
 dataSource:
-    pooled: true
-    jmxExport: true
     driverClassName: org.postgresql.Driver
     username: postgres
     password: ''
 
 environments:
     development:
+        grails:
+            mail:
+                host: smtp.gmail.com
+                port: 465
+                username: vincent.frison@gmail.com
+                password: not_in_git
+                props:
+                    '[mail.smtp.auth]': 'true'
+                    '[mail.smtp.socketFactory.port]': '465'
+                    '[mail.smtp.socketFactory.class]': javax.net.ssl.SSLSocketFactory
+                    '[mail.smtp.socketFactory.fallback]': 'false'
+                    '[mail.debug]': 'true'
+        server:
+            servlet:
+                session:
+                    timeout: 600s
         dataSource:
             dbCreate: update
             url: jdbc:postgresql://localhost:5432/flexygames
             dialect: org.hibernate.dialect.PostgreSQLDialect
-            # Prefer Logback (org.hibernate.SQL) over show_sql/System.out so prefixes match STDOUT.
-            logSql: false
         logging:
             level:
                 org.hibernate.SQL: DEBUG
                 # org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+        flexygames:
+            fileUpload:
+                userAvatar:
+                    path: /home/turman/Repositories/flexygames/src/main/webapp/img/user/
+                teamLogo:
+                    path: /home/turman/Repositories/flexygames/src/main/webapp/img/team/
     test:
         dataSource:
             dbCreate: update
@@ -116,11 +113,19 @@ environments:
             username: sa
             url: jdbc:h2:mem:testDb;LOCK_TIMEOUT=10000;DB_CLOSE_ON_EXIT=FALSE
     production:
+        grails:
+            serverURL: https://www.flexygames.net
+            mail:
+                host: localhost
+                port: 25
+        server:
+            servlet:
+                session:
+                    timeout: 600s
         dataSource:
             dbCreate: update
             url: jdbc:postgresql://localhost/flexygames
             dialect: org.hibernate.dialect.PostgreSQLDialect
-            # HikariCP pool settings
             properties:
                 maximumPoolSize: 50
                 minimumIdle: 5
@@ -129,3 +134,30 @@ environments:
                 maxLifetime: 600000
                 validationTimeout: 3000
                 transactionIsolation: TRANSACTION_READ_COMMITTED
+        flexygames:
+            fileUpload:
+                userAvatar:
+                    path: /root/webapps/flexygames/deployed/img/user/
+                teamLogo:
+                    path: /root/webapps/flexygames/deployed/img/team/
+
+flexygames:
+    amnestyDaysNbr: 10
+    ckeditor:
+        script: 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.umd.js'
+        stylesheet: 'https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.css'
+    mailing:
+        webmaster: webmaster@flexygames.net
+        title:
+            prefix: '[FlexyGames] '
+            suffix: ''
+        body:
+            prefix: '<html><head><meta content="text/html; charset=utf-8" http-equiv="Content-Type"></head><body>'
+            suffix: '</body></html>'
+    fileUpload:
+        userAvatar:
+            maxSize: 65536
+            allowedExtensions: [jpg, jpeg, gif, png]
+        teamLogo:
+            maxSize: 65536
+            allowedExtensions: [jpg, jpeg, gif, png]

@@ -50,6 +50,13 @@ class FlexyTagLibSpec extends Specification implements TagLibUnitTest<FlexyTagLi
         LocaleContextHolder.resetLocaleContext()
     }
 
+    void "a participation note is decoded for the title and keeps its link in the HTML"() {
+        expect:
+        applyTemplate('<flexy:userLogPlain text="${text}" />', [text: 'bless&eacute;']) == 'blessé'
+        applyTemplate('<flexy:userLogHtml text="${text}" />', [text: 'see <a href="https://flexygames.net/session/show/1">the session</a>'])
+                .contains('<a href="https://flexygames.net/session/show/1">the session</a>')
+    }
+
     void "an English number groups the thousands with a comma"() {
         given:
         LocaleContextHolder.locale = Locale.ENGLISH

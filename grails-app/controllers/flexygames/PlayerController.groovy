@@ -44,15 +44,6 @@ class PlayerController {
 		[playerInstanceList: users, playerInstanceTotal: total]
 	}
 
-	def jsonList() {
-		def users = User.listRegistered(sort: 'username', order: 'asc')
-		def json = []
-		users.each { u ->
-			json << [id: u.id, username: u.username]
-		}
-		render  json as JSON
-	}
-
 	/** Suggestions for the player pickers: login, first name or last name. */
 	def search() {
 		def users = User.searchRegistered(params.q)
@@ -113,7 +104,8 @@ class PlayerController {
 			flash.error = "${message(code:'register.similarUsernameAlreadyExists', args: [similarUser.username])}"
 			return render(view: "register", model: [user: user])
 		}
-		similarUser = User.findByEmailIlike(params.email.toLowerCase())
+		String email = params.email?.trim()?.toLowerCase()
+		similarUser = email ? User.findByEmailIlike(email) : null
 		if (similarUser) {
 			flash.error = "${message(code:'register.similarEmailAlreadyExists', args: [similarUser.email])}"
 			return render(view: "register", model: [user: user])
@@ -138,7 +130,7 @@ class PlayerController {
 		}
 		user.passwordHash = new Sha512Hash(params.password).toHex()
 		user.firstName = params.firstName
-		user.email = params.email.toLowerCase()
+		user.email = email
 		user.registrationDate = new Date()
 		user.addToRoles(Role.findByName("Player"))
 		if (team) {
@@ -159,7 +151,7 @@ class PlayerController {
 
 	@Transactional
 	def sendPasswordReset() {
-		User user = User.findByUsernameOrEmail(params.username, params.email.toLowerCase())
+		User user = User.findByUsernameOrEmail(params.username, params.email?.trim()?.toLowerCase())
 		if (!user) {
 			flash.message = "${message(code: 'remindPassword.userNotFound')}"
 			return redirect(action: "remindPassword")

@@ -2,6 +2,7 @@ package flexygames.interceptor
 
 import org.apache.shiro.SecurityUtils
 
+import flexygames.ShiroWildcardDbPrincipalHolder
 import flexygames.User
 
 class OnlineUserInterceptor {
@@ -20,17 +21,17 @@ class OnlineUserInterceptor {
         }
 
         if (controllerName) {
-            // If there is a user currently logged in
-            def username = SecurityUtils.getSubject().getPrincipal().toString()
-            if (username != "null" && username != "anonymous") {
-                def user = User.findByUsername(SecurityUtils.getSubject().getPrincipal().toString())
-                // if user isn't not already in session (which could happen with the "remember me" feature?), do it now
-                if (user.username != session.currentUser?.username) {
-                    log.debug "Adding $username into session"
-                    session.currentUser = user
+            def principal = SecurityUtils.subject?.principal
+            if (principal instanceof ShiroWildcardDbPrincipalHolder && principal.id) {
+                // Look up by id: Shiro keeps the username from login, which is stale after a rename.
+                User user = User.get(principal.id)
+                if (user) {
+                    if (session.currentUser?.id != user.id || user.username != session.currentUser?.username) {
+                        log.debug "Adding ${user.username} into session"
+                        session.currentUser = user
+                    }
+                    request.currentUser = user
                 }
-                // Set the current user in the request scope
-                request.currentUser = user
             }
         }
         true

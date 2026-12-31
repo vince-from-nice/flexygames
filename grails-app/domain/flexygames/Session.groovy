@@ -1,6 +1,5 @@
 package flexygames
 
-import com.sun.org.apache.xpath.internal.operations.Bool
 import groovy.time.TimeCategory
 import org.apache.shiro.SecurityUtils
 
@@ -82,11 +81,11 @@ class Session implements Comparable {
     }
 	
     static transients = [
-		'effective',
 		'managers',
+		'availableParticipants',
 		'approvedParticipants',
 		'effectiveParticipants',
-		'allVotes',
+		'firstComposition',
         'previousSessionInGroup',
         'previousNonCanceledSessionInGroup',
         'nextSessionInGroup'
@@ -141,82 +140,25 @@ class Session implements Comparable {
 		return result
 	}
 
-	List<User> getParticipantsByStatus(String statusCode) {
-		def result = []
-		participations.each { p ->
-			if (p.statusCode == statusCode) {
-				result << p.player
-			}
-		}
-		return result
+	List<User> getEffectiveParticipants() {
+		return participations.findAll { it.isEffective() }*.player
 	}
-	
+
+	List<User> getApprovedParticipants(boolean withExtraField) {
+		return participations.findAll { it.isApproved(withExtraField) }*.player
+	}
+
 	List<User> getAvailableParticipants() {
-		def result = getApprovedParticipants()
-		participations.each { p ->
-			if (p.statusCode == Participation.Status.AVAILABLE.code || p.statusCode == Participation.Status.WAITING_LIST.code) {
-				result << p.player
-			}
-		}
-		return result
+		return participations.findAll { it.isAvailable() }*.player
 	}
 	
 	List<User> getApprovedParticipants() {
-		def result = getEffectiveParticipants()
-		participations.each { p ->
-			if (p.statusCode == Participation.Status.APPROVED.code || p.statusCode == Participation.Status.APPROVED_EXTRA.code) {
-				result << p.player
-			}
-		}
-		return result
-	}
-	
-	/** The line-up created first. A new scoresheet copies its players and its team names. */
-	Composition getFirstComposition() {
-		if (!compositions) return null
-		return compositions.min { it.id ?: Long.MAX_VALUE }
-	}
-
-	List<User> getEffectiveParticipants() {
-        def result = []
-        participations.each { p ->
-            if (p.isEffective()) {
-                result << p.player
-            }
-        }
-        return result
-    }
-	
-	List<User> getParticipantsEligibleForComposition() {
-		def result = []
-		participations.each { p ->
-			if (p.statusCode == Participation.Status.AVAILABLE.code || p.statusCode == Participation.Status.APPROVED.code
-				|| p.statusCode == Participation.Status.DONE_GOOD.code || p.statusCode == Participation.Status.DONE_BAD.code) {
-				result << p.player
-			}
-		}
-		return result
-	}
-
-	List<User> getParticipantsEligibleForAttendanceSheet() {
-		def result = []
-		participations.each { p ->
-			if (p.statusCode == p.isEffective() || Participation.Status.UNDONE.code ||
-					p.statusCode == Participation.Status.APPROVED.code || p.statusCode == Participation.Status.APPROVED_EXTRA.code) {
-				result << p.player
-			}
-		}
-		return result
+		return getApprovedParticipants(true)
 	}
 	
 	Participation getParticipationOf(String playerName) {
 		if (!playerName) return null
 		return Participation.findBySessionAndPlayer(this, User.findByUsername(playerName))
-	}
-	
-	// damned pourquoi le SortedSet "votes" ne se remplit pas avec tous les éléments ?
-	List<Team> getAllVotes() {
-		Vote.findAllBySession(this, [sort: "user.username", order:'asc'])
 	}
 	
     Session getNextSessionInGroup() {
@@ -237,7 +179,6 @@ class Session implements Comparable {
         return null
     }
 
-    /** Same walk as getPreviousSessionInGroup(), but skips canceled sessions. */
     Session getPreviousNonCanceledSessionInGroup() {
         def found = false
         for (Session session : group.sessions) {
@@ -266,8 +207,13 @@ class Session implements Comparable {
 		}
 	}
 
-	int getNumberOfNonApprovedCarpoolRequest() {
-		return this.carpoolRequests.grep({!it.driver}).size()
+	/**
+	 * The line-up created first. A new scoresheet copies its players and its team names.
+	 * compositions is a SortedSet ordered by description, so the first created one is the smallest id.
+	 */
+	Composition getFirstComposition() {
+		if (!compositions) return null
+		return compositions.min { it.id ?: Long.MAX_VALUE }
 	}
 
 	/** Display label for the session location: playground name (plus any custom note), or free-text customLocation. */

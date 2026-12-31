@@ -1,3 +1,4 @@
+import flexygames.GenericDecimalConverter
 import flexygames.LegacyPublicUrlFilter
 import flexygames.PluginInfrastructureBeanRoles
 import org.apache.shiro.authc.credential.HashedCredentialsMatcher
@@ -8,6 +9,25 @@ beans = {
 	// Avoids BeanPostProcessorChecker warnings at boot for Quartz and Shiro helper beans.
 	pluginInfrastructureBeanRoles(PluginInfrastructureBeanRoles)
 
+	// Decimal form fields accept both ',' and '.' regardless of locale.
+	// See GenericDecimalConverter (Grails #14212 / PR #17487).
+	genericDecimalFloatConverter(GenericDecimalConverter) {
+		targetType = Float
+	}
+	genericDecimalPrimitiveFloatConverter(GenericDecimalConverter) {
+		targetType = float
+	}
+	genericDecimalDoubleConverter(GenericDecimalConverter) {
+		targetType = Double
+	}
+	genericDecimalPrimitiveDoubleConverter(GenericDecimalConverter) {
+		targetType = double
+	}
+	genericDecimalBigDecimalConverter(GenericDecimalConverter) {
+		targetType = BigDecimal
+	}
+
+	// Old public URLs (/sessions, /teams, /playgrounds, /auth) still redirect to the renamed controllers.
 	legacyPublicUrlFilter(FilterRegistrationBean) {
 		filter = new LegacyPublicUrlFilter()
 		urlPatterns = ['/*']
