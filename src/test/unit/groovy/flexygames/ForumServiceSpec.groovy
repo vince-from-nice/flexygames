@@ -59,7 +59,7 @@ class ForumServiceSpec extends Specification implements ServiceUnitTest<ForumSer
 
     void "the names after an @ are read from the text, not from an address or a link"() {
         expect:
-        ForumService.mentionedNames(text) == names
+        ForumService.getMentionedNames(text) == names
 
         where:
         text                                                  | names

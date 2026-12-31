@@ -29,7 +29,7 @@ class CommentReactionSpec extends Specification {
         forumService.toggleReaction(player('user2'), comment, '👍')
 
         when:
-        Map<String, List<User>> groups = comment.playersByEmoji()
+        Map<String, List<User>> groups = comment.groupPlayersByEmoji()
 
         then:
         groups.keySet() as List == ['👍', '⚽']

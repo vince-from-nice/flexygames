@@ -1,7 +1,7 @@
 <%-- Emoji reactions of a comment: a tap on an emoji adds the player's own reaction, or removes it. A bubble names the players
      behind each emoji. reaction.js opens the picker, and the bubble on a touch screen. --%>
 <g:form action="react" id="${comment.id}" class="comment-reactions" data-fx-reactions="">
-	<g:each var="reaction" in="${comment.playersByEmoji()}" status="i">
+	<g:each var="reaction" in="${comment.groupPlayersByEmoji()}" status="i">
 		<g:set var="emoji" value="${reaction.key.encodeAsHTML()}" />
 		<g:set var="namesId" value="reaction-${comment.id}-${i}" />
 		<span class="comment-reaction-item">

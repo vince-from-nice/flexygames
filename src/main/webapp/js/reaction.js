@@ -11,7 +11,7 @@
 	var pressTimer = null;
 	var longPressed = false;
 
-	function itemOf(event) {
+	function getItem(event) {
 		return event.target.closest ? event.target.closest('.comment-reaction-item') : null;
 	}
 
@@ -38,14 +38,14 @@
 
 	['mouseover', 'focusin'].forEach(function (type) {
 		document.addEventListener(type, function (event) {
-			var item = itemOf(event);
+			var item = getItem(event);
 			if (item) keepInside(item);
 		});
 	});
 	document.addEventListener('pointerdown', function (event) {
 		closeNames();
 		longPressed = false;
-		var item = itemOf(event);
+		var item = getItem(event);
 		if (!item || event.pointerType === 'mouse') return;
 		if (!item.querySelector('button')) return openNames(item);
 		pressTimer = setTimeout(function () {
@@ -58,11 +58,11 @@
 	});
 	document.addEventListener('scroll', closeNames, { passive: true });
 	document.addEventListener('contextmenu', function (event) {
-		if (longPressed && itemOf(event)) event.preventDefault();
+		if (longPressed && getItem(event)) event.preventDefault();
 	});
 	// The click that ends a long press does not change the reaction
 	document.addEventListener('click', function (event) {
-		if (!longPressed || !itemOf(event)) return;
+		if (!longPressed || !getItem(event)) return;
 		longPressed = false;
 		event.preventDefault();
 		event.stopPropagation();

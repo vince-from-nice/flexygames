@@ -57,18 +57,18 @@
 
 	// One suggested player: initials, @username, and the real name when there is one
 	function drawChoice(choice) {
-		function part(className, text) {
+		function createPart(className, text) {
 			var element = document.createElement('span');
 			element.className = className;
 			element.textContent = text;
 			return element;
 		}
-		var row = part('mention-choice', '');
-		var initials = part('mention-choice-initials', choice.id.substring(1, 3));
+		var row = createPart('mention-choice', '');
+		var initials = createPart('mention-choice-initials', choice.id.substring(1, 3));
 		initials.setAttribute('aria-hidden', 'true');
-		var text = part('mention-choice-text', '');
-		text.appendChild(part('mention-choice-username', choice.id));
-		if (choice.name) text.appendChild(part('mention-choice-name', choice.name));
+		var text = createPart('mention-choice-text', '');
+		text.appendChild(createPart('mention-choice-username', choice.id));
+		if (choice.name) text.appendChild(createPart('mention-choice-name', choice.name));
 		row.appendChild(initials);
 		row.appendChild(text);
 		return row;

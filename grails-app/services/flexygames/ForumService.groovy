@@ -41,7 +41,7 @@ class ForumService {
 		if (comment.save()) {
 			user.commentCounter = (user.commentCounter ?: 0) + 1
 			// Notify the players watching that session and those mentioned in the comment
-			notifyComment(comment, SessionWatcher.findAllBySession(session)*.user + mentionedUsers(comment.text).take(MAX_MENTIONS_PER_COMMENT))
+			notifyComment(comment, SessionWatcher.findAllBySession(session)*.user + getMentionedUsers(comment.text).take(MAX_MENTIONS_PER_COMMENT))
 		} else {
 			throw new Exception(errorText(comment.errors))
 		}
@@ -51,14 +51,14 @@ class ForumService {
 	SessionComment editSessionComment(User user, SessionComment comment, String newText, boolean html = false) throws Exception {
 		if (!comment.isEditableBy(user)) throw new Exception(text('fx.error.notCommentAuthor'))
 		if (!newText) throw new Exception(text('fx.error.emptyMessage'))
-		def alreadyMentioned = mentionedUsers(comment.text)*.id
+		def alreadyMentioned = getMentionedUsers(comment.text)*.id
 		comment.text = cleanText(newText, html)
 		comment.lastEdit = new Date()
 		if (!comment.save()) {
 			throw new Exception(errorText(comment.errors))
 		}
 		// Notify only the players added by the edit
-		notifyComment(comment, mentionedUsers(comment.text).findAll { !(it.id in alreadyMentioned) }.take(MAX_MENTIONS_PER_COMMENT))
+		notifyComment(comment, getMentionedUsers(comment.text).findAll { !(it.id in alreadyMentioned) }.take(MAX_MENTIONS_PER_COMMENT))
 		return comment
 	}
 
@@ -138,7 +138,7 @@ class ForumService {
 	/** Prepares the comment for display: addresses and mentions become links, and a mention of the reader stands out. */
 	def enhanceText(SessionComment comment, User reader = null) {
 		String html = linkify(comment.text)
-		Map<String, User> players = findUsersByUsername(mentionedNames(html))
+		Map<String, User> players = findUsersByUsername(getMentionedNames(html))
 		comment.enhancedText = players ? replaceInText(html, MENTION_PATTERN) { Matcher mention ->
 			User player = players[mention.group(1)]
 			if (!player) return null
@@ -155,7 +155,7 @@ class ForumService {
 	}
 
 	/** The names written after an @, once each. The text of a link and a web address hold no mention. */
-	static List<String> mentionedNames(String html) {
+	static List<String> getMentionedNames(String html) {
 		List<String> names = []
 		replaceInText(linkify(html), MENTION_PATTERN) { Matcher mention ->
 			names << mention.group(1)
@@ -175,8 +175,8 @@ class ForumService {
 	}
 
 	/** The registered players mentioned in a text, once each. */
-	private static List<User> mentionedUsers(String html) {
-		findUsersByUsername(mentionedNames(html)).values().toList().unique { it.id }
+	private static List<User> getMentionedUsers(String html) {
+		findUsersByUsername(getMentionedNames(html)).values().toList().unique { it.id }
 	}
 
 	/** Notifies these players of a comment, by mail and by push, once each and never its author. */

@@ -30,7 +30,7 @@ class SessionComment implements Comparable<SessionComment> {
     }
 
     /** The players behind each emoji, both in the order they came. */
-    Map<String, List<User>> playersByEmoji() {
+    Map<String, List<User>> groupPlayersByEmoji() {
         (reactions ?: []).sort(false) { it.id }.groupBy { it.emoji }.collectEntries { emoji, list -> [(emoji): list*.user] }
     }
 
