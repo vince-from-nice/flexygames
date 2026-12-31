@@ -4332,7 +4332,6 @@ html {
 }
 
 .fx-welcome p {
-	max-width: 70ch;
 	margin: 0 0 8px;
 	color: rgba(255, 255, 255, 0.9);
 }
@@ -9955,9 +9954,9 @@ input[type="submit"].fx-link-danger:hover {
 	}
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1200px) {
 	.fx-welcome {
-		grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+		grid-template-columns: minmax(0, 1fr) minmax(380px, 480px);
 	}
 }
 
