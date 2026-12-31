@@ -61,16 +61,16 @@ class UserMergeServiceSpec extends Specification {
         SessionComment comment = new SessionComment(user: absorb, session: Session.list(max: 1)[0], date: new Date(), text: 'React')
                 .save(failOnError: true, flush: true)
         [[keep, '👍'], [absorb, '👍'], [absorb, '⚽']].each { User player, String emoji ->
-            new SessionCommentReaction(comment: comment, user: player, emoji: emoji).save(failOnError: true, flush: true)
+            new CommentReaction(comment: comment, user: player, emoji: emoji).save(failOnError: true, flush: true)
         }
 
         when:
         userMergeService.merge(keep, absorb, User.findByUsername('turman'))
 
         then:
-        SessionCommentReaction.list()*.user*.username.unique() == ['mergeKeepReact']
-        SessionCommentReaction.list()*.emoji as Set == ['👍', '⚽'] as Set
-        SessionCommentReaction.count() == 2
+        CommentReaction.list()*.user*.username.unique() == ['mergeKeepReact']
+        CommentReaction.list()*.emoji as Set == ['👍', '⚽'] as Set
+        CommentReaction.count() == 2
     }
 
     void "when both played the same session the kept account keeps its own stronger status"() {

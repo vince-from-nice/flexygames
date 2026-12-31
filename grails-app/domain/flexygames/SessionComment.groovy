@@ -9,7 +9,7 @@ class SessionComment implements Comparable<SessionComment> {
     
     static belongsTo = [user: User, session: Session]
 
-    static hasMany = [reactions: SessionCommentReaction]
+    static hasMany = [reactions: CommentReaction]
 
     static transients = ['enhancedText']
     

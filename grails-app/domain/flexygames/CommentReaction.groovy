@@ -1,7 +1,7 @@
 package flexygames
 
 /** One emoji put by a player on a session comment. */
-class SessionCommentReaction {
+class CommentReaction {
 
     String emoji
 

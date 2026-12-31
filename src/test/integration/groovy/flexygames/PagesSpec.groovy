@@ -1035,7 +1035,7 @@ class PagesSpec extends Specification {
         visitor.statusCode() == 302
         location(visitor).contains('/authentification/')
         link.statusCode() == 405
-        SessionCommentReaction.withNewTransaction { SessionCommentReaction.count() } == 0
+        CommentReaction.withNewTransaction { CommentReaction.count() } == 0
 
         cleanup:
         deleteSessionComments(ids.session)

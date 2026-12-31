@@ -4,16 +4,16 @@
 -- This script does the same by hand, for a database updated before the deploy or managed without dbCreate: update.
 -- It can run more than once. Nothing to migrate.
 
-CREATE TABLE IF NOT EXISTS session_comment_reaction (
+CREATE TABLE IF NOT EXISTS comment_reaction (
 	id bigint NOT NULL PRIMARY KEY,
 	version bigint NOT NULL,
 	comment_id bigint NOT NULL REFERENCES session_comment (id),
 	user_id bigint NOT NULL REFERENCES uzer (id),
 	emoji varchar(40) NOT NULL,
-	CONSTRAINT uk_session_comment_reaction UNIQUE (user_id, comment_id, emoji)
+	CONSTRAINT uk_comment_reaction UNIQUE (user_id, comment_id, emoji)
 );
 
-CREATE INDEX IF NOT EXISTS idx_session_comment_reaction_comment ON session_comment_reaction (comment_id);
+CREATE INDEX IF NOT EXISTS idx_comment_reaction_comment ON comment_reaction (comment_id);
 
 -- Rollback (after deploying the previous version):
--- DROP TABLE IF EXISTS session_comment_reaction;
+-- DROP TABLE IF EXISTS comment_reaction;

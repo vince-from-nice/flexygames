@@ -130,16 +130,16 @@ class UserCleanupServiceSpec extends Specification {
                 .save(failOnError: true, flush: true)
         SessionComment other = new SessionComment(user: active, session: session, date: new Date(), text: 'Not mine')
                 .save(failOnError: true, flush: true)
-        new SessionCommentReaction(comment: own, user: active, emoji: '👍').save(failOnError: true, flush: true)
-        new SessionCommentReaction(comment: other, user: inactive, emoji: '👍').save(failOnError: true, flush: true)
-        new SessionCommentReaction(comment: other, user: active, emoji: '⚽').save(failOnError: true, flush: true)
+        new CommentReaction(comment: own, user: active, emoji: '👍').save(failOnError: true, flush: true)
+        new CommentReaction(comment: other, user: inactive, emoji: '👍').save(failOnError: true, flush: true)
+        new CommentReaction(comment: other, user: active, emoji: '⚽').save(failOnError: true, flush: true)
 
         when:
         userCleanupService.deleteInactiveUsers(12, User.findByUsername('turman'))
 
         then:
         User.findByUsername('inactiveReact') == null
-        SessionCommentReaction.list()*.emoji == ['⚽']
+        CommentReaction.list()*.emoji == ['⚽']
     }
 
     private User oldUser(String username, boolean manager = false) {

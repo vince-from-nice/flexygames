@@ -28,7 +28,7 @@ Concretly it is a web site developped with the Groovy language and with the Grai
   Each script says what it changes, can run more than once, and ends with its rollback.
 - **2026-12, guest players:** `db/2026-12-guest-players.sql` adds `uzer.guest`, `participation.invited_by_id` and `participation.guest_name`.  
   There are 5 shared guest accounts, `Guest01` to `Guest05`. Production already has `Guest01` and `Guest02`: the script marks them as guests, and the app creates the 3 missing ones itself at its first start.
-- **2026-12, comment reactions:** `db/2026-12-comment-reactions.sql` adds the table `session_comment_reaction`.
+- **2026-12, comment reactions:** `db/2026-12-comment-reactions.sql` adds the table `comment_reaction`.
 
 ## Front end
 

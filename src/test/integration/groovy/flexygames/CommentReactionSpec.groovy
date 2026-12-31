@@ -16,9 +16,9 @@ class CommentReactionSpec extends Specification {
 
         expect:
         forumService.toggleReaction(player('user1'), comment, '👍')
-        SessionCommentReaction.countByComment(comment) == 1
+        CommentReaction.countByComment(comment) == 1
         !forumService.toggleReaction(player('user1'), comment, '👍')
-        SessionCommentReaction.countByComment(comment) == 0
+        CommentReaction.countByComment(comment) == 0
     }
 
     void "reactions are grouped by emoji, in the order of the first one"() {
@@ -47,7 +47,7 @@ class CommentReactionSpec extends Specification {
         forumService.toggleReaction(player('user2'), comment, '👍')
 
         then:
-        SessionCommentReaction.findAllByComment(comment)*.user*.username == ['user1']
+        CommentReaction.findAllByComment(comment)*.user*.username == ['user1']
     }
 
     void "the emoji #emoji is accepted"() {
@@ -71,7 +71,7 @@ class CommentReactionSpec extends Specification {
         then:
         Exception refused = thrown()
         refused.message == 'Only an emoji can be used as a reaction.'
-        SessionCommentReaction.countByComment(comment) == 0
+        CommentReaction.countByComment(comment) == 0
 
         where:
         text << [null, '', 'ok', '1', '👍👍', '<b>👍</b>', '👍' + '\u200D👍' * 30]
@@ -90,7 +90,7 @@ class CommentReactionSpec extends Specification {
         Exception refused = thrown()
         refused.message == 'You can put at most 10 different emojis on a comment.'
         !forumService.toggleReaction(player('user1'), comment, '😀')
-        SessionCommentReaction.countByComment(comment) == 9
+        CommentReaction.countByComment(comment) == 9
     }
 
     void "deleting a comment deletes its reactions and leaves the comment count to the comments"() {
@@ -104,7 +104,7 @@ class CommentReactionSpec extends Specification {
         SessionComment.withSession { it.flush() }
 
         then:
-        SessionCommentReaction.count() == 0
+        CommentReaction.count() == 0
         player('user2').commentCounter == commentsBefore
     }
 
@@ -114,14 +114,14 @@ class CommentReactionSpec extends Specification {
         Session session = new Session(date: new Date(), type: source.type, group: source.group, playground: source.playground)
                 .save(failOnError: true, flush: true)
         SessionComment comment = comment(session)
-        forumService.toggleReaction(player('user2'), comment, '👍')
+        forumService.toggleReaction(player('user2'), comment, '⚽')
         SessionComment.withSession { it.flush(); it.clear() }
 
         when:
         Session.get(session.id).delete(flush: true, failOnError: true)
 
         then:
-        SessionCommentReaction.count() == 0
+        CommentReaction.count() == 0
     }
 
     private static User player(String username) {

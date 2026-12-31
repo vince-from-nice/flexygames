@@ -74,16 +74,16 @@ class ForumService {
 	 * @return true when the reaction is now there
 	 */
 	boolean toggleReaction(User user, SessionComment comment, String emoji) throws Exception {
-		def existing = SessionCommentReaction.findByCommentAndUserAndEmoji(comment, user, emoji)
+		def existing = CommentReaction.findByCommentAndUserAndEmoji(comment, user, emoji)
 		if (existing) {
 			comment.removeFromReactions(existing)
 			existing.delete(flush: true)
 			return false
 		}
-		if (SessionCommentReaction.countByCommentAndUser(comment, user) >= MAX_REACTIONS_PER_PLAYER) {
+		if (CommentReaction.countByCommentAndUser(comment, user) >= MAX_REACTIONS_PER_PLAYER) {
 			throw new Exception(text('fx.error.tooManyReactions', MAX_REACTIONS_PER_PLAYER))
 		}
-		def reaction = new SessionCommentReaction(comment: comment, user: user, emoji: emoji)
+		def reaction = new CommentReaction(comment: comment, user: user, emoji: emoji)
 		if (!reaction.validate()) throw new Exception(text('fx.error.notAnEmoji'))
 		comment.addToReactions(reaction)
 		reaction.save(flush: true)
