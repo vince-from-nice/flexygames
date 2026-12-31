@@ -5,8 +5,8 @@
 	var loading = null;
 
 	function loadEditor(zone) {
-		if (window.CKEDITOR) return Promise.resolve(window.CKEDITOR);
 		if (loading) return loading;
+		if (window.CKEDITOR) return Promise.resolve(window.CKEDITOR);
 		loading = new Promise(function (resolve, reject) {
 			var stylesheet = document.createElement('link');
 			stylesheet.rel = 'stylesheet';
@@ -14,11 +14,21 @@
 			document.head.appendChild(stylesheet);
 			var script = document.createElement('script');
 			script.src = zone.getAttribute('data-ckeditor-script');
-			script.onload = function () { resolve(window.CKEDITOR); };
+			script.onload = function () { loadTranslation(zone, function () { resolve(window.CKEDITOR); }); };
 			script.onerror = function () { loading = null; reject(new Error('CKEditor did not load')); };
 			document.head.appendChild(script);
 		});
 		return loading;
+	}
+
+	// The page gives a translation only when it is not in English. Without it the editor opens with its English texts.
+	function loadTranslation(zone, done) {
+		var address = zone.getAttribute('data-ckeditor-translation');
+		if (!address) return done();
+		var script = document.createElement('script');
+		script.src = address;
+		script.onload = script.onerror = done;
+		document.head.appendChild(script);
 	}
 
 	// The players suggested after an @: those of the session first, then any player of the site from the second letter.
@@ -74,6 +84,7 @@
 			// The formatting the server keeps: see ForumService.cleanText
 			return CK.ClassicEditor.create(textarea, {
 				licenseKey: 'GPL',
+				language: document.documentElement.lang,
 				plugins: [CK.Essentials, CK.Paragraph, CK.Bold, CK.Italic, CK.Underline, CK.Link, CK.AutoLink, CK.List,
 					CK.BlockQuote, CK.Mention],
 				toolbar: ['bold', 'italic', 'underline', '|', 'link', '|',

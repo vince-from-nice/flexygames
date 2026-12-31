@@ -558,6 +558,35 @@ class PagesSpec extends Specification {
         assets.findAll { get(client, it).statusCode() != 200 } == []
     }
 
+    void "the text editor of the comments and of the blog has its #lang texts"() {
+        given:
+        Map ids = createSessionComment('turman', '<p>Mine</p>')
+        def client = newClient()
+        signIn(client, 'turman')
+        String previousLanguage = User.withNewTransaction { User.findByUsername('turman').language }
+        Long teamId = Team.withNewTransaction { Team.list(max: 1)[0].id }
+
+        when:
+        get(client, "/site/language?lang=${lang}")
+        def sessionPage = Jsoup.parse(get(client, "/session/show/${ids.session}").body())
+        def blogPage = Jsoup.parse(get(client, "/manager/editBlogEntry?teamId=${teamId}").body())
+
+        then:
+        sessionPage.selectFirst('html').attr('lang') == lang
+        sessionPage.select('[data-ckeditor-translation$=/translations/fr.umd.js]').size() == translations
+        blogPage.selectFirst('textarea#body') != null
+        blogPage.select('script[src$=/translations/fr.umd.js]').size() == translations
+
+        cleanup:
+        User.withNewTransaction { User.findByUsername('turman').language = previousLanguage }
+        deleteSessionComments(ids.session)
+
+        where:
+        lang | translations
+        'fr' | 1
+        'en' | 0
+    }
+
     void "the admin playground form saves latitude and longitude written with a #separator in #lang"() {
         given:
         def client = newClient()

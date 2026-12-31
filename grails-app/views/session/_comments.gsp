@@ -1,5 +1,6 @@
 <div class="sessionZone" id="comments" data-ckeditor-script="${grailsApplication.config.flexygames.ckeditor.script}"
 		data-ckeditor-stylesheet="${grailsApplication.config.flexygames.ckeditor.stylesheet}"
+		<g:if test="${org.springframework.context.i18n.LocaleContextHolder.locale.language == 'fr'}">data-ckeditor-translation="${grailsApplication.config.flexygames.ckeditor.frenchTexts}"</g:if>
 		<g:if test="${request.currentUser}">data-mention-url="${createLink(controller: 'player', action: 'search')}"
 		data-mention-players="${sessionInstance.participations*.player.findAll { !it.guest && it.id != request.currentUser.id }*.username.unique().join(' ').encodeAsHTML()}"</g:if>>
 	<script src="${resource(dir: 'js', file: 'comment.js')}?v=${flexy.fileVersion(path: '/js/comment.js')}" defer></script>
