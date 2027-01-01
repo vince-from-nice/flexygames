@@ -806,6 +806,153 @@ class PagesSpec extends Specification {
         deleteSessionComments(ids.session)
     }
 
+    void "the comment, composition and match sheet zones of a past session are sent without reloading the page"() {
+        given:
+        def client = newClient()
+        signIn(client, 'user1')
+        Long sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+
+        when:
+        def page = Jsoup.parse(get(client, "/session/show/${sessionId}").body())
+
+        then:
+        page.selectFirst('script[src*=ajax-forms.js]') != null
+        page.selectFirst('#fx-comments[data-fx-ajax]').attr('data-fx-ajax') == 'nav.fx-jump'
+        page.select('#fx-comments form').size() >= 2
+        page.selectFirst('#fx-compositions[data-fx-ajax]').attr('data-fx-ajax') == 'nav.fx-jump'
+        page.selectFirst('#fx-scoresheet[data-fx-ajax]').attr('data-fx-ajax') == 'nav.fx-jump'
+    }
+
+    void "the carpool zone is sent without reloading the page, and gives each accepted request its car and pickup time"() {
+        given:
+        def driver = newClient()
+        signIn(driver, 'user1')
+        def enquirer = newClient()
+        signIn(enquirer, 'user2')
+        String sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+        post(driver, '/session/addCarpoolProposal', [['id', sessionId], ['freePlaceNbr', '3'], ['carDescription', 'Blue car']])
+        post(enquirer, '/session/addCarpoolRequest', [['id', sessionId], ['pickupLocation', 'Station']])
+        String proposalId = CarpoolProposal.withNewSession { CarpoolProposal.findByCarDescription('Blue car').id }
+        String requestId = CarpoolRequest.withNewSession { CarpoolRequest.findByPickupLocation('Station').id }
+
+        when:
+        post(driver, '/session/updateCarpoolProposal', [['id', proposalId], ['approvedRequestIds', "${requestId},"], ['seatIndexes', '1,'],
+                                                        ["pickupTimeForProposal${proposalId}Seat1".toString(), "18h'30\""]])
+        def zone = Jsoup.parse(get(driver, "/session/show/${sessionId}").body()).selectFirst('#fx-carpool')
+        def card = zone.selectFirst("#carpoolRequestOf${requestId}")
+
+        then:
+        zone.attr('data-fx-ajax') == 'nav.fx-jump'
+        zone.select('script').empty
+        card.attr('data-proposal') == proposalId
+        card.attr('data-pickup-time') == "18h'30\""
+
+        cleanup:
+        deleteCarpools()
+    }
+
+    void "a driver accepts a carpool request with its button, until the car is full"() {
+        given:
+        def driver = newClient()
+        signIn(driver, 'user1')
+        String sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+        post(driver, '/session/addCarpoolProposal', [['id', sessionId], ['freePlaceNbr', '1'], ['carDescription', 'Blue car']])
+        def others = ['user2', 'user3'].collect { String username ->
+            def client = newClient()
+            signIn(client, username)
+            post(client, '/session/addCarpoolRequest', [['id', sessionId], ['pickupLocation', "Station of ${username}".toString()]])
+            client
+        }
+        Long first = CarpoolRequest.withNewSession { CarpoolRequest.findByPickupLocation('Station of user2').id }
+        Long second = CarpoolRequest.withNewSession { CarpoolRequest.findByPickupLocation('Station of user3').id }
+        def acceptForms = { client ->
+            Jsoup.parse(get(client, "/session/show/${sessionId}").body()).select('form.carpool-request-accept')*.attr('action')
+        }
+
+        expect: 'only a driver has the buttons'
+        acceptForms(driver) == ["/session/acceptCarpoolRequest/${first}", "/session/acceptCarpoolRequest/${second}"]*.toString()
+        acceptForms(others[0]).empty
+
+        when: 'a player without a car tries'
+        post(others[0], "/session/acceptCarpoolRequest/${second}", [])
+
+        then:
+        CarpoolRequest.withNewSession { CarpoolRequest.get(second).driver } == null
+
+        when:
+        def response = post(driver, "/session/acceptCarpoolRequest/${first}", [])
+
+        then:
+        response.statusCode() == 302
+        location(response).endsWith("/session/show/${sessionId}")
+        CarpoolRequest.withNewSession { CarpoolRequest.get(first).driver.driver.username } == 'user1'
+        acceptForms(driver).empty
+
+        when: 'the only seat is taken'
+        post(driver, "/session/acceptCarpoolRequest/${second}", [])
+
+        then:
+        CarpoolRequest.withNewSession { CarpoolRequest.get(second).driver } == null
+
+        cleanup:
+        deleteCarpools()
+    }
+
+    void "a driver cannot accept a request already accepted by another driver"() {
+        given:
+        def clients = ['user1', 'user2', 'user3'].collect { String username ->
+            def client = newClient()
+            signIn(client, username)
+            client
+        }
+        String sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+        clients[0..1].each {
+            post(it, '/session/addCarpoolProposal', [['id', sessionId], ['freePlaceNbr', '3'], ['carDescription', 'Blue car']])
+        }
+        post(clients[2], '/session/addCarpoolRequest', [['id', sessionId], ['pickupLocation', 'Station']])
+        Long requestId = CarpoolRequest.withNewSession { CarpoolRequest.findByPickupLocation('Station').id }
+
+        when:
+        post(clients[0], "/session/acceptCarpoolRequest/${requestId}", [])
+        post(clients[1], "/session/acceptCarpoolRequest/${requestId}", [])
+
+        then:
+        CarpoolRequest.withNewSession { CarpoolRequest.get(requestId).driver.driver.username } == 'user1'
+
+        cleanup:
+        deleteCarpools()
+    }
+
+    void "#username deletes the carpool request of user2: #deleted"() {
+        given:
+        def enquirer = newClient()
+        signIn(enquirer, 'user2')
+        String sessionId = Session.withNewSession { Session.list(max: 1, sort: 'id').first().id }
+        post(enquirer, '/session/addCarpoolRequest', [['id', sessionId], ['pickupLocation', 'Station']])
+        Long requestId = CarpoolRequest.withNewSession { CarpoolRequest.findByPickupLocation('Station').id }
+        def client = newClient()
+        signIn(client, username)
+
+        when:
+        def form = Jsoup.parse(get(client, "/session/show/${sessionId}").body()).selectFirst("#carpoolRequestOf${requestId} form")
+        def response = post(client, "/session/removeCarpoolRequest/${requestId}", [])
+
+        then:
+        (form != null) == deleted
+        response.statusCode() == 302
+        location(response).endsWith("/session/show/${sessionId}")
+        CarpoolRequest.withNewSession { CarpoolRequest.exists(requestId) } == !deleted
+
+        cleanup:
+        deleteCarpools()
+
+        where:
+        username | deleted
+        'user2'  | true
+        'turman' | true
+        'user3'  | false
+    }
+
     void "a player cannot edit the comment of another player"() {
         given:
         def client = newClient()
@@ -1211,6 +1358,13 @@ class PagesSpec extends Specification {
                         .POST(HttpRequest.BodyPublishers.ofString("username=${username}&password=gluar"))
                         .build(),
                 HttpResponse.BodyHandlers.ofString())
+    }
+
+    private static void deleteCarpools() {
+        CarpoolRequest.withNewTransaction {
+            CarpoolRequest.findAllByPickupLocationLike('Station%')*.delete()
+            CarpoolProposal.findAllByCarDescription('Blue car')*.delete()
+        }
     }
 
     private static String location(HttpResponse<String> response) {

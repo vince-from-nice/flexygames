@@ -9,6 +9,8 @@
 			integrity="sha384-hpTaGpPqJ0cCaECcQVGmZYO9M6sW/jl8AJLfeHkznL0ghbrQbMFk/kj4T5G6n92s"
 			crossorigin="anonymous"></script>
 	</g:if>
+	<script src="${resource(dir: 'js', file: 'carpool.js')}?v=${flexy.fileVersion(path: '/js/carpool.js')}" defer></script>
+	<script src="${resource(dir: 'js', file: 'ajax-forms.js')}?v=${flexy.fileVersion(path: '/js/ajax-forms.js')}" defer></script>
 </head>
 <body>
 	<div class="fx-session-page">
@@ -52,17 +54,18 @@
 			<div class="fx-session-side">
 				<g:if test="${sessionIsPast}">
 					<g:if test="${!isSocial}">
-						<div id="fx-scoresheet" class="fx-anchor"><g:render template="scoresheet" /></div>
+						<div id="fx-scoresheet" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="scoresheet" /></div>
 					</g:if>
 					<div id="fx-votes" class="fx-anchor"><g:render template="votes" /></div>
 				</g:if>
 				<g:if test="${!isSocial}">
-					<div id="fx-compositions" class="fx-anchor"><g:render template="compositions" /></div>
+					<div id="fx-compositions" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="compositions" /></div>
 				</g:if>
-				<div id="fx-comments" class="fx-anchor"><g:render template="comments" /></div>
+				<%-- data-fx-ajax: their forms are sent without reloading the page; the jump menu follows the counts --%>
+				<div id="fx-comments" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="comments" /></div>
 			</div>
 			<%-- The carpool tables need the width of the main column --%>
-			<div id="fx-carpool" class="fx-anchor"><g:render template="carpool" /></div>
+			<div id="fx-carpool" class="fx-anchor" data-fx-ajax="nav.fx-jump"><g:render template="carpool" /></div>
 		</div>
 
 		<g:render template="/common/backLinks" />

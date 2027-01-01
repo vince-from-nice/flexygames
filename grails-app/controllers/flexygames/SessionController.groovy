@@ -104,9 +104,6 @@ class SessionController {
 			}
 		}
 
-		// Prepare data about carpooling
-		Map carpoolData = carpoolingService.prepareSessionCarpool(session)
-
 		// Prepare data about line-ups
 		Map lineupData = lineupService.prepareSessionLineups(session)
 
@@ -130,9 +127,7 @@ class SessionController {
 
 		render(view: 'show',
 				model: [sessionInstance          : session, participantsByScore: voteData.participantsByScore, currentVotes: voteData.currentVotes,
-						approvedCarpoolRequestIds: carpoolData.approvedCarpoolRequestIds, relatedCarpoolProposalIds: carpoolData.relatedCarpoolProposalIds,
-						relatedSeatIndexes       : carpoolData.relatedSeatIndexes, relatedPickupTimes: carpoolData.relatedPickupTimes,
-						pendingCarpoolRequestCount: carpoolData.pendingRequestCount, tasksByTypeCode: tasksByTypeCode,
+						pendingCarpoolRequestCount: carpoolingService.countPendingRequests(session), tasksByTypeCode: tasksByTypeCode,
 						lineups: lineupData.lineups, eligibleCountByField: lineupData.eligibleCountByField])
 	}
 
@@ -448,6 +443,21 @@ class SessionController {
 		carpoolingService.removeRequest(cpr)
 		flash.message = message(code: 'fx.flash.carpoolRequestRemoved')
 		redirect(action: "show", id: cpr.session.id)
+	}
+
+	@Transactional
+	def acceptCarpoolRequest() {
+		CarpoolRequest ride = CarpoolRequest.get(params.id)
+		if (!ride) {
+			flash.error = message(code: 'fx.flash.carpoolRequestAcceptDenied')
+			return redirect(action: "list")
+		}
+		if (carpoolingService.acceptRequest(ride, request.currentUser)) {
+			flash.message = message(code: 'fx.flash.carpoolRequestAccepted', args: [ride.enquirer.username])
+		} else {
+			flash.error = message(code: 'fx.flash.carpoolRequestAcceptDenied')
+		}
+		redirect(action: "show", id: ride.session.id)
 	}
 
 	@Transactional

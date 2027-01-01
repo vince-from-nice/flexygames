@@ -55,15 +55,11 @@ class CarpoolingServiceSpec extends Specification {
         Session.withSession { it.flush() }
         session.refresh()
         ride.refresh()
-        Map carpoolData = carpoolingService.prepareSessionCarpool(session)
 
         then:
         updated
         ride.driver == proposal
         ride.pickupTime == '18:10'
         carpoolingService.countPendingRequests(session) == 0
-        carpoolData.pendingRequestCount == 0
-        carpoolData.approvedCarpoolRequestIds.contains(ride.id as String)
-        carpoolData.relatedCarpoolProposalIds.contains(proposal.id as String)
     }
 }

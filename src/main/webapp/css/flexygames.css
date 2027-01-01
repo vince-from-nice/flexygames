@@ -3772,6 +3772,48 @@ span.comment-reaction {
 	margin: 0 auto 2px;
 }
 
+/* The accept button is under the card, not in it: a card must fit in a seat to be dropped there */
+.carpool-request-item {
+	display: inline-grid;
+	justify-items: center;
+	gap: 6px;
+	margin: 0 4px 8px 0;
+	vertical-align: top;
+}
+
+.carpool-request-accept {
+	margin: 0;
+}
+
+.carpool-request-accept .fx-btn {
+	min-height: 40px;
+	padding: 6px 10px;
+	font-size: 0.8rem;
+}
+
+/* Under a finger the request follows it, instead of the page scrolling */
+.draggableCarpoolRequest {
+	touch-action: none;
+}
+
+.carpool-request-delete {
+	position: absolute;
+	top: 2px;
+	right: 2px;
+}
+
+.carpool-request-delete .fx-x {
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* A smaller touch area than the other delete buttons: the rest of the card is for dragging */
+.carpool-request-delete .fx-x::after {
+	inset: -4px;
+}
+
 .carpool-request-name {
 	font-size: x-small;
 	font-weight: 600;
@@ -13164,3 +13206,32 @@ a.tooltip:hover span {
 	opacity: 1;
 }
 
+/* Zones sent without reloading the page (ajax-forms.js): dimmed while the server answers, the new item lit briefly */
+[data-fx-ajax][aria-busy="true"] {
+	opacity: 0.6;
+	transition: opacity 0.2s;
+}
+
+.fx-ajax-message {
+	margin-bottom: 12px;
+}
+
+.fx-ajax-added {
+	animation: fx-ajax-added 2s ease-out;
+}
+
+@keyframes fx-ajax-added {
+	from {
+		background: color-mix(in srgb, var(--link) 15%, transparent);
+	}
+
+	to {
+		background: transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fx-ajax-added {
+		animation: none;
+	}
+}
